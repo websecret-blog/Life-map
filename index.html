@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>КАРТА ЖИЗНИ | Управление ресурсами тела и психики</title>
+
+<!-- OG Tags -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Romanistka.bio">
+<meta property="og:title" content="КАРТА ЖИЗНИ | Приложение по управлению ресурсами тела и психики">
+<meta property="og:description" content="Колесо баланса. Карта желаний. Трекер привычек. Планировщик целей. Диагностика и тесты. Дневник рефлексии. База знаний, советы и программы от наставника.">
+<meta property="og:image" content="https://storage.yandexcloud.net/energy-intensiv/life%20map%20og.JPG">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="1200">
+
+<!-- Twitter / Telegram Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="КАРТА ЖИЗНИ | Приложение по управлению ресурсами тела и психики">
+<meta name="twitter:description" content="Колесо баланса. Карта желаний. Трекер привычек. Планировщик целей. Диагностика и тесты. Дневник рефлексии. База знаний, советы и программы от наставника.">
+<meta name="twitter:image" content="https://storage.yandexcloud.net/energy-intensiv/life%20map%20og.JPG">
+
+<!-- PWA & Icons -->
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/x-icon" href="./icons/favicon.ico">
+<link rel="icon" type="image/png" sizes="96x96" href="./icons/favicon-96x96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<meta name="theme-color" content="#f4efe8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Карта жизни">
+<meta name="mobile-web-app-capable" content="yes">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4efe8;--card:#fdfbf7;--ink:#2a2520;--ink-soft:#7a7068;--ink-light:#a89f95;
+  --line:#e4ddd3;--accent:#8a7a5a;--accent-soft:#b8a88a;
+  --energy:#d4a843;--drain:#7a6b8a;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow-x:hidden}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);
+  padding-top:var(--safe-top);
+  padding-bottom:calc(84px + var(--safe-bottom));
+  min-height:100vh;letter-spacing:.01em}
+.wrap{max-width:560px;margin:0 auto;padding:14px 16px}
+
+.header{display:flex;justify-content:space-between;align-items:center;padding:6px 0 12px}
+.header h1{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;letter-spacing:.02em}
+.hbtn{width:34px;height:34px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;color:var(--ink-soft)}
+.hbtn svg{width:18px;height:18px;stroke-width:1.5}
+
+.seg{display:flex;gap:0;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.seg button{flex:1;background:none;border:0;padding:10px 4px;font-family:inherit;font-size:11px;font-weight:500;color:var(--ink-soft);cursor:pointer;text-transform:uppercase;letter-spacing:.1em;position:relative;transition:.2s}
+.seg button.on{color:var(--accent)}
+.seg button.on::after{content:'';position:absolute;bottom:-1px;left:20%;right:20%;height:2px;background:var(--accent);border-radius:2px}
+
+.sub{display:none;animation:fade .25s}
+.sub.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:8px;position:relative}
+.card.empty{text-align:center;padding:26px 16px}
+.card.empty .ic{margin-bottom:8px;color:var(--ink-light);display:grid;place-items:center}
+.card.empty .ic svg{width:30px;height:30px;stroke-width:1.2}
+.card.empty h3{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:600;margin-bottom:4px}
+.card.empty p{font-size:12px;color:var(--ink-soft)}
+
+.sec{margin-bottom:14px}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;padding:0 2px}
+.sec-head h2{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600}
+.sec-head .link{font-size:11px;color:var(--accent);font-weight:500;cursor:pointer;letter-spacing:.04em;text-transform:uppercase}
+
+.balance-card{background:linear-gradient(135deg,#6b5d4f,#4a3f35);color:#f4efe8;border-radius:20px;padding:20px 22px;margin-bottom:14px;position:relative;overflow:hidden}
+.balance-card::after{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;background:radial-gradient(circle,rgba(184,168,138,.2),transparent);border-radius:50%}
+.balance-label{font-size:12px;opacity:.75;text-transform:uppercase;letter-spacing:.08em}
+.balance-score{font-family:'Cormorant Garamond',serif;font-size:48px;font-weight:700;margin:4px 0 8px;line-height:1}
+.balance-score .max{font-size:20px;opacity:.6;font-weight:500}
+.balance-verdict{display:inline-block;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.04em}
+.verdict-drain{background:rgba(122,107,138,.3);color:#b8a8c8}
+.verdict-negative{background:rgba(122,107,138,.2);color:#c8b8d8}
+.verdict-neutral{background:rgba(168,159,149,.3);color:#d8cfc5}
+.verdict-positive{background:rgba(212,168,67,.25);color:#f4e4b8}
+.verdict-high{background:rgba(212,168,67,.5);color:#f4e4b8}
+
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:6px}
+.item-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.item-grow{flex:1;min-width:0}
+.item-text{font-size:14px;font-weight:500;line-height:1.4}
+.item-meta{font-size:11px;color:var(--ink-soft);margin-top:2px}
+.item-actions{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}
+.item-btn{background:var(--bg);border:1px solid var(--line);padding:4px 8px;border-radius:6px;font-size:10px;color:var(--ink-soft);cursor:pointer;font-family:inherit}
+
+.fuel-badge{display:inline-block;padding:3px 8px;border-radius:6px;font-size:10px;font-weight:600;color:#fff;margin-left:6px}
+.fuel-endorphin{background:#6b7f6b}
+.fuel-dopamine{background:#4a9a8a}
+.fuel-oxytocin{background:#7a9ab8}
+.fuel-cortisol{background:#c47a5a}
+.fuel-adrenaline{background:#8a5a5a}
+
+.btn{background:var(--accent);color:#fff;border:0;padding:12px 16px;border-radius:12px;font-weight:500;cursor:pointer;font-size:13px;font-family:inherit;width:100%;letter-spacing:.04em}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+
+.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 0 calc(8px + var(--safe-bottom));z-index:10}
+.tab{flex:1;text-align:center;cursor:pointer;padding:4px}
+.tab .ic{margin-bottom:2px;color:var(--ink-light);display:grid;place-items:center}
+.tab .ic svg{width:20px;height:20px;stroke-width:1.5}
+.tab .lbl{font-size:9px;color:var(--ink-soft);letter-spacing:.08em;text-transform:uppercase;font-weight:500}
+.tab.on .ic{color:var(--accent)}
+.tab.on .lbl{color:var(--accent);font-weight:600}
+
+.panel{display:none;animation:fade .25s}
+.panel.on{display:block}
+
+input,textarea,select{font-family:inherit;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);color:var(--ink);width:100%}
+textarea{min-height:70px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hint{font-size:11px;color:var(--ink-soft);line-height:1.5}
+
+.toggle-group{display:flex;gap:0;margin:10px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.toggle-group button{flex:1;background:var(--card);border:0;padding:10px;font-family:inherit;font-size:12px;font-weight:500;color:var(--ink-soft);cursor:pointer;transition:.15s}
+.toggle-group button.on{background:var(--accent);color:#fff}
+.toggle-group button:first-child{border-right:1px solid var(--line)}
+
+.radar-wrap{display:grid;place-items:center;padding:10px 0}
+.radar-svg{max-width:100%;width:100%}
+
+.filter-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
+.chip{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:11px;font-weight:500;color:var(--ink-soft);cursor:pointer;transition:.15s;font-family:inherit;display:inline-flex;align-items:center;gap:5px}
+.chip:hover{background:var(--bg)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+.radar-legend{display:flex;gap:14px;justify-content:center;margin-top:10px;font-size:11px;color:var(--ink-soft);flex-wrap:wrap}
+.radar-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:middle}
+
+.sect-list-item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:6px;cursor:pointer;transition:.15s}
+.sect-list-item:active{transform:translateY(-1px)}
+.sect-list-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.sect-list-ic{width:32px;height:32px;border-radius:8px;background:var(--bg);display:grid;place-items:center;color:var(--accent-soft)}
+.sect-list-ic svg{width:16px;height:16px;stroke-width:1.5}
+.sect-list-name{font-weight:500;font-size:14px;flex:1}
+.sect-list-score{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700}
+.sect-list-bar{height:6px;background:var(--bg);border-radius:99px;position:relative;overflow:hidden}
+.sect-list-bar-fill{position:absolute;top:0;height:100%;border-radius:99px;transition:.3s}
+.sect-list-bar-center{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--line);transform:translateX(-50%)}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(42,37,32,.5);z-index:100;display:none;align-items:flex-end;justify-content:center;padding:0;padding-bottom:var(--safe-bottom);backdrop-filter:blur(4px)}
+.modal-overlay.on{display:flex}
+.modal{background:var(--card);border-radius:24px 24px 0 0;padding:24px 20px 32px;max-width:560px;width:100%;max-height:85vh;overflow-y:auto;position:relative;border-top:1px solid var(--line);animation:slideUp .3s}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:40px;height:4px;background:var(--line);border-radius:99px;margin:0 auto 16px}
+.modal h3{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;margin-bottom:8px}
+.modal-close{position:absolute;top:16px;right:16px;background:0;border:0;font-size:24px;cursor:pointer;color:var(--ink-soft);line-height:1}
+.modal-score{font-family:'Cormorant Garamond',serif;font-size:56px;font-weight:700;text-align:center;margin:16px 0}
+.modal-verdict{text-align:center;font-size:12px;font-weight:600;margin-bottom:20px}
+.modal-actions{display:flex;gap:8px;margin-top:16px}
+.modal-actions .btn{flex:1}
+
+.s-item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:6px;cursor:pointer}
+.s-item .si-ic{width:34px;height:34px;border-radius:9px;background:var(--bg);display:grid;place-items:center;color:var(--accent)}
+.s-item .si-ic svg{width:16px;height:16px;stroke-width:1.5}
+.s-item .grow{flex:1}
+.s-item .t{font-size:14px;font-weight:500}
+.s-item .s{font-size:11px;color:var(--ink-soft);margin-top:1px}
+
+.diary-item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.diary-item .d-date{font-size:10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.diary-item .d-text{font-size:13px;line-height:1.5}
+
+.heatmap{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;margin-top:10px}
+.heatmap .cell{aspect-ratio:1;border-radius:3px;background:var(--bg)}
+.heatmap .cell.d1{background:#e0d5c0}
+.heatmap .cell.d2{background:#c9b896}
+.heatmap .cell.d3{background:var(--accent)}
+
+.reward-item{background:linear-gradient(135deg,#fff6e9,#fdeede);border:1px solid #ecd9b8;border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.reward-item .r-text{font-size:13px;font-weight:500}
+.reward-item .r-date{font-size:10px;color:var(--ink-soft);margin-top:4px;text-transform:uppercase;letter-spacing:.08em}
+
+.help-btn{position:absolute;top:14px;right:14px;width:28px;height:28px;border-radius:50%;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;color:var(--ink-soft);font-size:14px;font-weight:600;font-family:inherit;line-height:1;z-index:2;transition:.15s}
+.help-btn:hover{background:var(--line);color:var(--ink)}
+
+.onb-overlay{position:fixed;inset:0;background:rgba(42,37,32,.65);z-index:200;display:none;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:calc(16px + var(--safe-bottom));backdrop-filter:blur(6px)}
+.onb-overlay.on{display:flex}
+.onb-card{background:var(--card);border-radius:20px;padding:26px;max-width:400px;width:100%;position:relative;border:1px solid var(--line)}
+.onb-card .skip{position:absolute;top:14px;right:16px;background:0;border:0;color:var(--ink-soft);font-size:12px;cursor:pointer;font-family:inherit;letter-spacing:.04em}
+.onb-card .tag{display:inline-block;font-size:10px;font-weight:600;color:var(--accent);background:var(--bg);padding:4px 10px;border-radius:999px;margin-bottom:14px;letter-spacing:.08em;text-transform:uppercase}
+.onb-card h2{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;margin-bottom:10px;line-height:1.2}
+.onb-card p{font-size:14px;color:var(--ink-soft);line-height:1.55;margin-bottom:18px}
+.onb-dots{display:flex;gap:5px;margin-bottom:18px}
+.onb-dots span{width:5px;height:5px;border-radius:50%;background:var(--line)}
+.onb-dots span.on{background:var(--accent);width:18px;border-radius:3px}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="header">
+    <div class="hbtn" onclick="go('me')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </div>
+    <h1 id="headerTitle">Состояние</h1>
+    <div class="hbtn" onclick="showMentor()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+    </div>
+  </div>
+
+  <section class="panel on" data-p="state">
+    <div class="seg" data-group="state">
+      <button class="on" data-s="wheel">Колесо баланса</button>
+      <button data-s="wmap">Карта желаний</button>
+      <button data-s="tracker">Трекер</button>
+    </div>
+    <div class="sub on" data-s="wheel">
+      <div class="balance-card" id="balanceCard"></div>
+      <div class="card">
+        <button class="help-btn" onclick="showOnb()" title="Как читать колесо">?</button>
+        <div class="radar-wrap"><svg class="radar-svg" id="radar" viewBox="0 0 580 580"></svg></div>
+        <div class="filter-row" id="filterRow"></div>
+        <div class="radar-legend" id="radarLegend"></div>
+      </div>
+      <div class="sec"><div class="sec-head"><h2>Сферы</h2></div><div id="sectList"></div></div>
+    </div>
+    <div class="sub" data-s="wmap">
+      <div class="card"><div class="hint" style="margin-bottom:12px">Где желаний больше — там точка старта. Где ноль — сектор заблокирован.</div><div id="wMapBars"></div></div>
+      <div class="sec"><div class="sec-head"><h2>Сводка</h2></div><div class="card" id="wMapDetail"></div></div>
+    </div>
+    <div class="sub" data-s="tracker">
+      <div class="card"><div class="hint" style="margin-bottom:10px">Последние 14 дней · привычки</div><div class="heatmap" id="heatmap"></div></div>
+      <div class="sec"><div class="sec-head"><h2>Статистика</h2></div><div class="card" id="trackerStats"></div></div>
+    </div>
+  </section>
+
+  <section class="panel" data-p="plan">
+    <div class="seg" data-group="plan">
+      <button class="on" data-s="actions">Действия</button>
+      <button data-s="habits">Привычки</button>
+      <button data-s="goals">Цели</button>
+      <button data-s="wishes">Желания</button>
+    </div>
+    <div class="sub on" data-s="actions">
+      <div class="card">
+        <input id="actionText" placeholder="Новое действие…" style="margin-bottom:8px">
+        <select id="actionSect" style="margin-bottom:8px"></select>
+        <div class="hint" style="margin-bottom:6px">Приятное / Неприятное</div>
+        <div class="toggle-group" id="pleasantToggle">
+          <button class="on" data-val="true">Приятное (+1)</button>
+          <button data-val="false">Неприятное (−1)</button>
+        </div>
+        <div class="hint" style="margin-bottom:6px">Активное / Пассивное</div>
+        <div class="toggle-group" id="activeToggle">
+          <button class="on" data-val="true">Активное</button>
+          <button data-val="false">Пассивное</button>
+        </div>
+        <div class="hint" style="margin-bottom:6px">Индивидуальное / Социальное</div>
+        <div class="toggle-group" id="socialToggle">
+          <button class="on" data-val="false">Индивидуальное</button>
+          <button data-val="true">Социальное</button>
+        </div>
+        <button class="btn" id="addActionBtn">Добавить действие</button>
+      </div>
+      <div class="sec"><div class="sec-head"><h2>Действия</h2><span class="link" id="actionCount">0</span></div><div id="actionList"></div></div>
+    </div>
+    <div class="sub" data-s="habits">
+      <div class="card">
+        <input id="habitText" placeholder="Новая привычка…" style="margin-bottom:8px">
+        <select id="habitSect" style="margin-bottom:8px"></select>
+        <button class="btn" id="addHabitBtn">Добавить привычку</button>
+      </div>
+      <div class="sec"><div class="sec-head"><h2>Привычки</h2></div><div id="habitList"></div></div>
+    </div>
+    <div class="sub" data-s="goals">
+      <div class="card">
+        <input id="goalText" placeholder="Новая цель…" style="margin-bottom:8px">
+        <select id="goalSect" style="margin-bottom:8px"></select>
+        <input id="goalDeadline" type="date" style="margin-bottom:8px">
+        <textarea id="goalCriterion" placeholder="Критерий достижения" style="margin-bottom:8px"></textarea>
+        <button class="btn" id="addGoalBtn">Добавить цель</button>
+      </div>
+      <div class="sec"><div class="sec-head"><h2>Цели</h2></div><div id="goalList"></div></div>
+    </div>
+    <div class="sub" data-s="wishes">
+      <div class="card">
+        <input id="wishText" placeholder="Новое желание…" style="margin-bottom:8px">
+        <select id="wishSect" style="margin-bottom:8px"></select>
+        <button class="btn" id="addWishBtn">Добавить желание</button>
+      </div>
+      <div class="sec"><div class="sec-head"><h2>Желания</h2><span class="link" id="wishCount">0</span></div><div id="wishList"></div></div>
+    </div>
+  </section>
+
+  <section class="panel" data-p="reflect">
+    <div class="seg" data-group="reflect">
+      <button class="on" data-s="diary">Дневник</button>
+      <button data-s="summary">Итоги</button>
+      <button data-s="rewards">Награды</button>
+    </div>
+    <div class="sub on" data-s="diary">
+      <div class="card">
+        <textarea id="dText" placeholder="Инсайт, наблюдение…"></textarea>
+        <div class="grid2" style="margin-top:8px">
+          <select id="dSect"></select>
+          <input id="dReward" placeholder="Награда себе">
+        </div>
+        <button class="btn" id="dAdd" style="margin-top:10px">Сохранить запись</button>
+      </div>
+      <div class="sec"><div class="sec-head"><h2>Записи</h2><span class="link" id="dCount">0</span></div><div id="dList"></div></div>
+    </div>
+    <div class="sub" data-s="summary">
+      <div class="card">
+        <textarea id="sText" placeholder="Что изменилось?"></textarea>
+        <div class="grid2" style="margin-top:8px">
+          <select id="sPeriod"><option value="week">Неделя</option><option value="month">Месяц</option></select>
+          <input id="sDate" type="date">
+        </div>
+        <button class="btn" id="sAdd" style="margin-top:10px">Сохранить итог</button>
+      </div>
+      <div class="sec"><div class="sec-head"><h2>Итоги</h2></div><div id="sList"></div></div>
+    </div>
+    <div class="sub" data-s="rewards">
+      <div class="card">
+        <input id="rText" placeholder="Чем себя порадовала?">
+        <button class="btn" id="rAdd" style="margin-top:10px">Добавить награду</button>
+      </div>
+      <div class="sec"><div class="sec-head"><h2>Награды</h2><span class="link" id="rCount">0</span></div><div id="rList"></div></div>
+    </div>
+  </section>
+
+  <section class="panel" data-p="diag">
+    <div class="card empty">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+      <h3>Раздел наполняется</h3>
+      <p>Тесты и инструменты диагностики</p>
+    </div>
+  </section>
+
+  <section class="panel" data-p="base">
+    <div class="seg" data-group="base">
+      <button class="on" data-s="knowledge">Знания</button>
+      <button data-s="tools">Инструменты</button>
+      <button data-s="program">Программа</button>
+    </div>
+    <div class="sub on" data-s="knowledge">
+      <div class="card empty">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+        <h3>Раздел наполняется</h3><p>Гайды и уроки</p>
+      </div>
+    </div>
+    <div class="sub" data-s="tools">
+      <div class="card empty">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>
+        <h3>Инструменты</h3><p>SMART, HARD, Квадрат Декарта</p>
+      </div>
+    </div>
+    <div class="sub" data-s="program">
+      <div class="card empty">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div>
+        <h3>Программа наставника</h3><p>7 модулей курса</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" data-p="me">
+    <div class="sec"><div class="sec-head"><h2>Профиль</h2></div>
+      <div class="card">
+        <label class="hint">Имя</label><input id="inName" style="margin:6px 0 10px">
+        <label class="hint">Девиз</label><input id="inMotto" style="margin:6px 0 12px">
+        <button class="btn" id="saveMe">Сохранить</button>
+      </div>
+    </div>
+    <div class="sec"><div class="sec-head"><h2>Данные</h2></div>
+      <div class="s-item"><div class="si-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg></div><div class="grow"><div class="t">Хранение</div><div class="s">Только в этом браузере</div></div></div>
+      <div class="s-item" onclick="if(confirm('Сбросить всё?')){localStorage.removeItem(KEY);S=fresh();save();show()}"><div class="si-ic" style="color:#7a6b8a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></div><div class="grow"><div class="t" style="color:#7a6b8a">Сбросить данные</div><div class="s">Начать заново</div></div></div>
+    </div>
+  </section>
+</div>
+
+<div class="tabs">
+  <div class="tab on" data-t="state"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></div><div class="lbl">Состояние</div></div>
+  <div class="tab" data-t="plan"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><div class="lbl">План</div></div>
+  <div class="tab" data-t="reflect"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div><div class="lbl">Рефлексия</div></div>
+  <div class="tab" data-t="diag"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div class="lbl">Диагностика</div></div>
+  <div class="tab" data-t="base"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><div class="lbl">База</div></div>
+</div>
+
+<div class="onb-overlay" id="onbOverlay">
+  <div class="onb-card">
+    <button class="skip" onclick="closeOnb()">Пропустить</button>
+    <div class="tag" id="onbTag">Шаг 1</div>
+    <h2 id="onbTitle"></h2>
+    <p id="onbText"></p>
+    <div class="onb-dots" id="onbDots"></div>
+    <button class="btn" id="onbNext">Далее</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="sectorModal">
+  <div class="modal" id="sectorModalContent">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeSectorModal()">✕</button>
+    <div id="sectorModalBody"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+const SECTORS=[
+ {id:'work',n:'Работа',ic:'briefcase'},{id:'cre',n:'Творчество',ic:'palette'},
+ {id:'learn',n:'Учёба',ic:'book'},{id:'grow',n:'Саморазвитие',ic:'compass'},
+ {id:'image',n:'Имидж',ic:'mirror'},{id:'health',n:'Здоровье',ic:'leaf'},
+ {id:'money',n:'Богатство',ic:'coin'},{id:'pleasure',n:'Удовольствия',ic:'flower'},
+ {id:'love',n:'Любовь',ic:'heart'},{id:'family',n:'Семья',ic:'home'},
+ {id:'friends',n:'Дружба',ic:'users'},{id:'sex',n:'Секс',ic:'flame'},
+];
+const ICONS={
+  briefcase:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+  palette:'<circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>',
+  book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+  compass:'<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
+  mirror:'<path d="M12 3v18M8 7l4-4 4 4M6 11h12M6 15h12M8 17l4 4 4-4"/>',
+  leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+  coin:'<circle cx="12" cy="12" r="10"/><path d="M12 6v12M15 9.5c0-1.5-1.5-2.5-3-2.5s-3 1-3 2.5 1.5 2.5 3 2.5 3 1 3 2.5-1.5 2.5-3 2.5-3-1-3-2.5"/>',
+  flower:'<path d="M12 7.5a4.5 4.5 0 1 1 4.5 4.5M12 7.5A4.5 4.5 0 1 0 7.5 12M12 7.5V9m-4.5 3a4.5 4.5 0 1 0 4.5 4.5M7.5 12H9m3 4.5a4.5 4.5 0 1 0 4.5-4.5M12 16.5V15m4.5-3a4.5 4.5 0 1 0-4.5-4.5M16.5 12H15"/>',
+  heart:'<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
+  home:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+};
+function icon(n){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor">${ICONS[n]||''}</svg>`;}
+
+const FUEL_LABELS={endorphin:'Эндорфин',dopamine:'Дофамин',oxytocin:'Окситоцин',cortisol:'Кортизол',adrenaline:'Адреналин'};
+const FUEL_COLORS={endorphin:'#6b7f6b',dopamine:'#4a9a8a',oxytocin:'#7a9ab8',cortisol:'#c47a5a',adrenaline:'#8a5a5a'};
+const KEY='space_v37';
+
+let activeFilter='all';
+let onbStep=0;
+
+const ONB_STEPS=[
+ {tag:'Колесо',title:'Как читать колесо',text:'Каждый сектор — сфера жизни, оценённая от 0 до 10. Оценка считается автоматически по вашим действиям: приятное = +1, неприятное = −1.'},
+ {tag:'Форма',title:'Неровное колесо',text:'Золотой контур — источник энергии (где приятно и есть результат). Фиолетовый — энергетическая дыра (где труд есть, а энергии нет). Неровная форма сразу показывает, где жизнь просела.'},
+ {tag:'Фильтры',title:'Смотрите глубже',text:'Фильтры по гормонам показывают, какое топливо питает каждую сферу: эндорфин — активное удовольствие, дофамин — пассивное, окситоцин — близость, кортизол и адреналин — стресс.'},
+];
+
+let S=load(),curTab='state',curSub={state:'wheel',plan:'actions',reflect:'diary',base:'knowledge'};
+
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.sectors)return d;}catch(e){}return fresh();}
+function fresh(){
+ const sec={};SECTORS.forEach(s=>sec[s.id]={sign:'empty',score:0,dominantFuel:null});
+ return {name:'Моя карта',motto:'',sectors:sec,
+  actions:[
+   {id:'a1',text:'Бегать 3 раза в неделю',sect:'health',pleasant:true,active:true,social:false},
+   {id:'a2',text:'Смотреть кино по пятницам',sect:'pleasure',pleasant:true,active:false,social:false},
+   {id:'a3',text:'Сдавать отчёты',sect:'work',pleasant:false,active:false,social:false},
+   {id:'a4',text:'Встречи с друзьями',sect:'friends',pleasant:true,active:false,social:true},
+   {id:'a5',text:'Йога по утрам',sect:'health',pleasant:true,active:true,social:false},
+   {id:'a6',text:'Писать код',sect:'work',pleasant:true,active:true,social:false},
+   {id:'a7',text:'Ссоры с начальником',sect:'work',pleasant:false,active:true,social:true},
+   {id:'a8',text:'Чтение перед сном',sect:'pleasure',pleasant:true,active:false,social:false},
+  ],
+  habits:[
+   {id:'h1',text:'Зарядка 5 мин',sect:'health',streak:12,lastDone:new Date().toDateString()},
+   {id:'h2',text:'Учить 5 слов',sect:'learn',streak:7,lastDone:new Date().toDateString()},
+  ],
+  goals:[{id:'g1',text:'Английский до B1',sect:'learn',deadline:'2026-09-01',criterion:'Сдать тест на B1',progress:33}],
+  wishes:[{id:'w1',text:'Хочу на море',sect:'pleasure'},{id:'w2',text:'Хочу новую работу',sect:'work'}],
+  diary:[],summaries:[],rewards:[],history:{},today:new Date().toDateString(),onbDone:false};
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(S));}
+function todayStr(){return new Date().toDateString();}
+function rollDay(){if(S.today!==todayStr()){const done=S.habits.filter(x=>x.lastDone===new Date(Date.now()-864e5).toDateString()).length;const total=S.habits.length||1;S.history[S.today]={done,total};S.today=todayStr();save();}}
+
+function determineFuel(action){
+  if(action.pleasant&&action.social)return 'oxytocin';
+  if(action.pleasant&&action.active)return 'endorphin';
+  if(action.pleasant&&!action.active)return 'dopamine';
+  if(!action.pleasant&&action.active)return 'adrenaline';
+  return 'cortisol';
+}
+
+function getVerdict(score){
+  if(score<=-5)return{label:'Энергетический дефицит',cls:'verdict-drain'};
+  if(score<0)return{label:'Отрицательный баланс',cls:'verdict-negative'};
+  if(score===0)return{label:'Нейтральный баланс',cls:'verdict-neutral'};
+  if(score<=5)return{label:'Положительный баланс',cls:'verdict-positive'};
+  return{label:'Высокий баланс энергии',cls:'verdict-high'};
+}
+
+const TITLES={state:'Состояние',plan:'План',reflect:'Рефлексия',diag:'Диагностика',base:'База',me:'Профиль'};
+
+function go(t){curTab=t;show();}
+function show(){
+ document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.dataset.p===curTab));
+ document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.t===curTab));
+ document.getElementById('headerTitle').textContent=TITLES[curTab]||'Состояние';
+ if(curTab==='state')renderState();
+ if(curTab==='plan')renderPlan();
+ if(curTab==='reflect')renderReflect();
+ if(curTab==='me')renderMe();
+}
+
+document.querySelectorAll('.seg').forEach(seg=>{
+ seg.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  const g=seg.dataset.group;curSub[g]=b.dataset.s;
+  seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  const panel=document.querySelector(`.panel[data-p="${g}"]`);
+  panel.querySelectorAll('.sub').forEach(s=>s.classList.toggle('on',s.dataset.s===b.dataset.s));
+ });
+});
+
+function computeFilteredScores(){
+ const scores={};
+ const fuels={};
+ SECTORS.forEach(s=>{
+  let actions=S.actions.filter(a=>a.sect===s.id);
+  if(activeFilter==='energy'){
+   actions=actions.filter(a=>a.pleasant);
+  } else if(activeFilter==='drain'){
+   actions=actions.filter(a=>!a.pleasant);
+  } else if(activeFilter!=='all' && FUEL_COLORS[activeFilter]){
+   actions=actions.filter(a=>determineFuel(a)===activeFilter);
+  }
+  const score=actions.reduce((sum,a)=>sum+(a.pleasant?1:-1),0);
+  const fuelCount={endorphin:0,dopamine:0,oxytocin:0,cortisol:0,adrenaline:0};
+  actions.forEach(a=>{fuelCount[determineFuel(a)]++;});
+  const dominant=Object.entries(fuelCount).sort((a,b)=>b[1]-a[1])[0][0];
+  scores[s.id]=score;
+  fuels[s.id]=actions.length?dominant:null;
+ });
+ return {scores,fuels};
+}
+
+function renderState(){
+ const {scores,fuels}=computeFilteredScores();
+ SECTORS.forEach(s=>{
+  S.sectors[s.id].score=scores[s.id];
+  S.sectors[s.id].dominantFuel=fuels[s.id];
+ });
+ renderBalance();renderRadar();renderSectList();renderWishMap();renderTracker();
+ renderFilters();
+}
+
+function renderFilters(){
+ const filters=[
+  {id:'all',label:'Всё',color:null},
+  {id:'energy',label:'Источник энергии',color:'#d4a843'},
+  {id:'drain',label:'Энергетическая дыра',color:'#7a6b8a'},
+  {id:'endorphin',label:'Эндорфин',color:'#6b7f6b'},
+  {id:'dopamine',label:'Дофамин',color:'#4a9a8a'},
+  {id:'oxytocin',label:'Окситоцин',color:'#7a9ab8'},
+  {id:'cortisol',label:'Кортизол',color:'#c47a5a'},
+  {id:'adrenaline',label:'Адреналин',color:'#8a5a5a'},
+ ];
+ const row=document.getElementById('filterRow');
+ row.innerHTML=filters.map(f=>`
+  <button class="chip ${activeFilter===f.id?'on':''}" data-filter="${f.id}">
+   ${f.color?`<span class="dot" style="background:${f.color}"></span>`:''}${f.label}
+  </button>
+ `).join('');
+ row.querySelectorAll('.chip').forEach(c=>{
+  c.onclick=()=>{activeFilter=c.dataset.filter;renderState();};
+ });
+ const legend=document.getElementById('radarLegend');
+ if(activeFilter==='all'){
+  legend.innerHTML=`<span><i style="background:#d4a843"></i>Источник энергии</span><span><i style="background:#7a6b8a"></i>Энергетическая дыра</span>`;
+ } else if(activeFilter==='energy'){
+  legend.innerHTML=`<span><i style="background:#d4a843"></i>Источник энергии</span>`;
+ } else if(activeFilter==='drain'){
+  legend.innerHTML=`<span><i style="background:#7a6b8a"></i>Энергетическая дыра</span>`;
+ } else {
+  legend.innerHTML=`<span><i style="background:${FUEL_COLORS[activeFilter]}"></i>${FUEL_LABELS[activeFilter]}</span>`;
+ }
+}
+
+function renderBalance(){
+ const totalScore=SECTORS.reduce((sum,s)=>sum+S.sectors[s.id].score,0);
+ const maxPossible=SECTORS.length;
+ const verdict=getVerdict(totalScore);
+ const sign=totalScore>0?'+':'';
+ document.getElementById('balanceCard').innerHTML=`
+  <div class="balance-label">Общий баланс энергии${activeFilter!=='all'?' · '+getFilterLabel():''}</div>
+  <div class="balance-score">${sign}${totalScore} <span class="max">из ${maxPossible}</span></div>
+  <span class="balance-verdict ${verdict.cls}">${verdict.label}</span>
+ `;
+}
+
+function getFilterLabel(){
+ if(activeFilter==='energy')return 'только приятные';
+ if(activeFilter==='drain')return 'только неприятные';
+ if(FUEL_LABELS[activeFilter])return FUEL_LABELS[activeFilter];
+ return '';
+}
+
+function polar(cx,cy,r,a){const rad=(a-90)*Math.PI/180;return[cx+r*Math.cos(rad),cy+r*Math.sin(rad)];}
+
+function wedge(cx,cy,r0,r1,a0,a1){
+ const[x0,y0]=polar(cx,cy,r1,a0),[x1,y1]=polar(cx,cy,r1,a1),[x2,y2]=polar(cx,cy,r0,a1),[x3,y3]=polar(cx,cy,r0,a0);
+ return `M${x0} ${y0}A${r1} ${r1} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 0 0 ${x3} ${y3}Z`;
+}
+
+function renderRadar(){
+ const cx=290,cy=290,R=170;
+ const angleStep=360/12;
+ const MAX_SCORE=10;
+ const GRID_RINGS=10;
+ let out='';
+ for(let i=1;i<=GRID_RINGS;i++){
+  const r=R*(i/GRID_RINGS);
+  out+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e4ddd3" stroke-width="0.5"/>`;
+ }
+ SECTORS.forEach((s,i)=>{
+  const angle=i*angleStep;
+  const[x,y]=polar(cx,cy,R,angle);
+  out+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#d4cdc4" stroke-width="0.7"/>`;
+ });
+ if(activeFilter==='all'){
+  let greenPath='';
+  SECTORS.forEach((s,i)=>{
+   const score=S.sectors[s.id].score;
+   const dominantFuel=S.sectors[s.id].dominantFuel;
+   if(score>0&&dominantFuel){
+    const a0=i*angleStep;
+    const a1=(i+1)*angleStep;
+    const radius=(score/MAX_SCORE)*R;
+    greenPath+=wedge(cx,cy,0,radius,a0,a1);
+   }
+  });
+  if(greenPath){
+   out+=`<path d="${greenPath}" fill="#d4a843" opacity="0.35" stroke="#d4a843" stroke-width="2.5" stroke-linejoin="round"/>`;
+  }
+  let redPath='';
+  SECTORS.forEach((s,i)=>{
+   const score=S.sectors[s.id].score;
+   const dominantFuel=S.sectors[s.id].dominantFuel;
+   if(score<0&&dominantFuel){
+    const a0=i*angleStep;
+    const a1=(i+1)*angleStep;
+    const radius=(Math.abs(score)/MAX_SCORE)*R;
+    redPath+=wedge(cx,cy,0,radius,a0,a1);
+   }
+  });
+  if(redPath){
+   out+=`<path d="${redPath}" fill="#7a6b8a" opacity="0.45" stroke="#7a6b8a" stroke-width="2.5" stroke-linejoin="round"/>`;
+  }
+ } else {
+  let drawColor=null;
+  let drawOnlyPositive=false;
+  let drawOnlyNegative=false;
+  if(activeFilter==='energy'){drawOnlyPositive=true;drawColor='#d4a843';}
+  else if(activeFilter==='drain'){drawOnlyNegative=true;drawColor='#7a6b8a';}
+  else if(FUEL_COLORS[activeFilter]){drawColor=FUEL_COLORS[activeFilter];}
+  let path='';
+  SECTORS.forEach((s,i)=>{
+   const score=S.sectors[s.id].score;
+   const dominantFuel=S.sectors[s.id].dominantFuel;
+   if(activeFilter!=='energy'&&activeFilter!=='drain'&&FUEL_COLORS[activeFilter]){
+    if(dominantFuel!==activeFilter)return;
+   }
+   if(drawOnlyPositive&&score<=0)return;
+   if(drawOnlyNegative&&score>=0)return;
+   if(score===0)return;
+   const a0=i*angleStep;
+   const a1=(i+1)*angleStep;
+   const radius=(Math.abs(score)/MAX_SCORE)*R;
+   path+=wedge(cx,cy,0,radius,a0,a1);
+  });
+  if(path){
+   const opacity=activeFilter==='drain'?0.45:0.35;
+   out+=`<path d="${path}" fill="${drawColor}" opacity="${opacity}" stroke="${drawColor}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  }
+ }
+ out+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#4a4540" stroke-width="2"/>`;
+ SECTORS.forEach((s,i)=>{
+  const midAngle=i*angleStep+angleStep/2;
+  const midRad=(midAngle-90)*Math.PI/180;
+  const absCos=Math.abs(Math.cos(midRad));
+  const iconR=R+28;
+  const textR=absCos>0.7?R+75:R+55;
+  const[ix,iy]=polar(cx,cy,iconR,midAngle);
+  out+=`<g transform="translate(${ix-9},${iy-9})" style="color:#5a5048"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${ICONS[s.ic]||''}</svg></g>`;
+  const[tx,ty]=polar(cx,cy,textR,midAngle);
+  const fontSize=s.n.length>8?8:10;
+  out+=`<text x="${tx}" y="${ty+4}" text-anchor="middle" font-size="${fontSize}" fill="#4a4540" font-family="Inter" font-weight="500">${s.n}</text>`;
+ });
+ document.getElementById('radar').innerHTML=out;
+}
+
+function renderSectList(){
+ const el=document.getElementById('sectList');
+ el.innerHTML=SECTORS.map(s=>{
+  const st=S.sectors[s.id];
+  const score=st.score;
+  const verdict=getVerdict(score);
+  const centerPos=50;
+  const fillWidth=(Math.abs(score)/10)*50;
+  const fillLeft=score<0?(centerPos-fillWidth):centerPos;
+  const fillColor=score>0?'#d4a843':score<0?'#7a6b8a':'#a89f95';
+  const actionCount=S.actions.filter(a=>a.sect===s.id).length;
+  return `<div class="sect-list-item" onclick="openSectorModal('${s.id}')">
+   <div class="sect-list-head">
+    <div class="sect-list-ic">${icon(s.ic)}</div>
+    <div class="sect-list-name">${s.n}</div>
+    <div class="sect-list-score" style="color:${fillColor}">${score>0?'+':''}${score}</div>
+   </div>
+   <div class="sect-list-bar">
+    <div class="sect-list-bar-center"></div>
+    <div class="sect-list-bar-fill" style="left:${fillLeft}%;width:${Math.max(fillWidth,2)}%;background:${fillColor}"></div>
+   </div>
+   <div style="font-size:10px;color:var(--ink-soft);margin-top:4px">${verdict.label} · ${actionCount} действий</div>
+  </div>`;
+ }).join('');
+}
+
+function openSectorModal(sectId){
+ const s=SECTORS.find(x=>x.id===sectId);
+ const st=S.sectors[sectId];
+ const actions=S.actions.filter(a=>a.sect===sectId);
+ const score=st.score;
+ const verdict=getVerdict(score);
+ const dominantFuel=st.dominantFuel;
+ const fuelColor=dominantFuel?FUEL_COLORS[dominantFuel]:'#a89f95';
+ const fuelLabel=dominantFuel?FUEL_LABELS[dominantFuel]:'—';
+ let actionsHtml='';
+ if(actions.length){
+  actionsHtml=`<div style="margin-top:16px"><div style="font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Действия (${actions.length})</div>
+   ${actions.map(a=>{
+    const fuel=determineFuel(a);
+    const actionScore=a.pleasant?'+1':'−1';
+    return `<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)">
+     <span class="fuel-badge fuel-${fuel}" style="margin:0">${FUEL_LABELS[fuel]}</span>
+     <span style="flex:1;font-size:13px">${a.text}</span>
+     <span style="font-size:12px;font-weight:600;color:${a.pleasant?'#d4a843':'#7a6b8a'}">${actionScore}</span>
+    </div>`;
+   }).join('')}
+  </div>`;
+ } else {
+  actionsHtml=`<div style="margin-top:16px;text-align:center;color:var(--ink-light);font-size:13px">Нет действий в этой сфере</div>`;
+ }
+ const scoreColor=score>0?'#d4a843':score<0?'#7a6b8a':'#a89f95';
+ document.getElementById('sectorModalBody').innerHTML=`
+  <div style="text-align:center">
+   <div style="width:48px;height:48px;border-radius:12px;background:var(--bg);display:grid;place-items:center;margin:0 auto 12px;color:${fuelColor}">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${ICONS[s.ic]||''}</svg>
+   </div>
+   <h3>${s.n}</h3>
+   <div style="font-size:11px;color:var(--ink-soft)">Доминирующий гормон: ${fuelLabel}</div>
+  </div>
+  <div class="modal-score" style="color:${scoreColor}">${score>0?'+':''}${score}</div>
+  <div class="modal-verdict" style="color:${fuelColor}">${verdict.label}</div>
+  ${actionsHtml}
+  <div class="modal-actions">
+   <button class="btn" onclick="closeSectorModal();go('plan');document.querySelector('[data-s=actions]').click()">Добавить действие</button>
+   <button class="btn ghost" onclick="closeSectorModal()">Закрыть</button>
+  </div>
+ `;
+ document.getElementById('sectorModal').classList.add('on');
+}
+
+function closeSectorModal(){document.getElementById('sectorModal').classList.remove('on');}
+
+function renderWishMap(){
+ const by={};SECTORS.forEach(s=>by[s.id]=S.wishes.filter(w=>w.sect===s.id).length);
+ const max=Math.max(1,...Object.values(by));
+ document.getElementById('wMapBars').innerHTML=SECTORS.map(s=>{const n=by[s.id];const pct=n/max*100;return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)"><div style="width:24px;color:var(--ink-soft)">${icon(s.ic)}</div><div style="flex:1;font-size:13px;font-weight:500">${s.n}</div><div style="width:90px;height:4px;background:var(--bg);border-radius:99px;overflow:hidden"><div style="width:${pct}%;height:100%;background:var(--accent-soft);border-radius:99px"></div></div><div style="width:20px;text-align:right;font-size:12px;color:var(--ink-soft);font-weight:500">${n}</div></div>`;}).join('');
+ const empty=SECTORS.filter(s=>by[s.id]===0).map(s=>s.n);
+ document.getElementById('wMapDetail').innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div style="background:var(--bg);border-radius:10px;padding:12px"><div style="font-size:10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">Всего</div><div style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:var(--accent)">${S.wishes.length}</div></div><div style="background:var(--bg);border-radius:10px;padding:12px"><div style="font-size:10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">Заблокировано</div><div style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:#7a6b8a">${empty.length}</div></div></div>${empty.length?`<div class="hint" style="margin-top:10px">Без желаний: ${empty.join(', ')}</div>`:''}`;
+}
+
+function renderTracker(){
+ let hm='';for(let i=13;i>=0;i--){const dt=new Date();dt.setDate(dt.getDate()-i);const ds=dt.toDateString();const h=S.history[ds];let cls='cell';if(h){const r=h.done/h.total;if(r>=.8)cls+=' d3';else if(r>=.5)cls+=' d2';else if(r>=.25)cls+=' d1';}hm+=`<div class="${cls}" title="${ds}: ${h?h.done+'/'+h.total:'—'}"></div>`;}
+ document.getElementById('heatmap').innerHTML=hm;
+ const days=Object.keys(S.history).length;const avg=days?Object.values(S.history).reduce((a,h)=>a+h.done/h.total,0)/days:0;
+ document.getElementById('trackerStats').innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div style="background:var(--bg);border-radius:10px;padding:12px"><div style="font-size:10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">Дней tracked</div><div style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:var(--accent)">${days}</div></div><div style="background:var(--bg);border-radius:10px;padding:12px"><div style="font-size:10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">Среднее</div><div style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:var(--accent)">${Math.round(avg*100)}%</div></div></div>`;
+}
+
+function renderPlan(){renderActions();renderHabits();renderGoals();renderWishes();}
+
+function renderActions(){
+ document.getElementById('actionSect').innerHTML=SECTORS.map(s=>`<option value="${s.id}">${s.n}</option>`).join('');
+ document.getElementById('actionCount').textContent=S.actions.length;
+ document.getElementById('actionList').innerHTML=S.actions.length?S.actions.map(a=>{const s=SECTORS.find(x=>x.id===a.sect);const fuel=determineFuel(a);return `<div class="item"><div class="item-head"><div style="width:28px;color:var(--ink-soft)">${icon(s?s.ic:'leaf')}</div><div class="item-grow"><div class="item-text">${a.text}<span class="fuel-badge fuel-${fuel}">${FUEL_LABELS[fuel]}</span></div><div class="item-meta">${s?s.n:''} · ${a.pleasant?'Приятное (+1)':'Неприятное (−1)'} · ${a.active?'Активное':'Пассивное'} · ${a.social?'Социальное':'Индивидуальное'}</div></div></div><div class="item-actions"><button class="item-btn" data-edit-action="${a.id}">Редактировать</button><button class="item-btn" data-del-action="${a.id}" style="color:#7a6b8a">Удалить</button></div></div>`;}).join(''):'<div class="card empty"><h3>Нет действий</h3><p>Добавьте регулярные действия</p></div>';
+ document.querySelectorAll('[data-edit-action]').forEach(b=>b.onclick=()=>{const id=b.dataset.editAction;const a=S.actions.find(x=>x.id===id);const newText=prompt('Редактировать:',a.text);if(newText){a.text=newText;save();renderActions();}});
+ document.querySelectorAll('[data-del-action]').forEach(b=>b.onclick=()=>{const id=b.dataset.delAction;if(confirm('Удалить?')){S.actions=S.actions.filter(x=>x.id!==id);save();renderActions();renderState();}});
+}
+document.getElementById('addActionBtn').onclick=()=>{const t=document.getElementById('actionText').value.trim();if(!t)return;const pleasant=document.querySelector('#pleasantToggle button.on').dataset.val==='true';const active=document.querySelector('#activeToggle button.on').dataset.val==='true';const social=document.querySelector('#socialToggle button.on').dataset.val==='true';S.actions.push({id:'a'+Date.now(),text:t,sect:document.getElementById('actionSect').value,pleasant,active,social});document.getElementById('actionText').value='';save();renderActions();renderState();};
+
+document.querySelectorAll('.toggle-group').forEach(group=>{
+ group.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  group.querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+ });
+});
+
+function renderHabits(){
+ document.getElementById('habitSect').innerHTML=SECTORS.map(s=>`<option value="${s.id}">${s.n}</option>`).join('');
+ document.getElementById('habitList').innerHTML=S.habits.length?S.habits.map(h=>{const s=SECTORS.find(x=>x.id===h.sect);return `<div class="item"><div class="item-head"><div style="width:28px;color:var(--ink-soft)">${icon(s?s.ic:'leaf')}</div><div class="item-grow"><div class="item-text">${h.text}</div><div class="item-meta">${s?s.n:''} · 🔥 ${h.streak} дней</div></div></div><div class="item-actions"><button class="item-btn" data-del-habit="${h.id}" style="color:#7a6b8a">Удалить</button></div></div>`;}).join(''):'<div class="card empty"><h3>Нет привычек</h3><p>Добавьте повторяющиеся действия</p></div>';
+ document.querySelectorAll('[data-del-habit]').forEach(b=>b.onclick=()=>{const id=b.dataset.delHabit;if(confirm('Удалить?')){S.habits=S.habits.filter(x=>x.id!==id);save();renderHabits();}});
+}
+document.getElementById('addHabitBtn').onclick=()=>{const t=document.getElementById('habitText').value.trim();if(!t)return;S.habits.push({id:'h'+Date.now(),text:t,sect:document.getElementById('habitSect').value,streak:0,lastDone:''});document.getElementById('habitText').value='';save();renderHabits();};
+
+function renderGoals(){
+ document.getElementById('goalSect').innerHTML=SECTORS.map(s=>`<option value="${s.id}">${s.n}</option>`).join('');
+ document.getElementById('goalList').innerHTML=S.goals.length?S.goals.map(g=>{const s=SECTORS.find(x=>x.id===g.sect);return `<div class="item"><div class="item-head"><div style="width:28px;color:var(--ink-soft)">${icon(s?s.ic:'leaf')}</div><div class="item-grow"><div class="item-text">${g.text}</div><div class="item-meta">${s?s.n:''} · ${g.progress}% · до ${g.deadline||'—'}</div></div></div><div class="item-actions"><button class="item-btn" data-edit-goal="${g.id}">Редактировать</button><button class="item-btn" data-del-goal="${g.id}" style="color:#7a6b8a">Удалить</button></div></div>`;}).join(''):'<div class="card empty"><h3>Нет целей</h3><p>Оформите желания в цели</p></div>';
+ document.querySelectorAll('[data-edit-goal]').forEach(b=>b.onclick=()=>{const id=b.dataset.editGoal;const g=S.goals.find(x=>x.id===id);const newText=prompt('Редактировать:',g.text);if(newText){g.text=newText;save();renderGoals();}});
+ document.querySelectorAll('[data-del-goal]').forEach(b=>b.onclick=()=>{const id=b.dataset.delGoal;if(confirm('Удалить?')){S.goals=S.goals.filter(x=>x.id!==id);save();renderGoals();}});
+}
+document.getElementById('addGoalBtn').onclick=()=>{const t=document.getElementById('goalText').value.trim();if(!t)return;S.goals.push({id:'g'+Date.now(),text:t,sect:document.getElementById('goalSect').value,deadline:document.getElementById('goalDeadline').value,criterion:document.getElementById('goalCriterion').value,progress:0});document.getElementById('goalText').value='';document.getElementById('goalDeadline').value='';document.getElementById('goalCriterion').value='';save();renderGoals();};
+
+function renderWishes(){
+ document.getElementById('wishSect').innerHTML=SECTORS.map(s=>`<option value="${s.id}">${s.n}</option>`).join('');
+ document.getElementById('wishCount').textContent=S.wishes.length;
+ document.getElementById('wishList').innerHTML=S.wishes.length?S.wishes.map(w=>{const s=SECTORS.find(x=>x.id===w.sect);return `<div class="item"><div class="item-head"><div style="width:28px;color:var(--ink-soft)">${icon(s?s.ic:'leaf')}</div><div class="item-grow"><div class="item-text">${w.text}</div><div class="item-meta">${s?s.n:''}</div></div></div><div class="item-actions"><button class="item-btn" data-upgrade-wish="${w.id}">→ Цель</button><button class="item-btn" data-del-wish="${w.id}" style="color:#7a6b8a">Удалить</button></div></div>`;}).join(''):'<div class="card empty"><h3>Нет желаний</h3><p>Добавьте сырые мысли</p></div>';
+ document.querySelectorAll('[data-upgrade-wish]').forEach(b=>b.onclick=()=>{const id=b.dataset.upgradeWish;const w=S.wishes.find(x=>x.id===id);S.goals.push({id:'g'+Date.now(),text:w.text,sect:w.sect,deadline:'',criterion:'',progress:0});S.wishes=S.wishes.filter(x=>x.id!==id);save();renderWishes();renderGoals();});
+ document.querySelectorAll('[data-del-wish]').forEach(b=>b.onclick=()=>{const id=b.dataset.delWish;if(confirm('Удалить?')){S.wishes=S.wishes.filter(x=>x.id!==id);save();renderWishes();}});
+}
+document.getElementById('addWishBtn').onclick=()=>{const t=document.getElementById('wishText').value.trim();if(!t)return;S.wishes.push({id:'w'+Date.now(),text:t,sect:document.getElementById('wishSect').value});document.getElementById('wishText').value='';save();renderWishes();};
+
+function renderReflect(){renderDiary();renderSummaries();renderRewards();}
+function renderDiary(){
+ document.getElementById('dSect').innerHTML=SECTORS.map(s=>`<option value="${s.id}">${s.n}</option>`).join('');
+ document.getElementById('dCount').textContent=S.diary.length;
+ document.getElementById('dList').innerHTML=S.diary.length?S.diary.slice().reverse().map(d=>{const s=SECTORS.find(x=>x.id===d.s);return `<div class="diary-item"><div class="d-date">${new Date(d.date).toLocaleDateString('ru-RU')} · ${s?s.n:''}</div><div class="d-text">${d.text}</div>${d.reward?`<div style="font-size:11px;color:var(--accent);margin-top:6px;font-weight:500">Награда: ${d.reward}</div>`:''}</div>`;}).join(''):'<div class="card empty"><h3>Пока пусто</h3><p>Записывайте инсайты</p></div>';
+}
+document.getElementById('dAdd').onclick=()=>{const t=document.getElementById('dText').value.trim();if(!t)return;S.diary.push({date:Date.now(),text:t,s:document.getElementById('dSect').value,reward:document.getElementById('dReward').value.trim()});document.getElementById('dText').value='';document.getElementById('dReward').value='';save();renderDiary();};
+
+function renderSummaries(){
+ document.getElementById('sList').innerHTML=S.summaries.length?S.summaries.slice().reverse().map(s=>`<div class="card"><div style="font-size:10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">${s.period==='week'?'Неделя':'Месяц'} · ${new Date(s.date).toLocaleDateString('ru-RU')}</div><div style="font-size:13px;line-height:1.5">${s.text}</div></div>`).join(''):'<div class="card empty"><h3>Нет итогов</h3><p>Записывайте итоги</p></div>';
+}
+document.getElementById('sAdd').onclick=()=>{const t=document.getElementById('sText').value.trim();if(!t)return;S.summaries.push({date:document.getElementById('sDate').value||new Date().toISOString().split('T')[0],period:document.getElementById('sPeriod').value,text:t});document.getElementById('sText').value='';save();renderSummaries();};
+
+function renderRewards(){
+ document.getElementById('rCount').textContent=S.rewards.length;
+ document.getElementById('rList').innerHTML=S.rewards.length?S.rewards.slice().reverse().map(r=>`<div class="reward-item"><div class="r-text">${r.text}</div><div class="r-date">${new Date(r.date).toLocaleDateString('ru-RU')}</div></div>`).join(''):'<div class="card empty"><h3>Нет наград</h3><p>Записывайте, чем себя порадовали</p></div>';
+}
+document.getElementById('rAdd').onclick=()=>{const t=document.getElementById('rText').value.trim();if(!t)return;S.rewards.push({date:Date.now(),text:t});document.getElementById('rText').value='';save();renderRewards();};
+
+function showMentor(){
+ const drains=SECTORS.filter(s=>S.sectors[s.id].score<=-5).map(s=>s.n);
+ const highEnergy=SECTORS.filter(s=>S.sectors[s.id].score>=5).map(s=>s.n);
+ let msg;
+ if(drains.length>=2)msg='Сначала энергетические дыры: '+drains.join(', ');
+ else if(highEnergy.length<=1)msg='Начни со Здоровья и фундамента';
+ else if(highEnergy.length>=3)msg='Баланс положительный. Добавь пустые источники с желаниями в фокус';
+ else msg='В работе';
+ const m=document.getElementById('modalContent');m.innerHTML=`<h3>Совет наставника</h3><p style="font-size:14px;line-height:1.6;color:var(--ink-soft);margin-bottom:16px">${msg}</p><p class="hint" style="margin-bottom:16px">Подсказка, не приказ. Руль — у тебя.</p><button class="btn ghost" onclick="closeModal()">Понятно</button>`;document.getElementById('modalOverlay').classList.add('on');
+}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('on');}
+
+function renderMe(){document.getElementById('inName').value=S.name;document.getElementById('inMotto').value=S.motto;}
+document.getElementById('saveMe').onclick=()=>{S.name=document.getElementById('inName').value||'Моя карта';S.motto=document.getElementById('inMotto').value;save();alert('Сохранено');};
+
+function showOnb(){
+ onbStep=0;
+ renderOnbStep();
+ document.getElementById('onbOverlay').classList.add('on');
+}
+function renderOnbStep(){
+ const s=ONB_STEPS[onbStep];
+ document.getElementById('onbTag').textContent=s.tag;
+ document.getElementById('onbTitle').textContent=s.title;
+ document.getElementById('onbText').textContent=s.text;
+ document.getElementById('onbDots').innerHTML=ONB_STEPS.map((_,i)=>`<span class="${i===onbStep?'on':''}"></span>`).join('');
+ document.getElementById('onbNext').textContent=onbStep===ONB_STEPS.length-1?'Понятно →':'Далее →';
+}
+document.getElementById('onbNext').onclick=()=>{
+ if(onbStep<ONB_STEPS.length-1){onbStep++;renderOnbStep();}
+ else{S.onbDone=true;save();closeOnb();}
+};
+function closeOnb(){document.getElementById('onbOverlay').classList.remove('on');}
+
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>go(t.dataset.t));
+
+// PWA: регистрация Service Worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then((reg) => console.log('SW registered:', reg.scope))
+      .catch((err) => console.log('SW failed:', err));
+  });
+}
+
+rollDay();show();
+setTimeout(()=>{if(!S.onbDone)showOnb();},400);
+</script>
+</body>
+</html>

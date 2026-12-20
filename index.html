@@ -53,11 +53,6 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);
 .hbtn{width:34px;height:34px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;color:var(--ink-soft)}
 .hbtn svg{width:18px;height:18px;stroke-width:1.5}
 
-.sync-dot{position:fixed;top:calc(10px + var(--safe-top));right:60px;width:10px;height:10px;border-radius:50%;z-index:50;transition:background .3s}
-.sync-dot.ok{background:#6b7f6b}
-.sync-dot.offline{background:#a89f95}
-.sync-dot.error{background:#c47a5a}
-
 .seg{display:flex;gap:0;margin-bottom:16px;border-bottom:1px solid var(--line)}
 .seg button{flex:1;background:none;border:0;padding:10px 4px;font-family:inherit;font-size:11px;font-weight:500;color:var(--ink-soft);cursor:pointer;text-transform:uppercase;letter-spacing:.1em;position:relative;transition:.2s}
 .seg button.on{color:var(--accent)}
@@ -79,17 +74,126 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);
 .sec-head h2{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600}
 .sec-head .link{font-size:11px;color:var(--accent);font-weight:500;cursor:pointer;letter-spacing:.04em;text-transform:uppercase}
 
-.balance-card{background:linear-gradient(135deg,#6b5d4f,#4a3f35);color:#f4efe8;border-radius:20px;padding:20px 22px;margin-bottom:14px;position:relative;overflow:hidden}
-.balance-card::after{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;background:radial-gradient(circle,rgba(184,168,138,.2),transparent);border-radius:50%}
-.balance-label{font-size:12px;opacity:.75;text-transform:uppercase;letter-spacing:.08em}
-.balance-score{font-family:'Cormorant Garamond',serif;font-size:48px;font-weight:700;margin:4px 0 8px;line-height:1}
-.balance-score .max{font-size:20px;opacity:.6;font-weight:500}
-.balance-verdict{display:inline-block;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.04em}
-.verdict-drain{background:rgba(122,107,138,.3);color:#b8a8c8}
+/* === НОВОЕ ТАБЛО БАЛАНСА === */
+.balance-card{
+  background:linear-gradient(135deg,#3d352b 0%,#2a231c 100%);
+  color:#f4efe8;
+  border-radius:20px;
+  padding:22px 22px 20px;
+  margin-bottom:14px;
+  position:relative;
+  overflow:hidden;
+}
+.balance-card::before{
+  content:'';
+  position:absolute;
+  top:-60px;right:-60px;
+  width:180px;height:180px;
+  background:radial-gradient(circle,rgba(212,168,67,.15),transparent 70%);
+  border-radius:50%;
+  pointer-events:none;
+}
+.balance-card::after{
+  content:'';
+  position:absolute;
+  bottom:-40px;left:-40px;
+  width:140px;height:140px;
+  background:radial-gradient(circle,rgba(122,107,138,.12),transparent 70%);
+  border-radius:50%;
+  pointer-events:none;
+}
+.balance-label{
+  font-size:11px;
+  opacity:.7;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  font-weight:500;
+}
+.balance-pct{
+  font-family:'Cormorant Garamond',serif;
+  font-size:56px;
+  font-weight:700;
+  line-height:1;
+  margin:10px 0 4px;
+  letter-spacing:-.02em;
+}
+.balance-pct .sign{font-weight:500;opacity:.8}
+.balance-pct .pct-val{transition:color .3s}
+.balance-sub{
+  font-size:12px;
+  opacity:.55;
+  font-weight:400;
+  letter-spacing:.02em;
+  margin-bottom:16px;
+}
+
+/* Визуальная шкала */
+.balance-scale{
+  position:relative;
+  height:6px;
+  background:linear-gradient(90deg,#7a6b8a 0%,#a89f95 50%,#d4a843 100%);
+  border-radius:99px;
+  margin:14px 0 10px;
+  overflow:visible;
+}
+.balance-scale-marker{
+  position:absolute;
+  top:50%;
+  width:14px;height:14px;
+  border-radius:50%;
+  background:#fff;
+  border:2px solid var(--ink);
+  transform:translate(-50%,-50%);
+  box-shadow:0 2px 8px rgba(0,0,0,.3);
+  transition:left .4s ease;
+  z-index:2;
+}
+.balance-scale-labels{
+  display:flex;
+  justify-content:space-between;
+  font-size:10px;
+  opacity:.5;
+  letter-spacing:.04em;
+  margin-top:4px;
+}
+
+/* Уровень и вердикт */
+.balance-footer{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-top:14px;
+  padding-top:14px;
+  border-top:1px solid rgba(244,239,232,.12);
+  gap:10px;
+  flex-wrap:wrap;
+}
+.balance-level{
+  font-size:13px;
+  font-weight:600;
+  letter-spacing:.04em;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+.balance-level .dot{
+  width:8px;height:8px;
+  border-radius:50%;
+  display:inline-block;
+}
+.balance-verdict{
+  display:inline-block;
+  padding:5px 12px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.04em;
+}
+.verdict-drain{background:rgba(122,107,138,.35);color:#d8c8e8}
 .verdict-negative{background:rgba(122,107,138,.2);color:#c8b8d8}
-.verdict-neutral{background:rgba(168,159,149,.3);color:#d8cfc5}
+.verdict-neutral{background:rgba(168,159,149,.25);color:#d8cfc5}
 .verdict-positive{background:rgba(212,168,67,.25);color:#f4e4b8}
-.verdict-high{background:rgba(212,168,67,.5);color:#f4e4b8}
+.verdict-high{background:rgba(212,168,67,.45);color:#f4e4b8}
 
 .item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:6px}
 .item-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
@@ -248,8 +352,6 @@ textarea{min-height:70px;resize:vertical}
     <div class="auth-status" id="authStatus"></div>
   </div>
 </div>
-
-<div class="sync-dot offline" id="syncDot" title="Статус синхронизации"></div>
 
 <div class="wrap" id="mainWrap" style="display:none">
   <div class="header">
@@ -417,7 +519,6 @@ textarea{min-height:70px;resize:vertical}
     </div>
   </section>
 
-  <!-- ПРОФИЛЬ -->
   <section class="panel" data-p="me">
     <div class="sec"><div class="sec-head"><h2>Профиль</h2></div>
       <div class="card">
@@ -536,7 +637,7 @@ function icon(n){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 
 const FUEL_LABELS={endorphin:'Эндорфин',dopamine:'Дофамин',oxytocin:'Окситоцин',cortisol:'Кортизол',adrenaline:'Адреналин'};
 const FUEL_COLORS={endorphin:'#6b7f6b',dopamine:'#4a9a8a',oxytocin:'#7a9ab8',cortisol:'#c47a5a',adrenaline:'#8a5a5a'};
-const KEY='space_v46';
+const KEY='space_v48';
 
 let activeFilter='all';
 let onbStep=0;
@@ -584,19 +685,9 @@ function save(){
       window.firebaseSetDoc(
         window.firebaseDoc(window.firebaseDb, 'users', userId),
         { data: S, updatedAt: S.updatedAt, email: userEmail }
-      ).then(() => {
-        setSyncStatus('ok', 'Сохранено в облако');
-      }).catch((err) => {
-        console.error('Firebase save error:', err);
-        setSyncStatus('error', 'Ошибка синхронизации');
-      });
+      ).then(() => {}).catch((err) => console.error('Firebase save error:', err));
     }, 1000);
   }
-}
-
-function setSyncStatus(state, text){
-  const dot = document.getElementById('syncDot');
-  if(dot) dot.className = 'sync-dot ' + state;
 }
 
 function showApp(){
@@ -702,16 +793,56 @@ function renderFilters(){
  else{legend.innerHTML=`<span><i style="background:${FUEL_COLORS[activeFilter]}"></i>${FUEL_LABELS[activeFilter]}</span>`;}
 }
 
+// === НОВОЕ ТАБЛО БАЛАНСА ===
 function renderBalance(){
- const totalScore=SECTORS.reduce((sum,s)=>sum+S.sectors[s.id].score,0);
- const maxPossible=SECTORS.length;
- const verdict=getVerdict(totalScore);
- const sign=totalScore>0?'+':'';
- document.getElementById('balanceCard').innerHTML=`<div class="balance-label">Общий баланс энергии${activeFilter!=='all'?' · '+getFilterLabel():''}</div><div class="balance-score">${sign}${totalScore} <span class="max">из ${maxPossible}</span></div><span class="balance-verdict ${verdict.cls}">${verdict.label}</span>`;
+  const totalScore = SECTORS.reduce((sum,s) => sum + S.sectors[s.id].score, 0);
+  const MAX = 120;
+  const pct = Math.round((totalScore / MAX) * 100);
+  const sign = pct > 0 ? '+' : '';
+  const scoreSign = totalScore > 0 ? '+' : '';
+  const verdict = getVerdict(totalScore);
+
+  // Уровень
+  let level = 'Средний';
+  let levelColor = '#a89f95';
+  if(pct > 30){ level = 'Высокий'; levelColor = '#d4a843'; }
+  else if(pct < -30){ level = 'Низкий'; levelColor = '#c8b8d8'; }
+
+  // Цвет процента
+  let pctColor = '#f4efe8';
+  if(totalScore > 30) pctColor = '#f4d98a';
+  else if(totalScore < -30) pctColor = '#d8c8e8';
+
+  // Позиция маркера на шкале (0% = 50%, +100% = 100%, -100% = 0%)
+  const markerPos = 50 + (pct / 2);
+
+  document.getElementById('balanceCard').innerHTML = `
+    <div class="balance-label">Общий баланс энергии${activeFilter!=='all' ? ' · ' + getFilterLabel() : ''}</div>
+    <div class="balance-pct">
+      <span class="sign">${sign}</span><span class="pct-val" style="color:${pctColor}">${Math.abs(pct)}%</span>
+    </div>
+    <div class="balance-sub">${scoreSign}${totalScore} из ${MAX}</div>
+
+    <div class="balance-scale">
+      <div class="balance-scale-marker" style="left:${markerPos}%"></div>
+    </div>
+    <div class="balance-scale-labels">
+      <span>−100%</span><span>0</span><span>+100%</span>
+    </div>
+
+    <div class="balance-footer">
+      <div class="balance-level" style="color:${levelColor}">
+        <span class="dot" style="background:${levelColor}"></span>
+        ${level} уровень
+      </div>
+      <span class="balance-verdict ${verdict.cls}">${verdict.label}</span>
+    </div>
+  `;
 }
+
 function getFilterLabel(){
- if(activeFilter==='energy')return 'только приятные';
- if(activeFilter==='drain')return 'только неприятные';
+ if(activeFilter==='energy')return 'только приятные действия';
+ if(activeFilter==='drain')return 'только неприятные действия';
  if(FUEL_LABELS[activeFilter])return FUEL_LABELS[activeFilter];
  return '';
 }
@@ -842,7 +973,6 @@ function showMentor(){
 }
 function closeModal(){document.getElementById('modalOverlay').classList.remove('on');}
 
-// === ПРОФИЛЬ ===
 function renderMe(){
   document.getElementById('inName').value = S.name || '';
   updateAvatar();
@@ -866,7 +996,6 @@ document.getElementById('saveMe').onclick = () => {
   alert('Сохранено');
 };
 
-// Смена пароля
 function openPasswordModal(){
   const m = document.getElementById('modalContent');
   m.innerHTML = `
@@ -903,7 +1032,6 @@ async function doChangePassword(){
   }
 }
 
-// Удаление аккаунта
 function openDeleteModal(){
   const m = document.getElementById('modalContent');
   m.innerHTML = `
@@ -941,13 +1069,11 @@ async function doDeleteAccount(){
   }
 }
 
-// Выход
 async function doLogout(){
   if(!confirm('Выйти из аккаунта? Данные останутся в облаке.')) return;
   await window.firebaseSignOut(window.firebaseAuth);
 }
 
-// Auth handlers
 function setAuthStatus(text, type){
   const el = document.getElementById('authStatus');
   el.textContent = text;
@@ -988,15 +1114,12 @@ function closeOnb(){document.getElementById('onbOverlay').classList.remove('on')
 
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>go(t.dataset.t));
 
-// Firebase auth listener
 function startFirebaseListener(){
   if(!window.firebaseOnAuth) return;
   window.firebaseOnAuth(window.firebaseAuth, (user) => {
     if(user){
       userId = user.uid;
       userEmail = user.email || null;
-      setSyncStatus('offline', 'Загрузка данных…');
-      
       window.firebaseGetDoc(window.firebaseDoc(window.firebaseDb, 'users', userId))
         .then(snapshot => {
           if(snapshot.exists()){
@@ -1006,13 +1129,11 @@ function startFirebaseListener(){
               localStorage.setItem(KEY, JSON.stringify(S));
             }
           }
-          setSyncStatus('ok', 'Синхронизировано');
           showApp();
           if(!S.onbDone) setTimeout(showOnb, 400);
         })
         .catch(err => {
           console.error('Cloud load error:', err);
-          setSyncStatus('error', 'Ошибка загрузки');
           showApp();
           if(!S.onbDone) setTimeout(showOnb, 400);
         });
@@ -1031,7 +1152,6 @@ if(window.firebaseReady){
   window.onFirebaseReady = startFirebaseListener;
 }
 
-// PWA
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js')

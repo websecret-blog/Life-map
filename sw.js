@@ -1,8 +1,9 @@
-const CACHE_NAME = 'romanistka-v3';
+const CACHE_NAME = 'romanistka-v5';
 
 const CORE_ASSETS = [
   './index.html',
   './manifest.json',
+  './logo.png',
   './favicon.ico',
   './favicon-96x96.png',
   './apple-touch-icon.png',
@@ -47,7 +48,6 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
-  // Навигация (открытие страницы) — network-first
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request)
@@ -69,7 +69,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Google Fonts — cache-first
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) =>
@@ -85,7 +84,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Наши файлы — cache-first с докэшированием
   if (url.origin === self.location.origin) {
     event.respondWith(
       caches.match(event.request).then((cached) => {

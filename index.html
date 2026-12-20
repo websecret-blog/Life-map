@@ -84,6 +84,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);paddin
 .btn:active{transform:translateY(1px)}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn.sm{padding:8px 12px;font-size:12px;width:auto}
+.btn.pro{background:linear-gradient(135deg,#d4a843,#b8902a);font-weight:600}
 .tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 0 calc(8px + var(--safe-bottom));z-index:10}
 .tab{flex:1;text-align:center;cursor:pointer;padding:4px}
 .tab .ic{margin-bottom:2px;color:var(--ink-light);display:grid;place-items:center}
@@ -91,6 +92,8 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);paddin
 .tab .lbl{font-size:9px;color:var(--ink-soft);letter-spacing:.08em;text-transform:uppercase;font-weight:500}
 .tab.on .ic{color:var(--accent)}
 .tab.on .lbl{color:var(--accent);font-weight:600}
+.tab.locked .ic{color:#a89f95;opacity:.5}
+.tab.locked .lbl{color:#a89f95;opacity:.5}
 .panel{display:none;animation:fade .25s}
 .panel.on{display:block}
 input,textarea,select{font-family:inherit;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);color:var(--ink);width:100%}
@@ -164,6 +167,10 @@ textarea{min-height:70px;resize:vertical}
 .profile-link:last-child{border-bottom:0}
 .profile-link.danger{color:#c47a5a}
 .profile-link .arrow{color:var(--ink-light);font-size:18px;line-height:1}
+.profile-plan-badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-left:8px}
+.profile-plan-badge.free{background:#e4ddd3;color:#7a7068}
+.profile-plan-badge.pro{background:linear-gradient(135deg,#d4a843,#b8902a);color:#fff}
+.profile-plan-badge.premium{background:linear-gradient(135deg,#7a6b8a,#5a4b6a);color:#fff}
 .app-footer{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);text-align:center;font-size:10px;color:var(--ink-light);letter-spacing:.04em}
 .auth-overlay{position:fixed;inset:0;background:var(--bg);z-index:300;display:none;align-items:center;justify-content:center;padding:16px;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}
 .auth-overlay.on{display:flex}
@@ -189,6 +196,16 @@ textarea{min-height:70px;resize:vertical}
 .wish-stat{background:var(--bg);border-radius:10px;padding:12px;text-align:center}
 .wish-stat .num{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;line-height:1}
 .wish-stat .lbl{font-size:10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
+.paywall-card{background:linear-gradient(135deg,#f4efe8 0%,#e8e0d4 100%);border:1px solid var(--line);border-radius:16px;padding:28px 22px;text-align:center;margin-bottom:8px}
+.paywall-card .lock-icon{width:56px;height:56px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;margin:0 auto 14px}
+.paywall-card .lock-icon svg{width:28px;height:28px;stroke-width:1.5}
+.paywall-card h3{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;margin-bottom:8px}
+.paywall-card p{font-size:13px;color:var(--ink-soft);line-height:1.5;margin-bottom:16px}
+.paywall-card .price{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;color:var(--accent);margin-bottom:4px}
+.paywall-card .price-sub{font-size:11px;color:var(--ink-soft);margin-bottom:16px}
+.paywall-features{text-align:left;margin:16px 0;padding:14px;background:var(--card);border-radius:12px}
+.paywall-features li{font-size:12px;color:var(--ink-soft);margin-bottom:6px;line-height:1.4;list-style:none;padding-left:20px;position:relative}
+.paywall-features li::before{content:'✓';position:absolute;left:0;color:var(--accent);font-weight:600}
 </style>
 </head>
 <body>
@@ -342,7 +359,7 @@ textarea{min-height:70px;resize:vertical}
     </div>
   </section>
   <section class="panel" data-p="diag">
-    <div class="card empty"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><h3>Раздел наполняется</h3><p>Тесты и инструменты диагностики</p></div>
+    <div id="diagContent"></div>
   </section>
   <section class="panel" data-p="base">
     <div class="seg" data-group="base">
@@ -350,23 +367,28 @@ textarea{min-height:70px;resize:vertical}
       <button data-s="tools">Инструменты</button>
       <button data-s="program">Программа</button>
     </div>
-    <div class="sub on" data-s="knowledge"><div class="card empty"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><h3>Раздел наполняется</h3><p>Гайды и уроки</p></div></div>
-    <div class="sub" data-s="tools"><div class="card empty"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><h3>Инструменты</h3><p>SMART, HARD, Квадрат Декарта</p></div></div>
-    <div class="sub" data-s="program"><div class="card empty"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><h3>Программа наставника</h3><p>7 модулей курса</p></div></div>
+    <div class="sub on" data-s="knowledge" id="baseKnowledge"></div>
+    <div class="sub" data-s="tools" id="baseTools"></div>
+    <div class="sub" data-s="program" id="baseProgram"></div>
   </section>
   <section class="panel" data-p="me">
     <div class="sec"><div class="sec-head"><h2>Профиль</h2></div>
       <div class="card">
         <div class="profile-header">
           <div class="profile-avatar" id="profileAvatar">М</div>
-          <div style="flex:1;min-width:0"><input class="profile-name-input" id="inName" value="Моя карта"><div class="profile-email" id="profileEmail">—</div></div>
+          <div style="flex:1;min-width:0">
+            <input class="profile-name-input" id="inName" value="Моя карта">
+            <div class="profile-email" id="profileEmail">—</div>
+          </div>
         </div>
         <button class="btn" id="saveMe">Сохранить</button>
+        <div class="profile-section-title">Тариф</div>
+        <div id="planInfo" style="margin-bottom:12px"></div>
         <div class="profile-section-title">Аккаунт</div>
         <div class="profile-link" onclick="openPasswordModal()">Сменить пароль <span class="arrow">›</span></div>
         <div class="profile-link danger" onclick="openDeleteModal()">Удалить аккаунт <span class="arrow">›</span></div>
         <div class="profile-link" onclick="doLogout()">Выйти из аккаунта <span class="arrow">›</span></div>
-        <div class="app-footer">v1.0 · Карта жизни</div>
+        <div class="app-footer">v1.1 · Карта жизни</div>
       </div>
     </div>
   </section>
@@ -375,8 +397,8 @@ textarea{min-height:70px;resize:vertical}
   <div class="tab on" data-t="state"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></div><div class="lbl">Состояние</div></div>
   <div class="tab" data-t="plan"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><div class="lbl">План</div></div>
   <div class="tab" data-t="reflect"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div><div class="lbl">Рефлексия</div></div>
-  <div class="tab" data-t="diag"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div class="lbl">Диагностика</div></div>
-  <div class="tab" data-t="base"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><div class="lbl">База</div></div>
+  <div class="tab" data-t="diag" id="tabDiag"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div class="lbl">Диагностика</div></div>
+  <div class="tab" data-t="base" id="tabBase"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><div class="lbl">База</div></div>
 </div>
 <div class="onb-overlay" id="onbOverlay">
   <div class="onb-card">
@@ -449,16 +471,84 @@ const ICONS={
 function icon(n){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor">${ICONS[n]||''}</svg>`;}
 const FUEL_LABELS={endorphin:'Эндорфин',dopamine:'Дофамин',oxytocin:'Окситоцин',cortisol:'Кортизол',adrenaline:'Адреналин'};
 const FUEL_COLORS={endorphin:'#6b7f6b',dopamine:'#4a9a8a',oxytocin:'#7a9ab8',cortisol:'#c47a5a',adrenaline:'#8a5a5a'};
-const KEY='space_v50';
+const KEY='space_v52';
 let activeFilter='all';
 let onbStep=0;
 let currentOnbKey='wheel';
 let userId = null;
 let userEmail = null;
+let userPlan = 'free';
 let saveDebounce = null;
 let appReady = false;
 
-// === ОНБОРДИНГИ ДЛЯ ВСЕХ ПОДРАЗДЕЛОВ ===
+// === АДМИН ===
+const ADMIN_UID = 'Ky8RVPWU6RcnvMN8awqFuWxskvr1';
+function isAdmin() {
+  return userId === ADMIN_UID;
+}
+
+// === PAYWALL ===
+const PLAN_ACCESS = {
+  free: ['wheel','wmap','tracker','actions','habits','goals','wishes','diary','summary','rewards'],
+  pro: ['wheel','wmap','tracker','actions','habits','goals','wishes','diary','summary','rewards','diag','base','program','mentor','export'],
+  premium: ['wheel','wmap','tracker','actions','habits','goals','wishes','diary','summary','rewards','diag','base','program','mentor','export','admin']
+};
+
+function hasAccess(feature) {
+  if(isAdmin()) return true;
+  return (PLAN_ACCESS[userPlan] || PLAN_ACCESS.free).includes(feature);
+}
+
+function showPaywallModal(feature) {
+  const titles = {
+    diag: 'Диагностика',
+    base: 'База знаний',
+    program: 'Программа наставника'
+  };
+  const descriptions = {
+    diag: 'Тесты, отчёты и персональные рекомендации для глубокой работы с собой.',
+    base: 'Гайды, уроки и практики от наставника для каждой сферы жизни.',
+    program: '7-модульная программа трансформации с домашними заданиями.'
+  };
+  const m = document.getElementById('modalContent');
+  m.innerHTML = `
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div style="text-align:center;margin-bottom:16px">
+      <div style="width:56px;height:56px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;margin:0 auto 14px">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <h3>${titles[feature] || 'PRO-раздел'}</h3>
+      <p class="hint" style="margin-bottom:16px">${descriptions[feature] || 'Этот раздел доступен в тарифе PRO.'}</p>
+    </div>
+    <div style="background:var(--bg);border-radius:12px;padding:16px;margin-bottom:16px">
+      <div style="font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;color:var(--accent);text-align:center">299 ₽<span style="font-size:14px;font-weight:400">/мес</span></div>
+      <div style="font-size:11px;color:var(--ink-soft);text-align:center;margin-top:4px">или 2 490 ₽/год (экономия 30%)</div>
+    </div>
+    <button class="btn pro" onclick="showUpgradeModal();closeModal()">Перейти на PRO</button>
+    <p class="hint" style="margin-top:12px;text-align:center">Напиши в Telegram @romanistka для подключения</p>
+  `;
+  document.getElementById('modalOverlay').classList.add('on');
+}
+
+function showUpgradeModal() {
+  const m = document.getElementById('modalContent');
+  m.innerHTML = `
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>Переход на PRO</h3>
+    <p class="hint" style="margin-bottom:14px">Чтобы активировать PRO-доступ:</p>
+    <ol style="font-size:13px;color:var(--ink-soft);margin:0 0 14px 20px;line-height:1.8">
+      <li>Напиши в Telegram <a href="https://t.me/romanistka" target="_blank" style="color:var(--accent)">@romanistka</a></li>
+      <li>Оплати подписку (299 ₽/мес или 2 490 ₽/год)</li>
+      <li>Получи подтверждение и доступ откроется автоматически</li>
+    </ol>
+    <p class="hint" style="margin-bottom:14px">После оплаты доступ активируется в течение 5 минут.</p>
+    <button class="btn ghost" onclick="closeModal()">Понятно</button>
+  `;
+  document.getElementById('modalOverlay').classList.add('on');
+}
+
 const ONBOARDS = {
   wheel: [
     {tag:'Колесо',title:'12 сфер жизни',text:'Каждая сфера — важная часть жизни: работа, здоровье, любовь, дружба и другие. Вместе они составляют твою карту жизни. Оценка по каждой сфере — от −10 до +10.'},
@@ -541,7 +631,7 @@ function save(){
     clearTimeout(saveDebounce);
     saveDebounce = setTimeout(() => {
       S.updatedAt = Date.now();
-      window.firebaseSetDoc(window.firebaseDoc(window.firebaseDb, 'users', userId), { data: S, updatedAt: S.updatedAt, email: userEmail }).then(()=>{}).catch((err)=>console.error('Firebase save error:', err));
+      window.firebaseSetDoc(window.firebaseDoc(window.firebaseDb, 'users', userId), { data: S, updatedAt: S.updatedAt, email: userEmail, plan: userPlan }).then(()=>{}).catch((err)=>console.error('Firebase save error:', err));
     }, 1000);
   }
 }
@@ -551,6 +641,7 @@ function showApp(){
   document.getElementById('mainWrap').style.display = 'block';
   document.getElementById('mainTabs').style.display = 'flex';
   appReady = true;
+  updateTabLocks();
   show();
 }
 function hideApp(){
@@ -558,6 +649,17 @@ function hideApp(){
   document.getElementById('mainWrap').style.display = 'none';
   document.getElementById('mainTabs').style.display = 'none';
   appReady = false;
+}
+
+function updateTabLocks() {
+  const diagTab = document.getElementById('tabDiag');
+  const baseTab = document.getElementById('tabBase');
+  if(diagTab) {
+    diagTab.classList.toggle('locked', !hasAccess('diag'));
+  }
+  if(baseTab) {
+    baseTab.classList.toggle('locked', !hasAccess('base'));
+  }
 }
 
 function todayStr(){return new Date().toDateString();}
@@ -581,7 +683,12 @@ function getVerdict(score){
 
 const TITLES={state:'Состояние',plan:'План',reflect:'Рефлексия',diag:'Диагностика',base:'База',me:'Профиль'};
 
-function go(t){curTab=t;show();}
+function go(t){
+  if(t === 'diag' && !hasAccess('diag')) { showPaywallModal('diag'); return; }
+  if(t === 'base' && !hasAccess('base')) { showPaywallModal('base'); return; }
+  curTab=t;show();
+}
+
 function show(){
  if(!appReady) return;
  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.dataset.p===curTab));
@@ -590,6 +697,8 @@ function show(){
  if(curTab==='state')renderState();
  if(curTab==='plan')renderPlan();
  if(curTab==='reflect')renderReflect();
+ if(curTab==='diag')renderDiag();
+ if(curTab==='base')renderBase();
  if(curTab==='me')renderMe();
 }
 
@@ -723,7 +832,6 @@ function openSectorModal(sectId){
 }
 function closeSectorModal(){document.getElementById('sectorModal').classList.remove('on');}
 
-// === ЗВЁЗДНАЯ КАРТА ЖЕЛАНИЙ (исправлены наезды) ===
 function renderWishMap(){
   const by = {};
   SECTORS.forEach(s => by[s.id] = S.wishes.filter(w => w.sect === s.id));
@@ -735,39 +843,33 @@ function renderWishMap(){
   const angleStep = 360 / 12;
   let svg = '';
 
-  // Фоновые круги
   svg += `<circle cx="${cx}" cy="${cy}" r="${R+30}" fill="#1a1520"/>`;
   svg += `<circle cx="${cx}" cy="${cy}" r="${R+20}" fill="none" stroke="#2a2035" stroke-width="0.5" opacity="0.6"/>`;
   svg += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#2a2035" stroke-width="0.5" opacity="0.4"/>`;
   svg += `<circle cx="${cx}" cy="${cy}" r="${R*0.65}" fill="none" stroke="#2a2035" stroke-width="0.5" opacity="0.3"/>`;
 
-  // Разделители секторов
   for(let i=0;i<12;i++){
     const angle = i*angleStep;
     const [x1,y1] = polar(cx,cy,R,angle);
     svg += `<line x1="${cx}" y1="${cy}" x2="${x1}" y2="${y1}" stroke="#2a2035" stroke-width="0.5" opacity="0.5"/>`;
   }
 
-  // Секторы: текст ВНУТРИ круга, иконки СНАРУЖИ
   SECTORS.forEach((s, i) => {
     const angle = i * angleStep;
     const midAngle = angle + angleStep / 2;
     const wishes = by[s.id];
     const isEmpty = wishes.length === 0;
 
-    // Текст внутри круга (ближе к центру)
     const textR = R - 22;
     const [tx,ty] = polar(cx, cy, textR, midAngle);
     const fontSize = s.n.length > 10 ? 6 : (s.n.length > 7 ? 7 : 8);
     svg += `<text x="${tx}" y="${ty+3}" text-anchor="middle" font-size="${fontSize}" fill="#c8bfb5" font-family="Inter" font-weight="500">${s.n}</text>`;
 
     if(isEmpty){
-      // Пустой сектор — тусклая иконка снаружи
       const iconR = R + 22;
       const [ix,iy] = polar(cx, cy, iconR, midAngle);
       svg += `<g transform="translate(${ix-7},${iy-7})" style="opacity:0.35;color:#5a5068"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${ICONS[s.ic]||''}</svg></g>`;
     } else {
-      // Звёзды — внутри сектора, между текстом и краем
       wishes.forEach((w, j) => {
         const starR = 50 + (j % 3) * 25;
         const jitter = (j * 17) % 16 - 8;
@@ -777,14 +879,12 @@ function renderWishMap(){
         svg += `<circle cx="${sx}" cy="${sy}" r="${size*2}" fill="#d4a843" opacity="0.15"/>`;
         svg += `<circle cx="${sx}" cy="${sy}" r="${size}" fill="#f4d98a" style="cursor:pointer" onclick="showWishModal('${w.id}')"/>`;
       });
-      // Иконка сектора снаружи
       const iconR = R + 22;
       const [ix,iy] = polar(cx, cy, iconR, midAngle);
       svg += `<g transform="translate(${ix-7},${iy-7})" style="color:#8a7a5a"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${ICONS[s.ic]||''}</svg></g>`;
     }
   });
 
-  // Центр — иконка приложения
   svg += `<circle cx="${cx}" cy="${cy}" r="22" fill="#2a2035" stroke="#3a3045" stroke-width="1"/>`;
   svg += `<circle cx="${cx}" cy="${cy}" r="16" fill="none" stroke="#8a7a5a" stroke-width="0.5" opacity="0.5"/>`;
   svg += `<g transform="translate(${cx-10},${cy-10})" style="color:#8a7a5a"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></g>`;
@@ -966,15 +1066,72 @@ function renderRewards(){
 }
 document.getElementById('rAdd').onclick=()=>{const t=document.getElementById('rText').value.trim();if(!t)return;S.rewards.push({date:Date.now(),text:t});document.getElementById('rText').value='';save();renderRewards();};
 
+// === ПЛАТНЫЕ РАЗДЕЛЫ ===
+function renderDiag() {
+  const container = document.getElementById('diagContent');
+  if(!hasAccess('diag')) {
+    container.innerHTML = showPaywall('diag', 'Диагностика', 'Тесты, отчёты и персональные рекомендации для глубокой работы с собой.');
+    return;
+  }
+  container.innerHTML = '<div class="card empty"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><h3>Раздел наполняется</h3><p>Тесты и инструменты диагностики</p></div>';
+}
+
+function showPaywall(feature, title, description) {
+  const features = {
+    diag: ['Тесты на выгорание и стресс', 'Диагностика доминирующего гормона', 'Персональные рекомендации', 'Отчёты по динамике'],
+    base: ['12 гайдов по сферам жизни', 'Практики и упражнения', 'Видеоуроки от наставника', 'Библиотека знаний'],
+    program: ['7 модулей программы', 'Пошаговые инструкции', 'Домашние задания', 'Сертификат по завершении']
+  };
+  const list = features[feature] || [];
+  return `
+    <div class="paywall-card">
+      <div class="lock-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <h3>${title}</h3>
+      <p>${description}</p>
+      <div class="price">299 ₽<span style="font-size:14px;font-weight:400">/мес</span></div>
+      <div class="price-sub">или 2 490 ₽/год (экономия 30%)</div>
+      <ul class="paywall-features">
+        ${list.map(f => `<li>${f}</li>`).join('')}
+      </ul>
+      <button class="btn pro" onclick="showUpgradeModal()">Перейти на PRO</button>
+      <p class="hint" style="margin-top:12px">Напиши в Telegram @romanistka для подключения</p>
+    </div>
+  `;
+}
+
+function renderBase() {
+  const sub = curSub.base || 'knowledge';
+  if(!hasAccess('base')) {
+    document.getElementById('baseKnowledge').innerHTML = showPaywall('base', 'База знаний', 'Гайды, уроки и практики от наставника для каждой сферы жизни.');
+    document.getElementById('baseTools').innerHTML = '';
+    document.getElementById('baseProgram').innerHTML = '';
+    return;
+  }
+  if(sub === 'knowledge') {
+    document.getElementById('baseKnowledge').innerHTML = '<div class="card empty"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><h3>Раздел наполняется</h3><p>Гайды и уроки</p></div>';
+  } else if(sub === 'tools') {
+    document.getElementById('baseTools').innerHTML = '<div class="card empty"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><h3>Инструменты</h3><p>SMART, HARD, Квадрат Декарта</p></div>';
+  } else if(sub === 'program') {
+    if(!hasAccess('program')) {
+      document.getElementById('baseProgram').innerHTML = showPaywall('program', 'Программа наставника', '7-модульная программа трансформации с домашними заданиями.');
+    } else {
+      document.getElementById('baseProgram').innerHTML = '<div class="card empty"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><h3>Программа наставника</h3><p>7 модулей курса</p></div>';
+    }
+  }
+}
+
 function showMentor(){
- const drains=SECTORS.filter(s=>S.sectors[s.id].score<=-5).map(s=>s.n);
- const highEnergy=SECTORS.filter(s=>S.sectors[s.id].score>=5).map(s=>s.n);
- let msg;
- if(drains.length>=2)msg='Сначала энергетические дыры: '+drains.join(', ');
- else if(highEnergy.length<=1)msg='Начни со Здоровья и фундамента';
- else if(highEnergy.length>=3)msg='Баланс положительный. Добавь пустые источники с желаниями в фокус';
- else msg='В работе';
- const m=document.getElementById('modalContent');m.innerHTML=`<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">✕</button><h3>Совет наставника</h3><p style="font-size:14px;line-height:1.6;color:var(--ink-soft);margin-bottom:16px">${msg}</p><p class="hint" style="margin-bottom:16px">Подсказка, не приказ. Руль — у тебя.</p><button class="btn ghost" onclick="closeModal()">Понятно</button>`;document.getElementById('modalOverlay').classList.add('on');
+  if(!hasAccess('mentor')) { showPaywallModal('diag'); return; }
+  const drains=SECTORS.filter(s=>S.sectors[s.id].score<=-5).map(s=>s.n);
+  const highEnergy=SECTORS.filter(s=>S.sectors[s.id].score>=5).map(s=>s.n);
+  let msg;
+  if(drains.length>=2)msg='Сначала энергетические дыры: '+drains.join(', ');
+  else if(highEnergy.length<=1)msg='Начни со Здоровья и фундамента';
+  else if(highEnergy.length>=3)msg='Баланс положительный. Добавь пустые источники с желаниями в фокус';
+  else msg='В работе';
+  const m=document.getElementById('modalContent');m.innerHTML=`<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">✕</button><h3>Совет наставника</h3><p style="font-size:14px;line-height:1.6;color:var(--ink-soft);margin-bottom:16px">${msg}</p><p class="hint" style="margin-bottom:16px">Подсказка, не приказ. Руль — у тебя.</p><button class="btn ghost" onclick="closeModal()">Понятно</button>`;document.getElementById('modalOverlay').classList.add('on');
 }
 function closeModal(){document.getElementById('modalOverlay').classList.remove('on');}
 
@@ -982,6 +1139,7 @@ function renderMe(){
   document.getElementById('inName').value = S.name || '';
   updateAvatar();
   updateProfileEmail();
+  updatePlanInfo();
 }
 function updateAvatar(){
   const name = (S.name || 'Я').trim();
@@ -990,6 +1148,24 @@ function updateAvatar(){
 }
 function updateProfileEmail(){
   document.getElementById('profileEmail').textContent = userEmail || '—';
+}
+function updatePlanInfo() {
+  const planInfo = document.getElementById('planInfo');
+  const planNames = { free: 'Free', pro: 'PRO', premium: 'Premium' };
+  const planName = planNames[userPlan] || 'Free';
+  const planClass = userPlan || 'free';
+  planInfo.innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+      <span class="profile-plan-badge ${planClass}">${planName}${isAdmin() ? ' · Админ' : ''}</span>
+      ${userPlan === 'free' && !isAdmin() ? '<button class="btn sm pro" onclick="showUpgradeModal()" style="width:auto">Перейти на PRO</button>' : ''}
+    </div>
+    <div class="hint">
+      ${isAdmin() ? 'Полный доступ ко всем разделам (администратор).' :
+        userPlan === 'free' ? 'Базовые функции. PRO открывает Диагностику, Базу знаний и Программу наставника.' : 
+        userPlan === 'pro' ? 'Все функции разблокированы. Спасибо за поддержку!' : 
+        'Максимальный доступ + персональные рекомендации.'}
+    </div>
+  `;
 }
 document.getElementById('saveMe').onclick = () => {
   S.name = document.getElementById('inName').value.trim() || 'Моя карта';
@@ -1071,7 +1247,6 @@ document.getElementById('authSignUpBtn').onclick = async () => {
   catch(err){ setAuthStatus('Ошибка: ' + (err.code === 'auth/email-already-in-use' ? 'Email уже зарегистрирован. Войди.' : err.message),'error'); }
 };
 
-// === ОНБОРДИНГ ===
 function showOnb(key){
   currentOnbKey = key || 'wheel';
   onbStep = 0;
@@ -1115,8 +1290,11 @@ function startFirebaseListener(){
               S = cloudData;
               localStorage.setItem(KEY, JSON.stringify(S));
             }
+            const userData = snapshot.data();
+            userPlan = userData.plan || 'free';
+          } else {
+            userPlan = 'free';
           }
-          // Миграция старого формата onbDone
           if(typeof S.onbDone === 'boolean'){
             S.onbDone = S.onbDone ? {wheel:true} : {};
           }
@@ -1125,12 +1303,14 @@ function startFirebaseListener(){
         })
         .catch(err => {
           console.error('Cloud load error:', err);
+          userPlan = 'free';
           showApp();
           if(!S.onbDone || !S.onbDone.wheel) setTimeout(() => showOnb('wheel'), 400);
         });
     } else {
       userId = null;
       userEmail = null;
+      userPlan = 'free';
       hideApp();
       setAuthStatus('','');
     }

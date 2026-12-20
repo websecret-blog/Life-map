@@ -4,20 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>КАРТА ЖИЗНИ | Управление ресурсами тела и психики</title>
-
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Romanistka.bio">
 <meta property="og:title" content="КАРТА ЖИЗНИ | Приложение по управлению ресурсами тела и психики">
 <meta property="og:description" content="Колесо баланса. Карта желаний. Трекер привычек. Планировщик целей. Диагностика и тесты. Дневник рефлексии. База знаний, советы и программы от наставника.">
 <meta property="og:image" content="https://storage.yandexcloud.net/energy-intensiv/life%20map%20og.JPG">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="1200">
-
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="КАРТА ЖИЗНИ | Приложение по управлению ресурсами тела и психики">
 <meta name="twitter:description" content="Колесо баланса. Карта желаний. Трекер привычек. Планировщик целей. Диагностика и тесты. Дневник рефлексии. База знаний, советы и программы от наставника.">
 <meta name="twitter:image" content="https://storage.yandexcloud.net/energy-intensiv/life%20map%20og.JPG">
-
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/x-icon" href="./favicon.ico">
 <link rel="icon" type="image/png" sizes="96x96" href="./favicon-96x96.png">
@@ -27,11 +22,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Карта жизни">
 <meta name="mobile-web-app-capable" content="yes">
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-
 <style>
 :root{
   --bg:#f4efe8;--card:#fdfbf7;--ink:#2a2520;--ink-soft:#7a7068;--ink-light:#a89f95;
@@ -47,154 +40,46 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);
   padding-bottom:calc(84px + var(--safe-bottom));
   min-height:100vh;letter-spacing:.01em}
 .wrap{max-width:560px;margin:0 auto;padding:14px 16px}
-
 .header{display:flex;justify-content:space-between;align-items:center;padding:6px 0 12px}
 .header h1{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;letter-spacing:.02em}
 .hbtn{width:34px;height:34px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;color:var(--ink-soft)}
 .hbtn svg{width:18px;height:18px;stroke-width:1.5}
-
 .seg{display:flex;gap:0;margin-bottom:16px;border-bottom:1px solid var(--line)}
 .seg button{flex:1;background:none;border:0;padding:10px 4px;font-family:inherit;font-size:11px;font-weight:500;color:var(--ink-soft);cursor:pointer;text-transform:uppercase;letter-spacing:.1em;position:relative;transition:.2s}
 .seg button.on{color:var(--accent)}
 .seg button.on::after{content:'';position:absolute;bottom:-1px;left:20%;right:20%;height:2px;background:var(--accent);border-radius:2px}
-
 .sub{display:none;animation:fade .25s}
 .sub.on{display:block}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
-
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:8px;position:relative}
 .card.empty{text-align:center;padding:26px 16px}
 .card.empty .ic{margin-bottom:8px;color:var(--ink-light);display:grid;place-items:center}
 .card.empty .ic svg{width:30px;height:30px;stroke-width:1.2}
 .card.empty h3{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:600;margin-bottom:4px}
 .card.empty p{font-size:12px;color:var(--ink-soft)}
-
 .sec{margin-bottom:14px}
 .sec-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;padding:0 2px}
 .sec-head h2{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600}
 .sec-head .link{font-size:11px;color:var(--accent);font-weight:500;cursor:pointer;letter-spacing:.04em;text-transform:uppercase}
-
-/* === НОВОЕ ТАБЛО БАЛАНСА === */
-.balance-card{
-  background:linear-gradient(135deg,#3d352b 0%,#2a231c 100%);
-  color:#f4efe8;
-  border-radius:20px;
-  padding:22px 22px 20px;
-  margin-bottom:14px;
-  position:relative;
-  overflow:hidden;
-}
-.balance-card::before{
-  content:'';
-  position:absolute;
-  top:-60px;right:-60px;
-  width:180px;height:180px;
-  background:radial-gradient(circle,rgba(212,168,67,.15),transparent 70%);
-  border-radius:50%;
-  pointer-events:none;
-}
-.balance-card::after{
-  content:'';
-  position:absolute;
-  bottom:-40px;left:-40px;
-  width:140px;height:140px;
-  background:radial-gradient(circle,rgba(122,107,138,.12),transparent 70%);
-  border-radius:50%;
-  pointer-events:none;
-}
-.balance-label{
-  font-size:11px;
-  opacity:.7;
-  text-transform:uppercase;
-  letter-spacing:.12em;
-  font-weight:500;
-}
-.balance-pct{
-  font-family:'Cormorant Garamond',serif;
-  font-size:56px;
-  font-weight:700;
-  line-height:1;
-  margin:10px 0 4px;
-  letter-spacing:-.02em;
-}
+.balance-card{background:linear-gradient(135deg,#3d352b 0%,#2a231c 100%);color:#f4efe8;border-radius:20px;padding:22px 22px 20px;margin-bottom:14px;position:relative;overflow:hidden}
+.balance-card::before{content:'';position:absolute;top:-60px;right:-60px;width:180px;height:180px;background:radial-gradient(circle,rgba(212,168,67,.15),transparent 70%);border-radius:50%;pointer-events:none}
+.balance-card::after{content:'';position:absolute;bottom:-40px;left:-40px;width:140px;height:140px;background:radial-gradient(circle,rgba(122,107,138,.12),transparent 70%);border-radius:50%;pointer-events:none}
+.balance-label{font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.12em;font-weight:500}
+.balance-pct{font-family:'Cormorant Garamond',serif;font-size:56px;font-weight:700;line-height:1;margin:10px 0 4px;letter-spacing:-.02em}
 .balance-pct .sign{font-weight:500;opacity:.8}
-.balance-pct .pct-val{transition:color .3s}
-.balance-sub{
-  font-size:12px;
-  opacity:.55;
-  font-weight:400;
-  letter-spacing:.02em;
-  margin-bottom:16px;
-}
-
-/* Визуальная шкала */
-.balance-scale{
-  position:relative;
-  height:6px;
-  background:linear-gradient(90deg,#7a6b8a 0%,#a89f95 50%,#d4a843 100%);
-  border-radius:99px;
-  margin:14px 0 10px;
-  overflow:visible;
-}
-.balance-scale-marker{
-  position:absolute;
-  top:50%;
-  width:14px;height:14px;
-  border-radius:50%;
-  background:#fff;
-  border:2px solid var(--ink);
-  transform:translate(-50%,-50%);
-  box-shadow:0 2px 8px rgba(0,0,0,.3);
-  transition:left .4s ease;
-  z-index:2;
-}
-.balance-scale-labels{
-  display:flex;
-  justify-content:space-between;
-  font-size:10px;
-  opacity:.5;
-  letter-spacing:.04em;
-  margin-top:4px;
-}
-
-/* Уровень и вердикт */
-.balance-footer{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  margin-top:14px;
-  padding-top:14px;
-  border-top:1px solid rgba(244,239,232,.12);
-  gap:10px;
-  flex-wrap:wrap;
-}
-.balance-level{
-  font-size:13px;
-  font-weight:600;
-  letter-spacing:.04em;
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-}
-.balance-level .dot{
-  width:8px;height:8px;
-  border-radius:50%;
-  display:inline-block;
-}
-.balance-verdict{
-  display:inline-block;
-  padding:5px 12px;
-  border-radius:999px;
-  font-size:11px;
-  font-weight:600;
-  letter-spacing:.04em;
-}
+.balance-sub{font-size:12px;opacity:.55;font-weight:400;letter-spacing:.02em;margin-bottom:16px}
+.balance-scale{position:relative;height:6px;background:linear-gradient(90deg,#7a6b8a 0%,#a89f95 50%,#d4a843 100%);border-radius:99px;margin:14px 0 10px}
+.balance-scale-marker{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #2a231c;transform:translate(-50%,-50%);box-shadow:0 2px 8px rgba(0,0,0,.3);transition:left .4s ease;z-index:2}
+.balance-scale-labels{display:flex;justify-content:space-between;font-size:10px;opacity:.5;letter-spacing:.04em;margin-top:4px}
+.balance-footer{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:14px;border-top:1px solid rgba(244,239,232,.12);gap:10px;flex-wrap:wrap}
+.balance-level{font-size:13px;font-weight:600;letter-spacing:.04em;display:inline-flex;align-items:center;gap:6px}
+.balance-level .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.balance-verdict{display:inline-block;padding:5px 12px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.04em}
 .verdict-drain{background:rgba(122,107,138,.35);color:#d8c8e8}
 .verdict-negative{background:rgba(122,107,138,.2);color:#c8b8d8}
 .verdict-neutral{background:rgba(168,159,149,.25);color:#d8cfc5}
 .verdict-positive{background:rgba(212,168,67,.25);color:#f4e4b8}
 .verdict-high{background:rgba(212,168,67,.45);color:#f4e4b8}
-
 .item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:6px}
 .item-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .item-grow{flex:1;min-width:0}
@@ -202,19 +87,12 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);
 .item-meta{font-size:11px;color:var(--ink-soft);margin-top:2px}
 .item-actions{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}
 .item-btn{background:var(--bg);border:1px solid var(--line);padding:4px 8px;border-radius:6px;font-size:10px;color:var(--ink-soft);cursor:pointer;font-family:inherit}
-
 .fuel-badge{display:inline-block;padding:3px 8px;border-radius:6px;font-size:10px;font-weight:600;color:#fff;margin-left:6px}
-.fuel-endorphin{background:#6b7f6b}
-.fuel-dopamine{background:#4a9a8a}
-.fuel-oxytocin{background:#7a9ab8}
-.fuel-cortisol{background:#c47a5a}
-.fuel-adrenaline{background:#8a5a5a}
-
+.fuel-endorphin{background:#6b7f6b}.fuel-dopamine{background:#4a9a8a}.fuel-oxytocin{background:#7a9ab8}.fuel-cortisol{background:#c47a5a}.fuel-adrenaline{background:#8a5a5a}
 .btn{background:var(--accent);color:#fff;border:0;padding:12px 16px;border-radius:12px;font-weight:500;cursor:pointer;font-size:13px;font-family:inherit;width:100%;letter-spacing:.04em}
 .btn:active{transform:translateY(1px)}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn.sm{padding:8px 12px;font-size:12px;width:auto}
-
 .tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 0 calc(8px + var(--safe-bottom));z-index:10}
 .tab{flex:1;text-align:center;cursor:pointer;padding:4px}
 .tab .ic{margin-bottom:2px;color:var(--ink-light);display:grid;place-items:center}
@@ -222,32 +100,25 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);
 .tab .lbl{font-size:9px;color:var(--ink-soft);letter-spacing:.08em;text-transform:uppercase;font-weight:500}
 .tab.on .ic{color:var(--accent)}
 .tab.on .lbl{color:var(--accent);font-weight:600}
-
 .panel{display:none;animation:fade .25s}
 .panel.on{display:block}
-
 input,textarea,select{font-family:inherit;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);color:var(--ink);width:100%}
 textarea{min-height:70px;resize:vertical}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .hint{font-size:11px;color:var(--ink-soft);line-height:1.5}
-
 .toggle-group{display:flex;gap:0;margin:10px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .toggle-group button{flex:1;background:var(--card);border:0;padding:10px;font-family:inherit;font-size:12px;font-weight:500;color:var(--ink-soft);cursor:pointer;transition:.15s}
 .toggle-group button.on{background:var(--accent);color:#fff}
 .toggle-group button:first-child{border-right:1px solid var(--line)}
-
 .radar-wrap{display:grid;place-items:center;padding:10px 0}
 .radar-svg{max-width:100%;width:100%}
-
 .filter-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
 .chip{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:11px;font-weight:500;color:var(--ink-soft);cursor:pointer;transition:.15s;font-family:inherit;display:inline-flex;align-items:center;gap:5px}
 .chip:hover{background:var(--bg)}
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .chip .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
-
 .radar-legend{display:flex;gap:14px;justify-content:center;margin-top:10px;font-size:11px;color:var(--ink-soft);flex-wrap:wrap}
 .radar-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:middle}
-
 .sect-list-item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:6px;cursor:pointer;transition:.15s}
 .sect-list-item:active{transform:translateY(-1px)}
 .sect-list-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
@@ -258,7 +129,6 @@ textarea{min-height:70px;resize:vertical}
 .sect-list-bar{height:6px;background:var(--bg);border-radius:99px;position:relative;overflow:hidden}
 .sect-list-bar-fill{position:absolute;top:0;height:100%;border-radius:99px;transition:.3s}
 .sect-list-bar-center{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--line);transform:translateX(-50%)}
-
 .modal-overlay{position:fixed;inset:0;background:rgba(42,37,32,.5);z-index:100;display:none;align-items:flex-end;justify-content:center;padding:0;padding-bottom:var(--safe-bottom);backdrop-filter:blur(4px)}
 .modal-overlay.on{display:flex}
 .modal{background:var(--card);border-radius:24px 24px 0 0;padding:24px 20px 32px;max-width:560px;width:100%;max-height:85vh;overflow-y:auto;position:relative;border-top:1px solid var(--line);animation:slideUp .3s}
@@ -270,24 +140,17 @@ textarea{min-height:70px;resize:vertical}
 .modal-verdict{text-align:center;font-size:12px;font-weight:600;margin-bottom:20px}
 .modal-actions{display:flex;gap:8px;margin-top:16px}
 .modal-actions .btn{flex:1}
-
 .diary-item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
 .diary-item .d-date{font-size:10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
 .diary-item .d-text{font-size:13px;line-height:1.5}
-
 .heatmap{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;margin-top:10px}
 .heatmap .cell{aspect-ratio:1;border-radius:3px;background:var(--bg)}
-.heatmap .cell.d1{background:#e0d5c0}
-.heatmap .cell.d2{background:#c9b896}
-.heatmap .cell.d3{background:var(--accent)}
-
+.heatmap .cell.d1{background:#e0d5c0}.heatmap .cell.d2{background:#c9b896}.heatmap .cell.d3{background:var(--accent)}
 .reward-item{background:linear-gradient(135deg,#fff6e9,#fdeede);border:1px solid #ecd9b8;border-radius:14px;padding:12px 14px;margin-bottom:8px}
 .reward-item .r-text{font-size:13px;font-weight:500}
 .reward-item .r-date{font-size:10px;color:var(--ink-soft);margin-top:4px;text-transform:uppercase;letter-spacing:.08em}
-
 .help-btn{position:absolute;top:14px;right:14px;width:28px;height:28px;border-radius:50%;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;color:var(--ink-soft);font-size:14px;font-weight:600;font-family:inherit;line-height:1;z-index:2;transition:.15s}
 .help-btn:hover{background:var(--line);color:var(--ink)}
-
 .onb-overlay{position:fixed;inset:0;background:rgba(42,37,32,.65);z-index:200;display:none;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:calc(16px + var(--safe-bottom));backdrop-filter:blur(6px)}
 .onb-overlay.on{display:flex}
 .onb-card{background:var(--card);border-radius:20px;padding:26px;max-width:400px;width:100%;position:relative;border:1px solid var(--line)}
@@ -298,8 +161,6 @@ textarea{min-height:70px;resize:vertical}
 .onb-dots{display:flex;gap:5px;margin-bottom:18px}
 .onb-dots span{width:5px;height:5px;border-radius:50%;background:var(--line)}
 .onb-dots span.on{background:var(--accent);width:18px;border-radius:3px}
-
-/* Профиль */
 .profile-header{display:flex;align-items:center;gap:14px;margin-bottom:14px}
 .profile-avatar{width:56px;height:56px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;flex-shrink:0}
 .profile-email{font-size:12px;color:var(--ink-soft);margin-top:4px}
@@ -311,8 +172,6 @@ textarea{min-height:70px;resize:vertical}
 .profile-link.danger{color:#c47a5a}
 .profile-link .arrow{color:var(--ink-light);font-size:18px;line-height:1}
 .app-footer{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);text-align:center;font-size:10px;color:var(--ink-light);letter-spacing:.04em}
-
-/* Auth modal */
 .auth-overlay{position:fixed;inset:0;background:var(--bg);z-index:300;display:none;align-items:center;justify-content:center;padding:16px;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}
 .auth-overlay.on{display:flex}
 .auth-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px 24px;max-width:400px;width:100%;text-align:center}
@@ -327,24 +186,27 @@ textarea{min-height:70px;resize:vertical}
 .auth-card .auth-status{font-size:11px;color:var(--ink-soft);margin-top:12px;min-height:16px}
 .auth-card .auth-status.error{color:#c47a5a}
 .auth-card .auth-status.success{color:#6b7f6b}
+/* Звёздная карта */
+.star-map-wrap{background:linear-gradient(135deg,#1a1520 0%,#2a2035 50%,#1a1520 100%);border-radius:20px;padding:16px;margin-bottom:12px;position:relative;overflow:hidden}
+.star-map-wrap::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 20%,rgba(212,168,67,.08),transparent 50%),radial-gradient(ellipse at 70% 80%,rgba(122,107,138,.08),transparent 50%);pointer-events:none}
+.star-map-svg{width:100%;max-width:400px;display:block;margin:0 auto}
+.star-map-legend{display:flex;justify-content:space-around;margin-top:12px;font-size:11px;color:#a89f95;flex-wrap:wrap;gap:8px}
+.star-map-legend span{display:inline-flex;align-items:center;gap:4px}
+.star-map-legend .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.wish-summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.wish-stat{background:var(--bg);border-radius:10px;padding:12px;text-align:center}
+.wish-stat .num{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;line-height:1}
+.wish-stat .lbl{font-size:10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
 </style>
 </head>
 <body>
-
-<!-- Auth Modal -->
 <div class="auth-overlay on" id="authOverlay">
   <div class="auth-card">
     <img class="auth-logo-icon" src="./logo.png" alt="Карта жизни">
     <div class="logo">Карта жизни</div>
     <div class="subtitle">Войди или создай аккаунт, чтобы данные сохранялись в облаке и были доступны на любом устройстве.</div>
-    <div class="field">
-      <label>Email</label>
-      <input id="authEmail" type="email" placeholder="your@email.com" autocomplete="email">
-    </div>
-    <div class="field">
-      <label>Пароль</label>
-      <input id="authPassword" type="password" placeholder="Минимум 6 символов" autocomplete="current-password">
-    </div>
+    <div class="field"><label>Email</label><input id="authEmail" type="email" placeholder="your@email.com" autocomplete="email"></div>
+    <div class="field"><label>Пароль</label><input id="authPassword" type="password" placeholder="Минимум 6 символов" autocomplete="current-password"></div>
     <div class="auth-btns">
       <button class="btn" id="authSignInBtn">Войти</button>
       <button class="btn ghost" id="authSignUpBtn">Создать аккаунт</button>
@@ -352,18 +214,12 @@ textarea{min-height:70px;resize:vertical}
     <div class="auth-status" id="authStatus"></div>
   </div>
 </div>
-
 <div class="wrap" id="mainWrap" style="display:none">
   <div class="header">
-    <div class="hbtn" onclick="go('me')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-    </div>
+    <div class="hbtn" onclick="go('me')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
     <h1 id="headerTitle">Состояние</h1>
-    <div class="hbtn" onclick="showMentor()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
-    </div>
+    <div class="hbtn" onclick="showMentor()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></div>
   </div>
-
   <section class="panel on" data-p="state">
     <div class="seg" data-group="state">
       <button class="on" data-s="wheel">Колесо баланса</button>
@@ -381,7 +237,12 @@ textarea{min-height:70px;resize:vertical}
       <div class="sec"><div class="sec-head"><h2>Сферы</h2></div><div id="sectList"></div></div>
     </div>
     <div class="sub" data-s="wmap">
-      <div class="card"><div class="hint" style="margin-bottom:12px">Где желаний больше — там точка старта. Где ноль — сектор заблокирован.</div><div id="wMapBars"></div></div>
+      <div class="card" style="padding:0;border:0;background:transparent">
+        <div class="star-map-wrap">
+          <svg class="star-map-svg" id="starMap" viewBox="0 0 400 400"></svg>
+          <div class="star-map-legend" id="starMapLegend"></div>
+        </div>
+      </div>
       <div class="sec"><div class="sec-head"><h2>Сводка</h2></div><div class="card" id="wMapDetail"></div></div>
     </div>
     <div class="sub" data-s="tracker">
@@ -389,7 +250,6 @@ textarea{min-height:70px;resize:vertical}
       <div class="sec"><div class="sec-head"><h2>Статистика</h2></div><div class="card" id="trackerStats"></div></div>
     </div>
   </section>
-
   <section class="panel" data-p="plan">
     <div class="seg" data-group="plan">
       <button class="on" data-s="actions">Действия</button>
@@ -447,7 +307,6 @@ textarea{min-height:70px;resize:vertical}
       <div class="sec"><div class="sec-head"><h2>Желания</h2><span class="link" id="wishCount">0</span></div><div id="wishList"></div></div>
     </div>
   </section>
-
   <section class="panel" data-p="reflect">
     <div class="seg" data-group="reflect">
       <button class="on" data-s="diary">Дневник</button>
@@ -457,10 +316,7 @@ textarea{min-height:70px;resize:vertical}
     <div class="sub on" data-s="diary">
       <div class="card">
         <textarea id="dText" placeholder="Инсайт, наблюдение…"></textarea>
-        <div class="grid2" style="margin-top:8px">
-          <select id="dSect"></select>
-          <input id="dReward" placeholder="Награда себе">
-        </div>
+        <div class="grid2" style="margin-top:8px"><select id="dSect"></select><input id="dReward" placeholder="Награда себе"></div>
         <button class="btn" id="dAdd" style="margin-top:10px">Сохранить запись</button>
       </div>
       <div class="sec"><div class="sec-head"><h2>Записи</h2><span class="link" id="dCount">0</span></div><div id="dList"></div></div>
@@ -468,10 +324,7 @@ textarea{min-height:70px;resize:vertical}
     <div class="sub" data-s="summary">
       <div class="card">
         <textarea id="sText" placeholder="Что изменилось?"></textarea>
-        <div class="grid2" style="margin-top:8px">
-          <select id="sPeriod"><option value="week">Неделя</option><option value="month">Месяц</option></select>
-          <input id="sDate" type="date">
-        </div>
+        <div class="grid2" style="margin-top:8px"><select id="sPeriod"><option value="week">Неделя</option><option value="month">Месяц</option></select><input id="sDate" type="date"></div>
         <button class="btn" id="sAdd" style="margin-top:10px">Сохранить итог</button>
       </div>
       <div class="sec"><div class="sec-head"><h2>Итоги</h2></div><div id="sList"></div></div>
@@ -484,64 +337,36 @@ textarea{min-height:70px;resize:vertical}
       <div class="sec"><div class="sec-head"><h2>Награды</h2><span class="link" id="rCount">0</span></div><div id="rList"></div></div>
     </div>
   </section>
-
   <section class="panel" data-p="diag">
-    <div class="card empty">
-      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
-      <h3>Раздел наполняется</h3>
-      <p>Тесты и инструменты диагностики</p>
-    </div>
+    <div class="card empty"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><h3>Раздел наполняется</h3><p>Тесты и инструменты диагностики</p></div>
   </section>
-
   <section class="panel" data-p="base">
     <div class="seg" data-group="base">
       <button class="on" data-s="knowledge">Знания</button>
       <button data-s="tools">Инструменты</button>
       <button data-s="program">Программа</button>
     </div>
-    <div class="sub on" data-s="knowledge">
-      <div class="card empty">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
-        <h3>Раздел наполняется</h3><p>Гайды и уроки</p>
-      </div>
-    </div>
-    <div class="sub" data-s="tools">
-      <div class="card empty">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>
-        <h3>Инструменты</h3><p>SMART, HARD, Квадрат Декарта</p>
-      </div>
-    </div>
-    <div class="sub" data-s="program">
-      <div class="card empty">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div>
-        <h3>Программа наставника</h3><p>7 модулей курса</p>
-      </div>
-    </div>
+    <div class="sub on" data-s="knowledge"><div class="card empty"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><h3>Раздел наполняется</h3><p>Гайды и уроки</p></div></div>
+    <div class="sub" data-s="tools"><div class="card empty"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><h3>Инструменты</h3><p>SMART, HARD, Квадрат Декарта</p></div></div>
+    <div class="sub" data-s="program"><div class="card empty"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><h3>Программа наставника</h3><p>7 модулей курса</p></div></div>
   </section>
-
   <section class="panel" data-p="me">
     <div class="sec"><div class="sec-head"><h2>Профиль</h2></div>
       <div class="card">
         <div class="profile-header">
           <div class="profile-avatar" id="profileAvatar">М</div>
-          <div style="flex:1;min-width:0">
-            <input class="profile-name-input" id="inName" value="Моя карта">
-            <div class="profile-email" id="profileEmail">—</div>
-          </div>
+          <div style="flex:1;min-width:0"><input class="profile-name-input" id="inName" value="Моя карта"><div class="profile-email" id="profileEmail">—</div></div>
         </div>
         <button class="btn" id="saveMe">Сохранить</button>
-
         <div class="profile-section-title">Аккаунт</div>
         <div class="profile-link" onclick="openPasswordModal()">Сменить пароль <span class="arrow">›</span></div>
         <div class="profile-link danger" onclick="openDeleteModal()">Удалить аккаунт <span class="arrow">›</span></div>
         <div class="profile-link" onclick="doLogout()">Выйти из аккаунта <span class="arrow">›</span></div>
-
         <div class="app-footer">v1.0 · Карта жизни</div>
       </div>
     </div>
   </section>
 </div>
-
 <div class="tabs" id="mainTabs" style="display:none">
   <div class="tab on" data-t="state"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></div><div class="lbl">Состояние</div></div>
   <div class="tab" data-t="plan"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><div class="lbl">План</div></div>
@@ -549,7 +374,6 @@ textarea{min-height:70px;resize:vertical}
   <div class="tab" data-t="diag"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div class="lbl">Диагностика</div></div>
   <div class="tab" data-t="base"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><div class="lbl">База</div></div>
 </div>
-
 <div class="onb-overlay" id="onbOverlay">
   <div class="onb-card">
     <button class="skip" onclick="closeOnb()">Пропустить</button>
@@ -560,25 +384,13 @@ textarea{min-height:70px;resize:vertical}
     <button class="btn" id="onbNext">Далее</button>
   </div>
 </div>
+<div class="modal-overlay" id="sectorModal"><div class="modal" id="sectorModalContent"><div class="modal-handle"></div><button class="modal-close" onclick="closeSectorModal()">✕</button><div id="sectorModalBody"></div></div></div>
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()"><div class="modal" id="modalContent"></div></div>
 
-<div class="modal-overlay" id="sectorModal">
-  <div class="modal" id="sectorModalContent">
-    <div class="modal-handle"></div>
-    <button class="modal-close" onclick="closeSectorModal()">✕</button>
-    <div id="sectorModalBody"></div>
-  </div>
-</div>
-
-<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
-  <div class="modal" id="modalContent"></div>
-</div>
-
-<!-- Firebase SDK -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
   import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, EmailAuthProvider, updatePassword } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
   import { getFirestore, doc, setDoc, getDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-
   const firebaseConfig = {
     apiKey: "AIzaSyA-xICLCYx5XQrau4FcAkPY6R3R1sD2OFI",
     authDomain: "life-map-aef74.firebaseapp.com",
@@ -587,11 +399,9 @@ textarea{min-height:70px;resize:vertical}
     messagingSenderId: "957875545269",
     appId: "1:957875545269:web:68f06858afdae271d58afc"
   };
-
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db = getFirestore(app);
-
   window.firebaseAuth = auth;
   window.firebaseDb = db;
   window.firebaseOnAuth = onAuthStateChanged;
@@ -604,7 +414,6 @@ textarea{min-height:70px;resize:vertical}
   window.firebaseSignOut = signOut;
   window.firebaseEmailCred = EmailAuthProvider;
   window.firebaseUpdatePassword = updatePassword;
-
   console.log('Firebase initialized');
   window.firebaseReady = true;
   if (typeof window.onFirebaseReady === 'function') window.onFirebaseReady();
@@ -634,24 +443,20 @@ const ICONS={
   flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
 };
 function icon(n){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor">${ICONS[n]||''}</svg>`;}
-
 const FUEL_LABELS={endorphin:'Эндорфин',dopamine:'Дофамин',oxytocin:'Окситоцин',cortisol:'Кортизол',adrenaline:'Адреналин'};
 const FUEL_COLORS={endorphin:'#6b7f6b',dopamine:'#4a9a8a',oxytocin:'#7a9ab8',cortisol:'#c47a5a',adrenaline:'#8a5a5a'};
-const KEY='space_v48';
-
+const KEY='space_v49';
 let activeFilter='all';
 let onbStep=0;
 let userId = null;
 let userEmail = null;
 let saveDebounce = null;
 let appReady = false;
-
 const ONB_STEPS=[
  {tag:'Колесо',title:'Как читать колесо',text:'Каждый сектор — сфера жизни, оценённая от 0 до 10. Оценка считается автоматически по вашим действиям: приятное = +1, неприятное = −1.'},
  {tag:'Форма',title:'Неровное колесо',text:'Золотой контур — источник энергии (где приятно и есть результат). Фиолетовый — энергетическая дыра (где труд есть, а энергии нет). Неровная форма сразу показывает, где жизнь просела.'},
  {tag:'Фильтры',title:'Смотрите глубже',text:'Фильтры по гормонам показывают, какое топливо питает каждую сферу: эндорфин — активное удовольствие, дофамин — пассивное, окситоцин — близость, кортизол и адреналин — стресс.'},
 ];
-
 let S=fresh(),curTab='state',curSub={state:'wheel',plan:'actions',reflect:'diary',base:'knowledge'};
 
 function fresh(){
@@ -667,10 +472,7 @@ function fresh(){
    {id:'a7',text:'Ссоры с начальником',sect:'work',pleasant:false,active:true,social:true},
    {id:'a8',text:'Чтение перед сном',sect:'pleasure',pleasant:true,active:false,social:false},
   ],
-  habits:[
-   {id:'h1',text:'Зарядка 5 мин',sect:'health',streak:12,lastDone:new Date().toDateString()},
-   {id:'h2',text:'Учить 5 слов',sect:'learn',streak:7,lastDone:new Date().toDateString()},
-  ],
+  habits:[{id:'h1',text:'Зарядка 5 мин',sect:'health',streak:12,lastDone:new Date().toDateString()},{id:'h2',text:'Учить 5 слов',sect:'learn',streak:7,lastDone:new Date().toDateString()}],
   goals:[{id:'g1',text:'Английский до B1',sect:'learn',deadline:'2026-09-01',criterion:'Сдать тест на B1',progress:33}],
   wishes:[{id:'w1',text:'Хочу на море',sect:'pleasure'},{id:'w2',text:'Хочу новую работу',sect:'work'}],
   diary:[],summaries:[],rewards:[],history:{},today:new Date().toDateString(),onbDone:false};
@@ -682,10 +484,7 @@ function save(){
     clearTimeout(saveDebounce);
     saveDebounce = setTimeout(() => {
       S.updatedAt = Date.now();
-      window.firebaseSetDoc(
-        window.firebaseDoc(window.firebaseDb, 'users', userId),
-        { data: S, updatedAt: S.updatedAt, email: userEmail }
-      ).then(() => {}).catch((err) => console.error('Firebase save error:', err));
+      window.firebaseSetDoc(window.firebaseDoc(window.firebaseDb, 'users', userId), { data: S, updatedAt: S.updatedAt, email: userEmail }).then(()=>{}).catch((err)=>console.error('Firebase save error:', err));
     }, 1000);
   }
 }
@@ -697,7 +496,6 @@ function showApp(){
   appReady = true;
   show();
 }
-
 function hideApp(){
   document.getElementById('authOverlay').classList.add('on');
   document.getElementById('mainWrap').style.display = 'none';
@@ -748,8 +546,7 @@ document.querySelectorAll('.seg').forEach(seg=>{
 });
 
 function computeFilteredScores(){
- const scores={};
- const fuels={};
+ const scores={};const fuels={};
  SECTORS.forEach(s=>{
   let actions=S.actions.filter(a=>a.sect===s.id);
   if(activeFilter==='energy'){actions=actions.filter(a=>a.pleasant);}
@@ -759,8 +556,7 @@ function computeFilteredScores(){
   const fuelCount={endorphin:0,dopamine:0,oxytocin:0,cortisol:0,adrenaline:0};
   actions.forEach(a=>{fuelCount[determineFuel(a)]++;});
   const dominant=Object.entries(fuelCount).sort((a,b)=>b[1]-a[1])[0][0];
-  scores[s.id]=score;
-  fuels[s.id]=actions.length?dominant:null;
+  scores[s.id]=score;fuels[s.id]=actions.length?dominant:null;
  });
  return {scores,fuels};
 }
@@ -768,8 +564,7 @@ function computeFilteredScores(){
 function renderState(){
  const {scores,fuels}=computeFilteredScores();
  SECTORS.forEach(s=>{S.sectors[s.id].score=scores[s.id];S.sectors[s.id].dominantFuel=fuels[s.id];});
- renderBalance();renderRadar();renderSectList();renderWishMap();renderTracker();
- renderFilters();
+ renderBalance();renderRadar();renderSectList();renderWishMap();renderTracker();renderFilters();
 }
 
 function renderFilters(){
@@ -793,7 +588,6 @@ function renderFilters(){
  else{legend.innerHTML=`<span><i style="background:${FUEL_COLORS[activeFilter]}"></i>${FUEL_LABELS[activeFilter]}</span>`;}
 }
 
-// === НОВОЕ ТАБЛО БАЛАНСА ===
 function renderBalance(){
   const totalScore = SECTORS.reduce((sum,s) => sum + S.sectors[s.id].score, 0);
   const MAX = 120;
@@ -801,43 +595,23 @@ function renderBalance(){
   const sign = pct > 0 ? '+' : '';
   const scoreSign = totalScore > 0 ? '+' : '';
   const verdict = getVerdict(totalScore);
-
-  // Уровень
-  let level = 'Средний';
-  let levelColor = '#a89f95';
+  let level = 'Средний';let levelColor = '#a89f95';
   if(pct > 30){ level = 'Высокий'; levelColor = '#d4a843'; }
   else if(pct < -30){ level = 'Низкий'; levelColor = '#c8b8d8'; }
-
-  // Цвет процента
   let pctColor = '#f4efe8';
   if(totalScore > 30) pctColor = '#f4d98a';
   else if(totalScore < -30) pctColor = '#d8c8e8';
-
-  // Позиция маркера на шкале (0% = 50%, +100% = 100%, -100% = 0%)
   const markerPos = 50 + (pct / 2);
-
   document.getElementById('balanceCard').innerHTML = `
     <div class="balance-label">Общий баланс энергии${activeFilter!=='all' ? ' · ' + getFilterLabel() : ''}</div>
-    <div class="balance-pct">
-      <span class="sign">${sign}</span><span class="pct-val" style="color:${pctColor}">${Math.abs(pct)}%</span>
-    </div>
+    <div class="balance-pct"><span class="sign">${sign}</span><span class="pct-val" style="color:${pctColor}">${Math.abs(pct)}%</span></div>
     <div class="balance-sub">${scoreSign}${totalScore} из ${MAX}</div>
-
-    <div class="balance-scale">
-      <div class="balance-scale-marker" style="left:${markerPos}%"></div>
-    </div>
-    <div class="balance-scale-labels">
-      <span>−100%</span><span>0</span><span>+100%</span>
-    </div>
-
+    <div class="balance-scale"><div class="balance-scale-marker" style="left:${markerPos}%"></div></div>
+    <div class="balance-scale-labels"><span>−100%</span><span>0</span><span>+100%</span></div>
     <div class="balance-footer">
-      <div class="balance-level" style="color:${levelColor}">
-        <span class="dot" style="background:${levelColor}"></span>
-        ${level} уровень
-      </div>
+      <div class="balance-level" style="color:${levelColor}"><span class="dot" style="background:${levelColor}"></span>${level} уровень</div>
       <span class="balance-verdict ${verdict.cls}">${verdict.label}</span>
-    </div>
-  `;
+    </div>`;
 }
 
 function getFilterLabel(){
@@ -892,11 +666,126 @@ function openSectorModal(sectId){
 }
 function closeSectorModal(){document.getElementById('sectorModal').classList.remove('on');}
 
+// === ЗВЁЗДНАЯ КАРТА ЖЕЛАНИЙ ===
 function renderWishMap(){
- const by={};SECTORS.forEach(s=>by[s.id]=S.wishes.filter(w=>w.sect===s.id).length);const max=Math.max(1,...Object.values(by));
- document.getElementById('wMapBars').innerHTML=SECTORS.map(s=>{const n=by[s.id];const pct=n/max*100;return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)"><div style="width:24px;color:var(--ink-soft)">${icon(s.ic)}</div><div style="flex:1;font-size:13px;font-weight:500">${s.n}</div><div style="width:90px;height:4px;background:var(--bg);border-radius:99px;overflow:hidden"><div style="width:${pct}%;height:100%;background:var(--accent-soft);border-radius:99px"></div></div><div style="width:20px;text-align:right;font-size:12px;color:var(--ink-soft);font-weight:500">${n}</div></div>`;}).join('');
- const empty=SECTORS.filter(s=>by[s.id]===0).map(s=>s.n);
- document.getElementById('wMapDetail').innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div style="background:var(--bg);border-radius:10px;padding:12px"><div style="font-size:10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">Всего</div><div style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:var(--accent)">${S.wishes.length}</div></div><div style="background:var(--bg);border-radius:10px;padding:12px"><div style="font-size:10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">Заблокировано</div><div style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:#7a6b8a">${empty.length}</div></div></div>${empty.length?`<div class="hint" style="margin-top:10px">Без желаний: ${empty.join(', ')}</div>`:''}`;
+  const by = {};
+  SECTORS.forEach(s => by[s.id] = S.wishes.filter(w => w.sect === s.id));
+  const totalWishes = S.wishes.length;
+  const emptySectors = SECTORS.filter(s => by[s.id].length === 0);
+  const brightSectors = SECTORS.filter(s => by[s.id].length >= 3);
+
+  const cx = 200, cy = 200, R = 150;
+  const angleStep = 360 / 12;
+  let svg = '';
+
+  // Фоновые круги
+  svg += `<circle cx="${cx}" cy="${cy}" r="${R+25}" fill="#1a1520"/>`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="${R+15}" fill="none" stroke="#2a2035" stroke-width="0.5" opacity="0.6"/>`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#2a2035" stroke-width="0.5" opacity="0.4"/>`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="${R*0.6}" fill="none" stroke="#2a2035" stroke-width="0.5" opacity="0.3"/>`;
+
+  // Разделители секторов
+  for(let i=0;i<12;i++){
+    const angle = i*angleStep;
+    const [x1,y1] = polar(cx,cy,R,angle);
+    svg += `<line x1="${cx}" y1="${cy}" x2="${x1}" y2="${y1}" stroke="#2a2035" stroke-width="0.5" opacity="0.5"/>`;
+  }
+
+  // Звёзды и иконки
+  SECTORS.forEach((s, i) => {
+    const angle = i * angleStep;
+    const midAngle = angle + angleStep / 2;
+    const midRad = (midAngle - 90) * Math.PI / 180;
+    const wishes = by[s.id];
+    const isEmpty = wishes.length === 0;
+    const labelR = R + 12;
+    const [lx,ly] = polar(cx, cy, labelR, midAngle);
+    const iconR = R + 22;
+    const [ix,iy] = polar(cx, cy, iconR, midAngle);
+
+    // Подпись сектора
+    const fontSize = s.n.length > 8 ? 7 : 9;
+    svg += `<text x="${lx}" y="${ly+3}" text-anchor="middle" font-size="${fontSize}" fill="#a89f95" font-family="Inter" font-weight="500" opacity="0.7">${s.n}</text>`;
+
+    if(isEmpty){
+      // Пустой сектор — тусклая иконка
+      svg += `<g transform="translate(${ix-7},${iy-7})" style="opacity:0.35;color:#5a5068"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${ICONS[s.ic]||''}</svg></g>`;
+    } else {
+      // Звёзды — размещаем по радиусу
+      wishes.forEach((w, j) => {
+        const starR = 40 + (j % 3) * 35;
+        const jitter = (j * 17) % 20 - 10;
+        const starAngle = midAngle + jitter;
+        const [sx, sy] = polar(cx, cy, starR, starAngle);
+        const size = 2.5 + (j % 2);
+        // Свечение
+        svg += `<circle cx="${sx}" cy="${sy}" r="${size*2}" fill="#d4a843" opacity="0.15"/>`;
+        // Звезда
+        svg += `<circle cx="${sx}" cy="${sy}" r="${size}" fill="#f4d98a" style="cursor:pointer" onclick="showWishModal('${w.id}')"/>`;
+      });
+      // Иконка сектора
+      svg += `<g transform="translate(${ix-7},${iy-7})" style="color:#8a7a5a"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${ICONS[s.ic]||''}</svg></g>`;
+    }
+  });
+
+  // Центр — иконка приложения
+  svg += `<circle cx="${cx}" cy="${cy}" r="22" fill="#2a2035" stroke="#3a3045" stroke-width="1"/>`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="16" fill="none" stroke="#8a7a5a" stroke-width="0.5" opacity="0.5"/>`;
+  svg += `<g transform="translate(${cx-10},${cy-10})" style="color:#8a7a5a"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></g>`;
+
+  document.getElementById('starMap').innerHTML = svg;
+
+  // Легенда
+  const legend = document.getElementById('starMapLegend');
+  legend.innerHTML = `
+    <span><span class="dot" style="background:#f4d98a"></span>Желание</span>
+    <span><span class="dot" style="background:#5a5068;opacity:0.5"></span>Пустая сфера</span>
+    <span><span class="dot" style="background:#8a7a5a"></span>Сфера</span>
+  `;
+
+  // Сводка
+  document.getElementById('wMapDetail').innerHTML = `
+    <div class="wish-summary">
+      <div class="wish-stat"><div class="num" style="color:var(--accent)">${totalWishes}</div><div class="lbl">Желаний</div></div>
+      <div class="wish-stat"><div class="num" style="color:#7a6b8a">${emptySectors.length}</div><div class="lbl">Пустых сфер</div></div>
+      <div class="wish-stat"><div class="num" style="color:#d4a843">${brightSectors.length}</div><div class="lbl">Ярких созвездий</div></div>
+    </div>
+    ${emptySectors.length ? `<div class="hint" style="margin-top:10px">Слепые зоны: ${emptySectors.map(s=>s.n).join(', ')}</div>` : '<div class="hint" style="margin-top:10px;color:var(--accent)">Все сферы наполнены желаниями ✦</div>'}
+  `;
+}
+
+function showWishModal(wishId){
+  const w = S.wishes.find(x => x.id === wishId);
+  if(!w) return;
+  const s = SECTORS.find(x => x.id === w.sect);
+  const m = document.getElementById('modalContent');
+  m.innerHTML = `
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div style="text-align:center;margin-bottom:16px">
+      <div style="width:48px;height:48px;border-radius:12px;background:var(--bg);display:grid;place-items:center;margin:0 auto 12px;color:var(--accent)">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${ICONS[s?s.ic:'leaf']||''}</svg>
+      </div>
+      <h3>${w.text}</h3>
+      <div style="font-size:12px;color:var(--ink-soft)">${s?s.n:''}</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="upgradeWish('${w.id}')">Превратить в цель</button>
+      <button class="btn ghost" onclick="closeModal()">Закрыть</button>
+    </div>
+  `;
+  document.getElementById('modalOverlay').classList.add('on');
+}
+
+function upgradeWish(wishId){
+  const w = S.wishes.find(x => x.id === wishId);
+  if(!w) return;
+  S.goals.push({id:'g'+Date.now(),text:w.text,sect:w.sect,deadline:'',criterion:'',progress:0});
+  S.wishes = S.wishes.filter(x => x.id !== wishId);
+  save();
+  closeModal();
+  renderWishMap();
+  renderGoals();
 }
 
 function renderTracker(){
@@ -908,13 +797,78 @@ function renderTracker(){
 
 function renderPlan(){renderActions();renderHabits();renderGoals();renderWishes();}
 
+// === РЕДАКТИРОВАНИЕ ДЕЙСТВИЙ ===
 function renderActions(){
  document.getElementById('actionSect').innerHTML=SECTORS.map(s=>`<option value="${s.id}">${s.n}</option>`).join('');
  document.getElementById('actionCount').textContent=S.actions.length;
- document.getElementById('actionList').innerHTML=S.actions.length?S.actions.map(a=>{const s=SECTORS.find(x=>x.id===a.sect);const fuel=determineFuel(a);return `<div class="item"><div class="item-head"><div style="width:28px;color:var(--ink-soft)">${icon(s?s.ic:'leaf')}</div><div class="item-grow"><div class="item-text">${a.text}<span class="fuel-badge fuel-${fuel}">${FUEL_LABELS[fuel]}</span></div><div class="item-meta">${s?s.n:''} · ${a.pleasant?'Приятное (+1)':'Неприятное (−1)'} · ${a.active?'Активное':'Пассивное'} · ${a.social?'Социальное':'Индивидуальное'}</div></div></div><div class="item-actions"><button class="item-btn" data-edit-action="${a.id}">Редактировать</button><button class="item-btn" data-del-action="${a.id}" style="color:#7a6b8a">Удалить</button></div></div>`;}).join(''):'<div class="card empty"><h3>Нет действий</h3><p>Добавьте регулярные действия</p></div>';
- document.querySelectorAll('[data-edit-action]').forEach(b=>b.onclick=()=>{const id=b.dataset.editAction;const a=S.actions.find(x=>x.id===id);const newText=prompt('Редактировать:',a.text);if(newText){a.text=newText;save();renderActions();}});
+ document.getElementById('actionList').innerHTML=S.actions.length?S.actions.map(a=>{
+   const s=SECTORS.find(x=>x.id===a.sect);const fuel=determineFuel(a);
+   return `<div class="item"><div class="item-head"><div style="width:28px;color:var(--ink-soft)">${icon(s?s.ic:'leaf')}</div><div class="item-grow"><div class="item-text">${a.text}<span class="fuel-badge fuel-${fuel}">${FUEL_LABELS[fuel]}</span></div><div class="item-meta">${s?s.n:''} · ${a.pleasant?'Приятное (+1)':'Неприятное (−1)'} · ${a.active?'Активное':'Пассивное'} · ${a.social?'Социальное':'Индивидуальное'}</div></div></div><div class="item-actions"><button class="item-btn" data-edit-action="${a.id}">Редактировать</button><button class="item-btn" data-del-action="${a.id}" style="color:#7a6b8a">Удалить</button></div></div>`;
+ }).join(''):'<div class="card empty"><h3>Нет действий</h3><p>Добавьте регулярные действия</p></div>';
+ document.querySelectorAll('[data-edit-action]').forEach(b=>b.onclick=()=>openEditActionModal(b.dataset.editAction));
  document.querySelectorAll('[data-del-action]').forEach(b=>b.onclick=()=>{const id=b.dataset.delAction;if(confirm('Удалить?')){S.actions=S.actions.filter(x=>x.id!==id);save();renderActions();renderState();}});
 }
+
+function openEditActionModal(actionId){
+  const a = S.actions.find(x => x.id === actionId);
+  if(!a) return;
+  const m = document.getElementById('modalContent');
+  m.innerHTML = `
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>Редактировать действие</h3>
+    <label class="hint">Текст</label>
+    <input id="editActionText" value="${a.text.replace(/"/g,'&quot;')}" style="margin:6px 0 10px">
+    <label class="hint">Сфера</label>
+    <select id="editActionSect" style="margin-bottom:12px">
+      ${SECTORS.map(s=>`<option value="${s.id}" ${s.id===a.sect?'selected':''}>${s.n}</option>`).join('')}
+    </select>
+    <div class="hint" style="margin-bottom:6px">Приятное / Неприятное</div>
+    <div class="toggle-group" id="editPleasantToggle">
+      <button class="${a.pleasant?'on':''}" data-val="true">Приятное (+1)</button>
+      <button class="${!a.pleasant?'on':''}" data-val="false">Неприятное (−1)</button>
+    </div>
+    <div class="hint" style="margin:10px 0 6px">Активное / Пассивное</div>
+    <div class="toggle-group" id="editActiveToggle">
+      <button class="${a.active?'on':''}" data-val="true">Активное</button>
+      <button class="${!a.active?'on':''}" data-val="false">Пассивное</button>
+    </div>
+    <div class="hint" style="margin:10px 0 6px">Индивидуальное / Социальное</div>
+    <div class="toggle-group" id="editSocialToggle">
+      <button class="${!a.social?'on':''}" data-val="false">Индивидуальное</button>
+      <button class="${a.social?'on':''}" data-val="true">Социальное</button>
+    </div>
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="btn" onclick="saveEditAction('${a.id}')">Сохранить</button>
+      <button class="btn ghost" onclick="closeModal()">Отмена</button>
+    </div>
+  `;
+  document.getElementById('modalOverlay').classList.add('on');
+  document.querySelectorAll('#editPleasantToggle button, #editActiveToggle button, #editSocialToggle button').forEach(btn => {
+    btn.onclick = () => {
+      const group = btn.parentElement;
+      group.querySelectorAll('button').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+    };
+  });
+}
+
+function saveEditAction(actionId){
+  const a = S.actions.find(x => x.id === actionId);
+  if(!a) return;
+  const text = document.getElementById('editActionText').value.trim();
+  if(!text){alert('Введи текст');return;}
+  a.text = text;
+  a.sect = document.getElementById('editActionSect').value;
+  a.pleasant = document.querySelector('#editPleasantToggle button.on').dataset.val === 'true';
+  a.active = document.querySelector('#editActiveToggle button.on').dataset.val === 'true';
+  a.social = document.querySelector('#editSocialToggle button.on').dataset.val === 'true';
+  save();
+  closeModal();
+  renderActions();
+  renderState();
+}
+
 document.getElementById('addActionBtn').onclick=()=>{const t=document.getElementById('actionText').value.trim();if(!t)return;const pleasant=document.querySelector('#pleasantToggle button.on').dataset.val==='true';const active=document.querySelector('#activeToggle button.on').dataset.val==='true';const social=document.querySelector('#socialToggle button.on').dataset.val==='true';S.actions.push({id:'a'+Date.now(),text:t,sect:document.getElementById('actionSect').value,pleasant,active,social});document.getElementById('actionText').value='';save();renderActions();renderState();};
 document.querySelectorAll('.toggle-group').forEach(group=>{group.querySelectorAll('button').forEach(b=>b.onclick=()=>{group.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');});});
 
@@ -949,12 +903,10 @@ function renderDiary(){
  document.getElementById('dList').innerHTML=S.diary.length?S.diary.slice().reverse().map(d=>{const s=SECTORS.find(x=>x.id===d.s);return `<div class="diary-item"><div class="d-date">${new Date(d.date).toLocaleDateString('ru-RU')} · ${s?s.n:''}</div><div class="d-text">${d.text}</div>${d.reward?`<div style="font-size:11px;color:var(--accent);margin-top:6px;font-weight:500">Награда: ${d.reward}</div>`:''}</div>`;}).join(''):'<div class="card empty"><h3>Пока пусто</h3><p>Записывайте инсайты</p></div>';
 }
 document.getElementById('dAdd').onclick=()=>{const t=document.getElementById('dText').value.trim();if(!t)return;S.diary.push({date:Date.now(),text:t,s:document.getElementById('dSect').value,reward:document.getElementById('dReward').value.trim()});document.getElementById('dText').value='';document.getElementById('dReward').value='';save();renderDiary();};
-
 function renderSummaries(){
  document.getElementById('sList').innerHTML=S.summaries.length?S.summaries.slice().reverse().map(s=>`<div class="card"><div style="font-size:10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">${s.period==='week'?'Неделя':'Месяц'} · ${new Date(s.date).toLocaleDateString('ru-RU')}</div><div style="font-size:13px;line-height:1.5">${s.text}</div></div>`).join(''):'<div class="card empty"><h3>Нет итогов</h3><p>Записывайте итоги</p></div>';
 }
 document.getElementById('sAdd').onclick=()=>{const t=document.getElementById('sText').value.trim();if(!t)return;S.summaries.push({date:document.getElementById('sDate').value||new Date().toISOString().split('T')[0],period:document.getElementById('sPeriod').value,text:t});document.getElementById('sText').value='';save();renderSummaries();};
-
 function renderRewards(){
  document.getElementById('rCount').textContent=S.rewards.length;
  document.getElementById('rList').innerHTML=S.rewards.length?S.rewards.slice().reverse().map(r=>`<div class="reward-item"><div class="r-text">${r.text}</div><div class="r-date">${new Date(r.date).toLocaleDateString('ru-RU')}</div></div>`).join(''):'<div class="card empty"><h3>Нет наград</h3><p>Записывайте, чем себя порадовали</p></div>';
@@ -978,17 +930,14 @@ function renderMe(){
   updateAvatar();
   updateProfileEmail();
 }
-
 function updateAvatar(){
   const name = (S.name || 'Я').trim();
   const initial = name.charAt(0).toUpperCase() || 'М';
   document.getElementById('profileAvatar').textContent = initial;
 }
-
 function updateProfileEmail(){
   document.getElementById('profileEmail').textContent = userEmail || '—';
 }
-
 document.getElementById('saveMe').onclick = () => {
   S.name = document.getElementById('inName').value.trim() || 'Моя карта';
   save();
@@ -998,21 +947,9 @@ document.getElementById('saveMe').onclick = () => {
 
 function openPasswordModal(){
   const m = document.getElementById('modalContent');
-  m.innerHTML = `
-    <div class="modal-handle"></div>
-    <button class="modal-close" onclick="closeModal()">✕</button>
-    <h3>Сменить пароль</h3>
-    <p class="hint" style="margin-bottom:14px">Введи текущий пароль и новый (минимум 6 символов).</p>
-    <label class="hint">Текущий пароль</label>
-    <input id="oldPass" type="password" style="margin:6px 0 10px">
-    <label class="hint">Новый пароль</label>
-    <input id="newPass" type="password" style="margin:6px 0 10px">
-    <div id="passStatus" class="hint" style="margin-bottom:10px"></div>
-    <button class="btn" onclick="doChangePassword()">Сменить пароль</button>
-  `;
+  m.innerHTML = `<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">✕</button><h3>Сменить пароль</h3><p class="hint" style="margin-bottom:14px">Введи текущий пароль и новый (минимум 6 символов).</p><label class="hint">Текущий пароль</label><input id="oldPass" type="password" style="margin:6px 0 10px"><label class="hint">Новый пароль</label><input id="newPass" type="password" style="margin:6px 0 10px"><div id="passStatus" class="hint" style="margin-bottom:10px"></div><button class="btn" onclick="doChangePassword()">Сменить пароль</button>`;
   document.getElementById('modalOverlay').classList.add('on');
 }
-
 async function doChangePassword(){
   const oldP = document.getElementById('oldPass').value;
   const newP = document.getElementById('newPass').value;
@@ -1031,26 +968,11 @@ async function doChangePassword(){
     status.textContent = 'Ошибка: ' + (err.code==='auth/wrong-password' ? 'Неверный текущий пароль' : err.code==='auth/invalid-credential' ? 'Неверный пароль' : err.message);
   }
 }
-
 function openDeleteModal(){
   const m = document.getElementById('modalContent');
-  m.innerHTML = `
-    <div class="modal-handle"></div>
-    <button class="modal-close" onclick="closeModal()">✕</button>
-    <h3>Удалить аккаунт</h3>
-    <p class="hint" style="margin-bottom:14px">Это действие необратимо. Будут удалены:</p>
-    <ul style="font-size:13px;color:var(--ink-soft);margin:0 0 14px 20px;line-height:1.6">
-      <li>Все данные в облаке (действия, цели, дневник)</li>
-      <li>Аккаунт ${userEmail || ''}</li>
-    </ul>
-    <p class="hint" style="margin-bottom:14px">Для подтверждения введи пароль:</p>
-    <input id="delPass" type="password" placeholder="Пароль" style="margin-bottom:10px">
-    <div id="delStatus" class="hint" style="margin-bottom:10px"></div>
-    <button class="btn" style="background:#c47a5a" onclick="doDeleteAccount()">Удалить навсегда</button>
-  `;
+  m.innerHTML = `<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">✕</button><h3>Удалить аккаунт</h3><p class="hint" style="margin-bottom:14px">Это действие необратимо. Будут удалены:</p><ul style="font-size:13px;color:var(--ink-soft);margin:0 0 14px 20px;line-height:1.6"><li>Все данные в облаке (действия, цели, дневник)</li><li>Аккаунт ${userEmail || ''}</li></ul><p class="hint" style="margin-bottom:14px">Для подтверждения введи пароль:</p><input id="delPass" type="password" placeholder="Пароль" style="margin-bottom:10px"><div id="delStatus" class="hint" style="margin-bottom:10px"></div><button class="btn" style="background:#c47a5a" onclick="doDeleteAccount()">Удалить навсегда</button>`;
   document.getElementById('modalOverlay').classList.add('on');
 }
-
 async function doDeleteAccount(){
   const pass = document.getElementById('delPass').value;
   const status = document.getElementById('delStatus');
@@ -1068,7 +990,6 @@ async function doDeleteAccount(){
     status.textContent = 'Ошибка: ' + (err.code==='auth/wrong-password' ? 'Неверный пароль' : err.code==='auth/requires-recent-login' ? 'Выйди и войди заново, потом повтори' : err.message);
   }
 }
-
 async function doLogout(){
   if(!confirm('Выйти из аккаунта? Данные останутся в облаке.')) return;
   await window.firebaseSignOut(window.firebaseAuth);
@@ -1079,39 +1000,28 @@ function setAuthStatus(text, type){
   el.textContent = text;
   el.className = 'auth-status' + (type ? ' ' + type : '');
 }
-
 document.getElementById('authSignInBtn').onclick = async () => {
   const email = document.getElementById('authEmail').value.trim();
   const password = document.getElementById('authPassword').value;
   if(!email || !password){setAuthStatus('Введи email и пароль','error');return;}
   setAuthStatus('Вход…','');
-  try {
-    await window.firebaseSignInEmail(window.firebaseAuth, email, password);
-    setAuthStatus('Вход выполнен','success');
-  } catch(err){
-    setAuthStatus('Ошибка: ' + (err.code === 'auth/user-not-found' ? 'Пользователь не найден. Проверь email.' : err.code === 'auth/wrong-password' ? 'Неверный пароль.' : err.code === 'auth/invalid-credential' ? 'Неверный email или пароль.' : err.message),'error');
-  }
+  try { await window.firebaseSignInEmail(window.firebaseAuth, email, password); setAuthStatus('Вход выполнен','success'); }
+  catch(err){ setAuthStatus('Ошибка: ' + (err.code === 'auth/user-not-found' ? 'Пользователь не найден. Проверь email.' : err.code === 'auth/wrong-password' ? 'Неверный пароль.' : err.code === 'auth/invalid-credential' ? 'Неверный email или пароль.' : err.message),'error'); }
 };
-
 document.getElementById('authSignUpBtn').onclick = async () => {
   const email = document.getElementById('authEmail').value.trim();
   const password = document.getElementById('authPassword').value;
   if(!email || !password){setAuthStatus('Введи email и пароль','error');return;}
   if(password.length < 6){setAuthStatus('Пароль минимум 6 символов','error');return;}
   setAuthStatus('Регистрация…','');
-  try {
-    await window.firebaseCreateUser(window.firebaseAuth, email, password);
-    setAuthStatus('Аккаунт создан','success');
-  } catch(err){
-    setAuthStatus('Ошибка: ' + (err.code === 'auth/email-already-in-use' ? 'Email уже зарегистрирован. Войди.' : err.message),'error');
-  }
+  try { await window.firebaseCreateUser(window.firebaseAuth, email, password); setAuthStatus('Аккаунт создан','success'); }
+  catch(err){ setAuthStatus('Ошибка: ' + (err.code === 'auth/email-already-in-use' ? 'Email уже зарегистрирован. Войди.' : err.message),'error'); }
 };
 
 function showOnb(){onbStep=0;renderOnbStep();document.getElementById('onbOverlay').classList.add('on');}
 function renderOnbStep(){const s=ONB_STEPS[onbStep];document.getElementById('onbTag').textContent=s.tag;document.getElementById('onbTitle').textContent=s.title;document.getElementById('onbText').textContent=s.text;document.getElementById('onbDots').innerHTML=ONB_STEPS.map((_,i)=>`<span class="${i===onbStep?'on':''}"></span>`).join('');document.getElementById('onbNext').textContent=onbStep===ONB_STEPS.length-1?'Понятно →':'Далее →';}
 document.getElementById('onbNext').onclick=()=>{if(onbStep<ONB_STEPS.length-1){onbStep++;renderOnbStep();}else{S.onbDone=true;save();closeOnb();}};
 function closeOnb(){document.getElementById('onbOverlay').classList.remove('on');}
-
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>go(t.dataset.t));
 
 function startFirebaseListener(){
@@ -1145,12 +1055,7 @@ function startFirebaseListener(){
     }
   });
 }
-
-if(window.firebaseReady){
-  startFirebaseListener();
-} else {
-  window.onFirebaseReady = startFirebaseListener;
-}
+if(window.firebaseReady){ startFirebaseListener(); } else { window.onFirebaseReady = startFirebaseListener; }
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -1159,7 +1064,6 @@ if ('serviceWorker' in navigator) {
       .catch((err) => console.log('SW failed:', err));
   });
 }
-
 rollDay();
 </script>
 </body>

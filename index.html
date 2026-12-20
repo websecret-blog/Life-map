@@ -26,19 +26,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#f4efe8;--card:#fdfbf7;--ink:#2a2520;--ink-soft:#7a7068;--ink-light:#a89f95;
-  --line:#e4ddd3;--accent:#8a7a5a;--accent-soft:#b8a88a;
-  --energy:#d4a843;--drain:#7a6b8a;
-  --safe-top:env(safe-area-inset-top,0px);
-  --safe-bottom:env(safe-area-inset-bottom,0px);
-}
+:root{--bg:#f4efe8;--card:#fdfbf7;--ink:#2a2520;--ink-soft:#7a7068;--ink-light:#a89f95;--line:#e4ddd3;--accent:#8a7a5a;--accent-soft:#b8a88a;--energy:#d4a843;--drain:#7a6b8a;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow-x:hidden}
-body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);
-  padding-top:var(--safe-top);
-  padding-bottom:calc(84px + var(--safe-bottom));
-  min-height:100vh;letter-spacing:.01em}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);padding-top:var(--safe-top);padding-bottom:calc(84px + var(--safe-bottom));min-height:100vh;letter-spacing:.01em}
 .wrap{max-width:560px;margin:0 auto;padding:14px 16px}
 .header{display:flex;justify-content:space-between;align-items:center;padding:6px 0 12px}
 .header h1{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;letter-spacing:.02em}
@@ -149,8 +140,10 @@ textarea{min-height:70px;resize:vertical}
 .reward-item{background:linear-gradient(135deg,#fff6e9,#fdeede);border:1px solid #ecd9b8;border-radius:14px;padding:12px 14px;margin-bottom:8px}
 .reward-item .r-text{font-size:13px;font-weight:500}
 .reward-item .r-date{font-size:10px;color:var(--ink-soft);margin-top:4px;text-transform:uppercase;letter-spacing:.08em}
-.help-btn{position:absolute;top:14px;right:14px;width:28px;height:28px;border-radius:50%;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;color:var(--ink-soft);font-size:14px;font-weight:600;font-family:inherit;line-height:1;z-index:2;transition:.15s}
+.help-btn{position:absolute;top:14px;right:14px;width:28px;height:28px;border-radius:50%;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;color:var(--ink-soft);font-size:14px;font-weight:600;font-family:inherit;line-height:1;z-index:5;transition:.15s}
 .help-btn:hover{background:var(--line);color:var(--ink)}
+.help-btn.dark{background:rgba(26,21,32,.7);border-color:rgba(255,255,255,.2);color:#f4efe8}
+.help-btn.dark:hover{background:rgba(42,32,53,.9)}
 .onb-overlay{position:fixed;inset:0;background:rgba(42,37,32,.65);z-index:200;display:none;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:calc(16px + var(--safe-bottom));backdrop-filter:blur(6px)}
 .onb-overlay.on{display:flex}
 .onb-card{background:var(--card);border-radius:20px;padding:26px;max-width:400px;width:100%;position:relative;border:1px solid var(--line)}
@@ -186,7 +179,6 @@ textarea{min-height:70px;resize:vertical}
 .auth-card .auth-status{font-size:11px;color:var(--ink-soft);margin-top:12px;min-height:16px}
 .auth-card .auth-status.error{color:#c47a5a}
 .auth-card .auth-status.success{color:#6b7f6b}
-/* Звёздная карта */
 .star-map-wrap{background:linear-gradient(135deg,#1a1520 0%,#2a2035 50%,#1a1520 100%);border-radius:20px;padding:16px;margin-bottom:12px;position:relative;overflow:hidden}
 .star-map-wrap::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 20%,rgba(212,168,67,.08),transparent 50%),radial-gradient(ellipse at 70% 80%,rgba(122,107,138,.08),transparent 50%);pointer-events:none}
 .star-map-svg{width:100%;max-width:400px;display:block;margin:0 auto}
@@ -229,7 +221,7 @@ textarea{min-height:70px;resize:vertical}
     <div class="sub on" data-s="wheel">
       <div class="balance-card" id="balanceCard"></div>
       <div class="card">
-        <button class="help-btn" onclick="showOnb()" title="Как читать колесо">?</button>
+        <button class="help-btn" onclick="showOnb('wheel')" title="Как читать колесо">?</button>
         <div class="radar-wrap"><svg class="radar-svg" id="radar" viewBox="0 0 580 580"></svg></div>
         <div class="filter-row" id="filterRow"></div>
         <div class="radar-legend" id="radarLegend"></div>
@@ -239,6 +231,7 @@ textarea{min-height:70px;resize:vertical}
     <div class="sub" data-s="wmap">
       <div class="card" style="padding:0;border:0;background:transparent">
         <div class="star-map-wrap">
+          <button class="help-btn dark" onclick="showOnb('wmap')" title="Как читать карту желаний">?</button>
           <svg class="star-map-svg" id="starMap" viewBox="0 0 400 400"></svg>
           <div class="star-map-legend" id="starMapLegend"></div>
         </div>
@@ -246,7 +239,11 @@ textarea{min-height:70px;resize:vertical}
       <div class="sec"><div class="sec-head"><h2>Сводка</h2></div><div class="card" id="wMapDetail"></div></div>
     </div>
     <div class="sub" data-s="tracker">
-      <div class="card"><div class="hint" style="margin-bottom:10px">Последние 14 дней · привычки</div><div class="heatmap" id="heatmap"></div></div>
+      <div class="card" style="position:relative">
+        <button class="help-btn" onclick="showOnb('tracker')" title="Как читать трекер">?</button>
+        <div class="hint" style="margin-bottom:10px">Последние 14 дней · привычки</div>
+        <div class="heatmap" id="heatmap"></div>
+      </div>
       <div class="sec"><div class="sec-head"><h2>Статистика</h2></div><div class="card" id="trackerStats"></div></div>
     </div>
   </section>
@@ -258,7 +255,8 @@ textarea{min-height:70px;resize:vertical}
       <button data-s="wishes">Желания</button>
     </div>
     <div class="sub on" data-s="actions">
-      <div class="card">
+      <div class="card" style="position:relative">
+        <button class="help-btn" onclick="showOnb('actions')" title="Как работать с действиями">?</button>
         <input id="actionText" placeholder="Новое действие…" style="margin-bottom:8px">
         <select id="actionSect" style="margin-bottom:8px"></select>
         <div class="hint" style="margin-bottom:6px">Приятное / Неприятное</div>
@@ -281,7 +279,8 @@ textarea{min-height:70px;resize:vertical}
       <div class="sec"><div class="sec-head"><h2>Действия</h2><span class="link" id="actionCount">0</span></div><div id="actionList"></div></div>
     </div>
     <div class="sub" data-s="habits">
-      <div class="card">
+      <div class="card" style="position:relative">
+        <button class="help-btn" onclick="showOnb('habits')" title="Как работать с привычками">?</button>
         <input id="habitText" placeholder="Новая привычка…" style="margin-bottom:8px">
         <select id="habitSect" style="margin-bottom:8px"></select>
         <button class="btn" id="addHabitBtn">Добавить привычку</button>
@@ -289,7 +288,8 @@ textarea{min-height:70px;resize:vertical}
       <div class="sec"><div class="sec-head"><h2>Привычки</h2></div><div id="habitList"></div></div>
     </div>
     <div class="sub" data-s="goals">
-      <div class="card">
+      <div class="card" style="position:relative">
+        <button class="help-btn" onclick="showOnb('goals')" title="Как работать с целями">?</button>
         <input id="goalText" placeholder="Новая цель…" style="margin-bottom:8px">
         <select id="goalSect" style="margin-bottom:8px"></select>
         <input id="goalDeadline" type="date" style="margin-bottom:8px">
@@ -299,7 +299,8 @@ textarea{min-height:70px;resize:vertical}
       <div class="sec"><div class="sec-head"><h2>Цели</h2></div><div id="goalList"></div></div>
     </div>
     <div class="sub" data-s="wishes">
-      <div class="card">
+      <div class="card" style="position:relative">
+        <button class="help-btn" onclick="showOnb('wishes')" title="Как работать с желаниями">?</button>
         <input id="wishText" placeholder="Новое желание…" style="margin-bottom:8px">
         <select id="wishSect" style="margin-bottom:8px"></select>
         <button class="btn" id="addWishBtn">Добавить желание</button>
@@ -314,7 +315,8 @@ textarea{min-height:70px;resize:vertical}
       <button data-s="rewards">Награды</button>
     </div>
     <div class="sub on" data-s="diary">
-      <div class="card">
+      <div class="card" style="position:relative">
+        <button class="help-btn" onclick="showOnb('diary')" title="Как вести дневник">?</button>
         <textarea id="dText" placeholder="Инсайт, наблюдение…"></textarea>
         <div class="grid2" style="margin-top:8px"><select id="dSect"></select><input id="dReward" placeholder="Награда себе"></div>
         <button class="btn" id="dAdd" style="margin-top:10px">Сохранить запись</button>
@@ -322,7 +324,8 @@ textarea{min-height:70px;resize:vertical}
       <div class="sec"><div class="sec-head"><h2>Записи</h2><span class="link" id="dCount">0</span></div><div id="dList"></div></div>
     </div>
     <div class="sub" data-s="summary">
-      <div class="card">
+      <div class="card" style="position:relative">
+        <button class="help-btn" onclick="showOnb('summary')" title="Как писать итоги">?</button>
         <textarea id="sText" placeholder="Что изменилось?"></textarea>
         <div class="grid2" style="margin-top:8px"><select id="sPeriod"><option value="week">Неделя</option><option value="month">Месяц</option></select><input id="sDate" type="date"></div>
         <button class="btn" id="sAdd" style="margin-top:10px">Сохранить итог</button>
@@ -330,7 +333,8 @@ textarea{min-height:70px;resize:vertical}
       <div class="sec"><div class="sec-head"><h2>Итоги</h2></div><div id="sList"></div></div>
     </div>
     <div class="sub" data-s="rewards">
-      <div class="card">
+      <div class="card" style="position:relative">
+        <button class="help-btn" onclick="showOnb('rewards')" title="Как записывать награды">?</button>
         <input id="rText" placeholder="Чем себя порадовала?">
         <button class="btn" id="rAdd" style="margin-top:10px">Добавить награду</button>
       </div>
@@ -445,18 +449,71 @@ const ICONS={
 function icon(n){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor">${ICONS[n]||''}</svg>`;}
 const FUEL_LABELS={endorphin:'Эндорфин',dopamine:'Дофамин',oxytocin:'Окситоцин',cortisol:'Кортизол',adrenaline:'Адреналин'};
 const FUEL_COLORS={endorphin:'#6b7f6b',dopamine:'#4a9a8a',oxytocin:'#7a9ab8',cortisol:'#c47a5a',adrenaline:'#8a5a5a'};
-const KEY='space_v49';
+const KEY='space_v50';
 let activeFilter='all';
 let onbStep=0;
+let currentOnbKey='wheel';
 let userId = null;
 let userEmail = null;
 let saveDebounce = null;
 let appReady = false;
-const ONB_STEPS=[
- {tag:'Колесо',title:'Как читать колесо',text:'Каждый сектор — сфера жизни, оценённая от 0 до 10. Оценка считается автоматически по вашим действиям: приятное = +1, неприятное = −1.'},
- {tag:'Форма',title:'Неровное колесо',text:'Золотой контур — источник энергии (где приятно и есть результат). Фиолетовый — энергетическая дыра (где труд есть, а энергии нет). Неровная форма сразу показывает, где жизнь просела.'},
- {tag:'Фильтры',title:'Смотрите глубже',text:'Фильтры по гормонам показывают, какое топливо питает каждую сферу: эндорфин — активное удовольствие, дофамин — пассивное, окситоцин — близость, кортизол и адреналин — стресс.'},
-];
+
+// === ОНБОРДИНГИ ДЛЯ ВСЕХ ПОДРАЗДЕЛОВ ===
+const ONBOARDS = {
+  wheel: [
+    {tag:'Колесо',title:'12 сфер жизни',text:'Каждая сфера — важная часть жизни: работа, здоровье, любовь, дружба и другие. Вместе они составляют твою карту жизни. Оценка по каждой сфере — от −10 до +10.'},
+    {tag:'Оценка',title:'Как считается баланс',text:'Каждое приятное действие даёт +1 балл сфере, неприятное −1. Максимум по сфере — +10, минимум — −10. Общий баланс — от −120 до +120.'},
+    {tag:'Цвета',title:'Золото и фиолетовый',text:'Золотой сектор — источник энергии (там приятно и есть результат). Фиолетовый — энергетическая дыра (труд есть, энергии нет). Неровная форма колеса сразу показывает, где жизнь просела.'},
+    {tag:'Фильтры',title:'Гормональное топливо',text:'Фильтры показывают, какое топливо питает каждую сферу: эндорфин — активное удовольствие, дофамин — пассивное, окситоцин — близость, кортизол и адреналин — стресс.'},
+  ],
+  wmap: [
+    {tag:'Карта',title:'Звёздное небо желаний',text:'Каждое желание — звезда на карте. Где желаний больше — там ярче созвездие. Где ноль — слепая зона, сфера заблокирована. Это показывает, где ты не разрешаешь себе мечтать.'},
+    {tag:'Звёзды',title:'Как читать карту',text:'Нажми на звезду, чтобы увидеть текст желания. Кнопка «Превратить в цель» переносит желание в раздел Цели, где можно добавить дедлайн и критерий достижения.'},
+    {tag:'Слепые зоны',title:'Где нет желаний',text:'Пустые секторы — сферы, где ты не мечтала. Начни с них: запиши хотя бы одно желание в каждую пустую сферу. Это первый шаг к наполнению жизни.'},
+  ],
+  tracker: [
+    {tag:'Трекер',title:'14 дней привычек',text:'Сетка показывает последние 14 дней. Тёмная клетка — день выполнен, светлая — пропущен. Чем темнее — тем выше процент выполнения.'},
+    {tag:'Серия',title:'Streak и статистика',text:'Серия (streak) растёт с каждым днём подряд выполнения привычки. Пропуск обнуляет счётчик. Средний процент показывает стабильность — цель выше 70%.'},
+    {tag:'Автоматика',title:'Как отмечается',text:'Привычка отмечается автоматически, когда ты выполняешь связанное действие. Не нужно ставить галочки вручную — всё считается само.'},
+  ],
+  actions: [
+    {tag:'Действие',title:'Что такое действие',text:'Действие — регулярная активность в одной из 12 сфер. Например, «Бегать 3 раза в неделю» в сфере Здоровье. Каждое действие влияет на баланс сферы.'},
+    {tag:'Свойства',title:'Три свойства действия',text:'Приятное/Неприятное (+1/−1 к балансу), Активное/Пассивное (тратишь энергию или получаешь), Индивидуальное/Социальное (одна или с другими). Комбинация определяет гормон.'},
+    {tag:'Гормоны',title:'Гормональное топливо',text:'Приятное + активное = эндорфин. Приятное + пассивное = дофамин. Приятное + социальное = окситоцин. Неприятное + активное = адреналин. Неприятное + пассивное = кортизол.'},
+    {tag:'Редактирование',title:'Меняй любое свойство',text:'Нажми «Редактировать», чтобы изменить текст, сферу или любое из трёх свойств. Изменение мгновенно пересчитывает колесо баланса и карту желаний.'},
+  ],
+  habits: [
+    {tag:'Привычка',title:'Что такое привычка',text:'Привычка — действие, которое ты повторяешь регулярно. В отличие от разового действия, привычка имеет серию (streak) — количество дней подряд.'},
+    {tag:'Серия',title:'Streak дней',text:'Streak растёт с каждым днём подряд выполнения. Пропуск обнуляет счётчик. Длинные серии — источник мотивации и гордости.'},
+    {tag:'Автоматика',title:'Как отмечается',text:'Привычка отмечается автоматически при выполнении связанного действия в трекере. Не нужно ставить галочки — всё считается само.'},
+  ],
+  goals: [
+    {tag:'Цель',title:'Что такое цель',text:'Цель — это желание с дедлайном и критерием достижения. «Английский до B1 к 1 сентября» — цель. «Хочу выучить английский» — желание.'},
+    {tag:'Критерий',title:'Критерий достижения',text:'Чёткий критерий помогает понять, когда цель достигнута. «Сдать тест на B1» лучше, чем «Выучить английский». Критерий должен быть измеримым.'},
+    {tag:'Прогресс',title:'От 0 до 100%',text:'Отмечай прогресс по мере движения к цели. Когда цель достигнута — отпразднуй в разделе Награды. Это создаёт положительную связь: цель = удовольствие.'},
+  ],
+  wishes: [
+    {tag:'Желание',title:'Что такое желание',text:'Желание — сырая мысль без плана. «Хочу на море» — желание. «Поехать на море в августе, накопить 50 тысяч» — цель. Записывай всё, что хочется, без фильтра.'},
+    {tag:'Зачем',title:'Зачем записывать',text:'Желания показывают, чего тебе не хватает. Пустые сферы в карте желаний — слепые зоны, где ты не разрешаешь себе мечтать. Запись желания — первый шаг к его реализации.'},
+    {tag:'В цель',title:'Превратить в цель',text:'Когда желание созрело, нажми «→ Цель» — оно перенесётся в раздел Цели, где можно добавить дедлайн и критерий. Желание становится планом.'},
+  ],
+  diary: [
+    {tag:'Дневник',title:'Что записывать',text:'Инсайты, наблюдения, чувства. Не обязательно красиво — главное честно. Даже одно предложение в день имеет значение. Дневник — разговор с собой.'},
+    {tag:'Награда',title:'Награда себе',text:'После записи можно отметить, чем себя порадовала. Это создаёт положительную связь: рефлексия = удовольствие. Мозг запоминает и хочет повторить.'},
+    {tag:'Регулярность',title:'Как использовать',text:'Идеально — каждый вечер. Минимум — раз в неделю. Перечитывай старые записи, чтобы видеть прогресс и замечать повторяющиеся паттерны.'},
+  ],
+  summary: [
+    {tag:'Итоги',title:'Что писать',text:'Оглядись назад: что изменилось за период? Что получилось, что нет? Какие инсайты? Итоги — это взгляд сверху на свою жизнь.'},
+    {tag:'Период',title:'Неделя или месяц',text:'Неделя — для оперативных корректировок. Месяц — для стратегических выводов. Выбирай период в зависимости от того, что хочешь увидеть.'},
+    {tag:'Тренды',title:'Как использовать',text:'В конце каждого периода. Перечитывай итоги раз в квартал, чтобы видеть долгосрочные тренды. Это помогает принимать решения о направлении жизни.'},
+  ],
+  rewards: [
+    {tag:'Награда',title:'Что записывать',text:'Всё, чем ты себя порадовала: от чашки кофе до отпуска. Не обязательно большое — важно осознанное. Награда — это акт заботы о себе.'},
+    {tag:'Зачем',title:'Зачем записывать',text:'Награды показывают, что ты умеешь заботиться о себе. Это топливо для дальнейших действий. Мозг запоминает: усилие = удовольствие.'},
+    {tag:'Регулярность',title:'Как использовать',text:'Записывай сразу после награды. Перечитывай в моменты усталости — это напоминание, что ты достойна хорошего. Список наград — антидот против обесценивания.'},
+  ],
+};
+
 let S=fresh(),curTab='state',curSub={state:'wheel',plan:'actions',reflect:'diary',base:'knowledge'};
 
 function fresh(){
@@ -475,7 +532,7 @@ function fresh(){
   habits:[{id:'h1',text:'Зарядка 5 мин',sect:'health',streak:12,lastDone:new Date().toDateString()},{id:'h2',text:'Учить 5 слов',sect:'learn',streak:7,lastDone:new Date().toDateString()}],
   goals:[{id:'g1',text:'Английский до B1',sect:'learn',deadline:'2026-09-01',criterion:'Сдать тест на B1',progress:33}],
   wishes:[{id:'w1',text:'Хочу на море',sect:'pleasure'},{id:'w2',text:'Хочу новую работу',sect:'work'}],
-  diary:[],summaries:[],rewards:[],history:{},today:new Date().toDateString(),onbDone:false};
+  diary:[],summaries:[],rewards:[],history:{},today:new Date().toDateString(),onbDone:{}};
 }
 
 function save(){
@@ -666,7 +723,7 @@ function openSectorModal(sectId){
 }
 function closeSectorModal(){document.getElementById('sectorModal').classList.remove('on');}
 
-// === ЗВЁЗДНАЯ КАРТА ЖЕЛАНИЙ ===
+// === ЗВЁЗДНАЯ КАРТА ЖЕЛАНИЙ (исправлены наезды) ===
 function renderWishMap(){
   const by = {};
   SECTORS.forEach(s => by[s.id] = S.wishes.filter(w => w.sect === s.id));
@@ -674,15 +731,15 @@ function renderWishMap(){
   const emptySectors = SECTORS.filter(s => by[s.id].length === 0);
   const brightSectors = SECTORS.filter(s => by[s.id].length >= 3);
 
-  const cx = 200, cy = 200, R = 150;
+  const cx = 200, cy = 200, R = 140;
   const angleStep = 360 / 12;
   let svg = '';
 
   // Фоновые круги
-  svg += `<circle cx="${cx}" cy="${cy}" r="${R+25}" fill="#1a1520"/>`;
-  svg += `<circle cx="${cx}" cy="${cy}" r="${R+15}" fill="none" stroke="#2a2035" stroke-width="0.5" opacity="0.6"/>`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="${R+30}" fill="#1a1520"/>`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="${R+20}" fill="none" stroke="#2a2035" stroke-width="0.5" opacity="0.6"/>`;
   svg += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#2a2035" stroke-width="0.5" opacity="0.4"/>`;
-  svg += `<circle cx="${cx}" cy="${cy}" r="${R*0.6}" fill="none" stroke="#2a2035" stroke-width="0.5" opacity="0.3"/>`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="${R*0.65}" fill="none" stroke="#2a2035" stroke-width="0.5" opacity="0.3"/>`;
 
   // Разделители секторов
   for(let i=0;i<12;i++){
@@ -691,39 +748,38 @@ function renderWishMap(){
     svg += `<line x1="${cx}" y1="${cy}" x2="${x1}" y2="${y1}" stroke="#2a2035" stroke-width="0.5" opacity="0.5"/>`;
   }
 
-  // Звёзды и иконки
+  // Секторы: текст ВНУТРИ круга, иконки СНАРУЖИ
   SECTORS.forEach((s, i) => {
     const angle = i * angleStep;
     const midAngle = angle + angleStep / 2;
-    const midRad = (midAngle - 90) * Math.PI / 180;
     const wishes = by[s.id];
     const isEmpty = wishes.length === 0;
-    const labelR = R + 12;
-    const [lx,ly] = polar(cx, cy, labelR, midAngle);
-    const iconR = R + 22;
-    const [ix,iy] = polar(cx, cy, iconR, midAngle);
 
-    // Подпись сектора
-    const fontSize = s.n.length > 8 ? 7 : 9;
-    svg += `<text x="${lx}" y="${ly+3}" text-anchor="middle" font-size="${fontSize}" fill="#a89f95" font-family="Inter" font-weight="500" opacity="0.7">${s.n}</text>`;
+    // Текст внутри круга (ближе к центру)
+    const textR = R - 22;
+    const [tx,ty] = polar(cx, cy, textR, midAngle);
+    const fontSize = s.n.length > 10 ? 6 : (s.n.length > 7 ? 7 : 8);
+    svg += `<text x="${tx}" y="${ty+3}" text-anchor="middle" font-size="${fontSize}" fill="#c8bfb5" font-family="Inter" font-weight="500">${s.n}</text>`;
 
     if(isEmpty){
-      // Пустой сектор — тусклая иконка
+      // Пустой сектор — тусклая иконка снаружи
+      const iconR = R + 22;
+      const [ix,iy] = polar(cx, cy, iconR, midAngle);
       svg += `<g transform="translate(${ix-7},${iy-7})" style="opacity:0.35;color:#5a5068"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${ICONS[s.ic]||''}</svg></g>`;
     } else {
-      // Звёзды — размещаем по радиусу
+      // Звёзды — внутри сектора, между текстом и краем
       wishes.forEach((w, j) => {
-        const starR = 40 + (j % 3) * 35;
-        const jitter = (j * 17) % 20 - 10;
+        const starR = 50 + (j % 3) * 25;
+        const jitter = (j * 17) % 16 - 8;
         const starAngle = midAngle + jitter;
         const [sx, sy] = polar(cx, cy, starR, starAngle);
         const size = 2.5 + (j % 2);
-        // Свечение
         svg += `<circle cx="${sx}" cy="${sy}" r="${size*2}" fill="#d4a843" opacity="0.15"/>`;
-        // Звезда
         svg += `<circle cx="${sx}" cy="${sy}" r="${size}" fill="#f4d98a" style="cursor:pointer" onclick="showWishModal('${w.id}')"/>`;
       });
-      // Иконка сектора
+      // Иконка сектора снаружи
+      const iconR = R + 22;
+      const [ix,iy] = polar(cx, cy, iconR, midAngle);
       svg += `<g transform="translate(${ix-7},${iy-7})" style="color:#8a7a5a"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${ICONS[s.ic]||''}</svg></g>`;
     }
   });
@@ -735,7 +791,6 @@ function renderWishMap(){
 
   document.getElementById('starMap').innerHTML = svg;
 
-  // Легенда
   const legend = document.getElementById('starMapLegend');
   legend.innerHTML = `
     <span><span class="dot" style="background:#f4d98a"></span>Желание</span>
@@ -743,7 +798,6 @@ function renderWishMap(){
     <span><span class="dot" style="background:#8a7a5a"></span>Сфера</span>
   `;
 
-  // Сводка
   document.getElementById('wMapDetail').innerHTML = `
     <div class="wish-summary">
       <div class="wish-stat"><div class="num" style="color:var(--accent)">${totalWishes}</div><div class="lbl">Желаний</div></div>
@@ -797,7 +851,6 @@ function renderTracker(){
 
 function renderPlan(){renderActions();renderHabits();renderGoals();renderWishes();}
 
-// === РЕДАКТИРОВАНИЕ ДЕЙСТВИЙ ===
 function renderActions(){
  document.getElementById('actionSect').innerHTML=SECTORS.map(s=>`<option value="${s.id}">${s.n}</option>`).join('');
  document.getElementById('actionCount').textContent=S.actions.length;
@@ -1018,10 +1071,34 @@ document.getElementById('authSignUpBtn').onclick = async () => {
   catch(err){ setAuthStatus('Ошибка: ' + (err.code === 'auth/email-already-in-use' ? 'Email уже зарегистрирован. Войди.' : err.message),'error'); }
 };
 
-function showOnb(){onbStep=0;renderOnbStep();document.getElementById('onbOverlay').classList.add('on');}
-function renderOnbStep(){const s=ONB_STEPS[onbStep];document.getElementById('onbTag').textContent=s.tag;document.getElementById('onbTitle').textContent=s.title;document.getElementById('onbText').textContent=s.text;document.getElementById('onbDots').innerHTML=ONB_STEPS.map((_,i)=>`<span class="${i===onbStep?'on':''}"></span>`).join('');document.getElementById('onbNext').textContent=onbStep===ONB_STEPS.length-1?'Понятно →':'Далее →';}
-document.getElementById('onbNext').onclick=()=>{if(onbStep<ONB_STEPS.length-1){onbStep++;renderOnbStep();}else{S.onbDone=true;save();closeOnb();}};
+// === ОНБОРДИНГ ===
+function showOnb(key){
+  currentOnbKey = key || 'wheel';
+  onbStep = 0;
+  renderOnbStep();
+  document.getElementById('onbOverlay').classList.add('on');
+}
+function renderOnbStep(){
+  const steps = ONBOARDS[currentOnbKey] || ONBOARDS.wheel;
+  const s = steps[onbStep];
+  document.getElementById('onbTag').textContent = s.tag;
+  document.getElementById('onbTitle').textContent = s.title;
+  document.getElementById('onbText').textContent = s.text;
+  document.getElementById('onbDots').innerHTML = steps.map((_,i)=>`<span class="${i===onbStep?'on':''}"></span>`).join('');
+  document.getElementById('onbNext').textContent = onbStep===steps.length-1?'Понятно →':'Далее →';
+}
+document.getElementById('onbNext').onclick=()=>{
+  const steps = ONBOARDS[currentOnbKey] || ONBOARDS.wheel;
+  if(onbStep<steps.length-1){onbStep++;renderOnbStep();}
+  else{
+    if(typeof S.onbDone !== 'object' || S.onbDone === null) S.onbDone = {};
+    S.onbDone[currentOnbKey] = true;
+    save();
+    closeOnb();
+  }
+};
 function closeOnb(){document.getElementById('onbOverlay').classList.remove('on');}
+
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>go(t.dataset.t));
 
 function startFirebaseListener(){
@@ -1039,13 +1116,17 @@ function startFirebaseListener(){
               localStorage.setItem(KEY, JSON.stringify(S));
             }
           }
+          // Миграция старого формата onbDone
+          if(typeof S.onbDone === 'boolean'){
+            S.onbDone = S.onbDone ? {wheel:true} : {};
+          }
           showApp();
-          if(!S.onbDone) setTimeout(showOnb, 400);
+          if(!S.onbDone || !S.onbDone.wheel) setTimeout(() => showOnb('wheel'), 400);
         })
         .catch(err => {
           console.error('Cloud load error:', err);
           showApp();
-          if(!S.onbDone) setTimeout(showOnb, 400);
+          if(!S.onbDone || !S.onbDone.wheel) setTimeout(() => showOnb('wheel'), 400);
         });
     } else {
       userId = null;

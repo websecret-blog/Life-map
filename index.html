@@ -53,7 +53,6 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);
 .hbtn{width:34px;height:34px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;color:var(--ink-soft)}
 .hbtn svg{width:18px;height:18px;stroke-width:1.5}
 
-/* Индикатор синхронизации */
 .sync-dot{position:fixed;top:calc(10px + var(--safe-top));right:60px;width:10px;height:10px;border-radius:50%;z-index:50;transition:background .3s}
 .sync-dot.ok{background:#6b7f6b}
 .sync-dot.offline{background:#a89f95}
@@ -460,8 +459,14 @@ textarea{min-height:70px;resize:vertical}
   window.firebaseSetDoc = setDoc;
   window.firebaseGetDoc = getDoc;
 
-  signInAnonymously(auth).catch((err) => {
+  signInAnonymously(auth).then(() => {
+    console.log('Firebase: anonymous sign-in OK');
+    window.firebaseReady = true;
+    if (typeof window.onFirebaseReady === 'function') window.onFirebaseReady();
+  }).catch((err) => {
     console.error('Firebase auth error:', err);
+    window.firebaseAuthError = err.message || String(err);
+    if (typeof window.onFirebaseError === 'function') window.onFirebaseError();
   });
 </script>
 
@@ -492,7 +497,7 @@ function icon(n){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 
 const FUEL_LABELS={endorphin:'Эндорфин',dopamine:'Дофамин',oxytocin:'Окситоцин',cortisol:'Кортизол',adrenaline:'Адреналин'};
 const FUEL_COLORS={endorphin:'#6b7f6b',dopamine:'#4a9a8a',oxytocin:'#7a9ab8',cortisol:'#c47a5a',adrenaline:'#8a5a5a'};
-const KEY='space_v38';
+const KEY='space_v39';
 
 let activeFilter='all';
 let onbStep=0;
@@ -802,7 +807,6 @@ function renderMe(){
 }
 document.getElementById('saveMe').onclick=()=>{S.name=document.getElementById('inName').value||'Моя карта';S.motto=document.getElementById('inMotto').value;save();alert('Сохранено');};
 
-// Кнопки синхронизации
 document.getElementById('loadCloudBtn').onclick = async () => {
   if(!userId || !window.firebaseDb){
     alert('Сначала дождись подключения к Firebase (зелёная точка вверху)');
@@ -849,14 +853,13 @@ function closeOnb(){document.getElementById('onbOverlay').classList.remove('on')
 
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>go(t.dataset.t));
 
-// Firebase auth listener
-if(window.firebaseOnAuth){
+// Firebase auth listener (с учётом порядка загрузки модуля)
+function startFirebaseListener(){
+  if(!window.firebaseOnAuth) return;
   window.firebaseOnAuth(window.firebaseAuth, (user) => {
     if(user){
       userId = user.uid;
-      console.log('Firebase user:', userId);
       setSyncStatus('offline', 'Подключено, загрузка…');
-      
       window.firebaseGetDoc(window.firebaseDoc(window.firebaseDb, 'users', userId))
         .then(snapshot => {
           if(snapshot.exists()){
@@ -877,7 +880,30 @@ if(window.firebaseOnAuth){
         });
     }
   });
+  // Диагностика: если через 8 секунд вход не выполнен — подсказка
+  setTimeout(() => {
+    if(!userId){
+      setSyncStatus('error', 'Вход не выполнен');
+      const statusEl = document.getElementById('syncStatus');
+      if(statusEl){
+        statusEl.textContent = window.firebaseAuthError
+          ? ('Ошибка входа: ' + window.firebaseAuthError + '. Проверь, что включён Anonymous в Authentication.')
+          : 'Не удалось войти анонимно. Проверь: Firebase → Authentication → Sign-in method → Anonymous = включён.';
+      }
+    }
+  }, 8000);
 }
+
+if(window.firebaseReady){
+  startFirebaseListener();
+} else {
+  window.onFirebaseReady = startFirebaseListener;
+}
+window.onFirebaseError = function(){
+  setSyncStatus('error', 'Ошибка входа');
+  const statusEl = document.getElementById('syncStatus');
+  if(statusEl) statusEl.textContent = 'Ошибка входа: ' + (window.firebaseAuthError || 'неизвестно');
+};
 
 // PWA
 if ('serviceWorker' in navigator) {
@@ -888,7 +914,6 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-// Offline detection
 window.addEventListener('online', () => setSyncStatus('ok', 'Онлайн'));
 window.addEventListener('offline', () => setSyncStatus('offline', 'Офлайн — данные сохранятся локально'));
 

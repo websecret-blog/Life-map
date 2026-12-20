@@ -167,13 +167,6 @@ textarea{min-height:70px;resize:vertical}
 .modal-actions{display:flex;gap:8px;margin-top:16px}
 .modal-actions .btn{flex:1}
 
-.s-item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:6px;cursor:pointer}
-.s-item .si-ic{width:34px;height:34px;border-radius:9px;background:var(--bg);display:grid;place-items:center;color:var(--accent)}
-.s-item .si-ic svg{width:16px;height:16px;stroke-width:1.5}
-.s-item .grow{flex:1}
-.s-item .t{font-size:14px;font-weight:500}
-.s-item .s{font-size:11px;color:var(--ink-soft);margin-top:1px}
-
 .diary-item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
 .diary-item .d-date{font-size:10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
 .diary-item .d-text{font-size:13px;line-height:1.5}
@@ -202,13 +195,24 @@ textarea{min-height:70px;resize:vertical}
 .onb-dots span{width:5px;height:5px;border-radius:50%;background:var(--line)}
 .onb-dots span.on{background:var(--accent);width:18px;border-radius:3px}
 
-.sync-section{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
-.sync-status{font-size:11px;color:var(--ink-soft);margin-top:8px;min-height:16px}
+/* Профиль */
+.profile-header{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.profile-avatar{width:56px;height:56px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;flex-shrink:0}
+.profile-email{font-size:12px;color:var(--ink-soft);margin-top:4px}
+.profile-name-input{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;border:0;background:transparent;padding:2px 0;color:var(--ink);width:100%}
+.profile-name-input:focus{outline:none;border-bottom:1px solid var(--line)}
+.profile-section-title{font-size:11px;font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em;margin:18px 0 8px}
+.profile-link{display:flex;justify-content:space-between;align-items:center;padding:12px 0;font-size:14px;color:var(--ink);cursor:pointer;border-bottom:1px solid var(--line)}
+.profile-link:last-child{border-bottom:0}
+.profile-link.danger{color:#c47a5a}
+.profile-link .arrow{color:var(--ink-light);font-size:18px;line-height:1}
+.app-footer{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);text-align:center;font-size:10px;color:var(--ink-light);letter-spacing:.04em}
 
 /* Auth modal */
 .auth-overlay{position:fixed;inset:0;background:var(--bg);z-index:300;display:none;align-items:center;justify-content:center;padding:16px;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}
 .auth-overlay.on{display:flex}
 .auth-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px 24px;max-width:400px;width:100%;text-align:center}
+.auth-logo-icon{width:72px;height:72px;border-radius:50%;object-fit:cover;margin:0 auto 14px;display:block;box-shadow:0 2px 12px rgba(42,37,32,.08)}
 .auth-card .logo{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;margin-bottom:8px;color:var(--ink)}
 .auth-card .subtitle{font-size:13px;color:var(--ink-soft);margin-bottom:24px;line-height:1.5}
 .auth-card .field{text-align:left;margin-bottom:12px}
@@ -216,7 +220,6 @@ textarea{min-height:70px;resize:vertical}
 .auth-card .field input{width:100%}
 .auth-card .auth-btns{display:flex;flex-direction:column;gap:8px;margin-top:16px}
 .auth-card .auth-btns .btn{width:100%}
-.auth-card .auth-btns .btn.ghost{color:var(--ink)}
 .auth-card .auth-status{font-size:11px;color:var(--ink-soft);margin-top:12px;min-height:16px}
 .auth-card .auth-status.error{color:#c47a5a}
 .auth-card .auth-status.success{color:#6b7f6b}
@@ -224,9 +227,10 @@ textarea{min-height:70px;resize:vertical}
 </head>
 <body>
 
-<!-- Auth Modal (показывается до входа) -->
+<!-- Auth Modal -->
 <div class="auth-overlay on" id="authOverlay">
   <div class="auth-card">
+    <img class="auth-logo-icon" src="./apple-touch-icon.png" alt="Карта жизни">
     <div class="logo">Карта жизни</div>
     <div class="subtitle">Войди или создай аккаунт, чтобы данные сохранялись в облаке и были доступны на любом устройстве.</div>
     <div class="field">
@@ -413,35 +417,26 @@ textarea{min-height:70px;resize:vertical}
     </div>
   </section>
 
+  <!-- ПРОФИЛЬ -->
   <section class="panel" data-p="me">
     <div class="sec"><div class="sec-head"><h2>Профиль</h2></div>
       <div class="card">
-        <label class="hint">Имя</label><input id="inName" style="margin:6px 0 10px">
-        <label class="hint">Девиз</label><input id="inMotto" style="margin:6px 0 12px">
+        <div class="profile-header">
+          <div class="profile-avatar" id="profileAvatar">М</div>
+          <div style="flex:1;min-width:0">
+            <input class="profile-name-input" id="inName" value="Моя карта">
+            <div class="profile-email" id="profileEmail">—</div>
+          </div>
+        </div>
         <button class="btn" id="saveMe">Сохранить</button>
-        
-        <div class="sync-section">
-          <label class="hint" style="font-weight:600;color:var(--ink)">Аккаунт</label>
-          <div class="sync-status" id="authInfo" style="margin-bottom:12px">Загрузка…</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn ghost sm" id="logoutBtn">Выйти</button>
-          </div>
-        </div>
-        
-        <div class="sync-section">
-          <label class="hint" style="font-weight:600;color:var(--ink)">Синхронизация</label>
-          <p class="hint" style="margin:6px 0 10px">Данные автоматически сохраняются в облаке. Чтобы получить данные с другого устройства — нажми «Загрузить из облака».</p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn ghost sm" id="loadCloudBtn">Загрузить из облака</button>
-            <button class="btn ghost sm" id="exportBtn">Экспорт JSON</button>
-          </div>
-          <div class="sync-status" id="syncStatus">Ожидание подключения…</div>
-        </div>
+
+        <div class="profile-section-title">Аккаунт</div>
+        <div class="profile-link" onclick="openPasswordModal()">Сменить пароль <span class="arrow">›</span></div>
+        <div class="profile-link danger" onclick="openDeleteModal()">Удалить аккаунт <span class="arrow">›</span></div>
+        <div class="profile-link" onclick="doLogout()">Выйти из аккаунта <span class="arrow">›</span></div>
+
+        <div class="app-footer">v1.0 · Карта жизни</div>
       </div>
-    </div>
-    <div class="sec"><div class="sec-head"><h2>Данные</h2></div>
-      <div class="s-item"><div class="si-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg></div><div class="grow"><div class="t">Хранение</div><div class="s">Облако Firebase + локальный кэш</div></div></div>
-      <div class="s-item" onclick="if(confirm('Сбросить всё? Данные в облаке останутся.')){S=fresh();save();show()}"><div class="si-ic" style="color:#7a6b8a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></div><div class="grow"><div class="t" style="color:#7a6b8a">Сбросить локальные данные</div><div class="s">Начать с чистого листа</div></div></div>
     </div>
   </section>
 </div>
@@ -480,8 +475,8 @@ textarea{min-height:70px;resize:vertical}
 <!-- Firebase SDK -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-  import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, EmailAuthProvider, updatePassword } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getFirestore, doc, setDoc, getDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyA-xICLCYx5XQrau4FcAkPY6R3R1sD2OFI",
@@ -502,9 +497,12 @@ textarea{min-height:70px;resize:vertical}
   window.firebaseDoc = doc;
   window.firebaseSetDoc = setDoc;
   window.firebaseGetDoc = getDoc;
+  window.firebaseDeleteDoc = deleteDoc;
   window.firebaseCreateUser = createUserWithEmailAndPassword;
   window.firebaseSignInEmail = signInWithEmailAndPassword;
   window.firebaseSignOut = signOut;
+  window.firebaseEmailCred = EmailAuthProvider;
+  window.firebaseUpdatePassword = updatePassword;
 
   console.log('Firebase initialized');
   window.firebaseReady = true;
@@ -538,7 +536,7 @@ function icon(n){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 
 const FUEL_LABELS={endorphin:'Эндорфин',dopamine:'Дофамин',oxytocin:'Окситоцин',cortisol:'Кортизол',adrenaline:'Адреналин'};
 const FUEL_COLORS={endorphin:'#6b7f6b',dopamine:'#4a9a8a',oxytocin:'#7a9ab8',cortisol:'#c47a5a',adrenaline:'#8a5a5a'};
-const KEY='space_v41';
+const KEY='space_v44';
 
 let activeFilter='all';
 let onbStep=0;
@@ -598,9 +596,7 @@ function save(){
 
 function setSyncStatus(state, text){
   const dot = document.getElementById('syncDot');
-  const status = document.getElementById('syncStatus');
   if(dot) dot.className = 'sync-dot ' + state;
-  if(status && text) status.textContent = text;
 }
 
 function showApp(){
@@ -842,19 +838,114 @@ function showMentor(){
  else if(highEnergy.length<=1)msg='Начни со Здоровья и фундамента';
  else if(highEnergy.length>=3)msg='Баланс положительный. Добавь пустые источники с желаниями в фокус';
  else msg='В работе';
- const m=document.getElementById('modalContent');m.innerHTML=`<h3>Совет наставника</h3><p style="font-size:14px;line-height:1.6;color:var(--ink-soft);margin-bottom:16px">${msg}</p><p class="hint" style="margin-bottom:16px">Подсказка, не приказ. Руль — у тебя.</p><button class="btn ghost" onclick="closeModal()">Понятно</button>`;document.getElementById('modalOverlay').classList.add('on');
+ const m=document.getElementById('modalContent');m.innerHTML=`<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">✕</button><h3>Совет наставника</h3><p style="font-size:14px;line-height:1.6;color:var(--ink-soft);margin-bottom:16px">${msg}</p><p class="hint" style="margin-bottom:16px">Подсказка, не приказ. Руль — у тебя.</p><button class="btn ghost" onclick="closeModal()">Понятно</button>`;document.getElementById('modalOverlay').classList.add('on');
 }
 function closeModal(){document.getElementById('modalOverlay').classList.remove('on');}
 
+// === ПРОФИЛЬ ===
 function renderMe(){
- document.getElementById('inName').value=S.name;
- document.getElementById('inMotto').value=S.motto;
- const authInfo = document.getElementById('authInfo');
- if(authInfo){
-   authInfo.textContent = userEmail ? `Вошла как: ${userEmail}` : 'Не авторизована';
- }
+  document.getElementById('inName').value = S.name || '';
+  updateAvatar();
+  updateProfileEmail();
 }
-document.getElementById('saveMe').onclick=()=>{S.name=document.getElementById('inName').value||'Моя карта';S.motto=document.getElementById('inMotto').value;save();alert('Сохранено');};
+
+function updateAvatar(){
+  const name = (S.name || 'Я').trim();
+  const initial = name.charAt(0).toUpperCase() || 'М';
+  document.getElementById('profileAvatar').textContent = initial;
+}
+
+function updateProfileEmail(){
+  document.getElementById('profileEmail').textContent = userEmail || '—';
+}
+
+document.getElementById('saveMe').onclick = () => {
+  S.name = document.getElementById('inName').value.trim() || 'Моя карта';
+  save();
+  updateAvatar();
+  alert('Сохранено');
+};
+
+// Смена пароля
+function openPasswordModal(){
+  const m = document.getElementById('modalContent');
+  m.innerHTML = `
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>Сменить пароль</h3>
+    <p class="hint" style="margin-bottom:14px">Введи текущий пароль и новый (минимум 6 символов).</p>
+    <label class="hint">Текущий пароль</label>
+    <input id="oldPass" type="password" style="margin:6px 0 10px">
+    <label class="hint">Новый пароль</label>
+    <input id="newPass" type="password" style="margin:6px 0 10px">
+    <div id="passStatus" class="hint" style="margin-bottom:10px"></div>
+    <button class="btn" onclick="doChangePassword()">Сменить пароль</button>
+  `;
+  document.getElementById('modalOverlay').classList.add('on');
+}
+
+async function doChangePassword(){
+  const oldP = document.getElementById('oldPass').value;
+  const newP = document.getElementById('newPass').value;
+  const status = document.getElementById('passStatus');
+  if(!oldP || !newP){status.textContent='Заполни оба поля';return;}
+  if(newP.length<6){status.textContent='Минимум 6 символов';return;}
+  status.textContent='Меняем…';
+  try {
+    const user = window.firebaseAuth.currentUser;
+    const cred = window.firebaseEmailCred.credential(userEmail, oldP);
+    await user.reauthenticateWithCredential(cred);
+    await window.firebaseUpdatePassword(user, newP);
+    status.textContent='Пароль изменён ✓';
+    setTimeout(closeModal, 1200);
+  } catch(err){
+    status.textContent = 'Ошибка: ' + (err.code==='auth/wrong-password' ? 'Неверный текущий пароль' : err.code==='auth/invalid-credential' ? 'Неверный пароль' : err.message);
+  }
+}
+
+// Удаление аккаунта
+function openDeleteModal(){
+  const m = document.getElementById('modalContent');
+  m.innerHTML = `
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>Удалить аккаунт</h3>
+    <p class="hint" style="margin-bottom:14px">Это действие необратимо. Будут удалены:</p>
+    <ul style="font-size:13px;color:var(--ink-soft);margin:0 0 14px 20px;line-height:1.6">
+      <li>Все данные в облаке (действия, цели, дневник)</li>
+      <li>Аккаунт ${userEmail || ''}</li>
+    </ul>
+    <p class="hint" style="margin-bottom:14px">Для подтверждения введи пароль:</p>
+    <input id="delPass" type="password" placeholder="Пароль" style="margin-bottom:10px">
+    <div id="delStatus" class="hint" style="margin-bottom:10px"></div>
+    <button class="btn" style="background:#c47a5a" onclick="doDeleteAccount()">Удалить навсегда</button>
+  `;
+  document.getElementById('modalOverlay').classList.add('on');
+}
+
+async function doDeleteAccount(){
+  const pass = document.getElementById('delPass').value;
+  const status = document.getElementById('delStatus');
+  if(!pass){status.textContent='Введи пароль';return;}
+  status.textContent='Удаляем…';
+  try {
+    const user = window.firebaseAuth.currentUser;
+    const cred = window.firebaseEmailCred.credential(userEmail, pass);
+    await user.reauthenticateWithCredential(cred);
+    await window.firebaseDeleteDoc(window.firebaseDoc(window.firebaseDb, 'users', userId));
+    await user.delete();
+    status.textContent='Аккаунт удалён';
+    setTimeout(() => { closeModal(); location.reload(); }, 1500);
+  } catch(err){
+    status.textContent = 'Ошибка: ' + (err.code==='auth/wrong-password' ? 'Неверный пароль' : err.code==='auth/requires-recent-login' ? 'Выйди и войди заново, потом повтори' : err.message);
+  }
+}
+
+// Выход
+async function doLogout(){
+  if(!confirm('Выйти из аккаунта? Данные останутся в облаке.')) return;
+  await window.firebaseSignOut(window.firebaseAuth);
+}
 
 // Auth handlers
 function setAuthStatus(text, type){
@@ -872,7 +963,7 @@ document.getElementById('authSignInBtn').onclick = async () => {
     await window.firebaseSignInEmail(window.firebaseAuth, email, password);
     setAuthStatus('Вход выполнен','success');
   } catch(err){
-    setAuthStatus('Ошибка: ' + (err.code === 'auth/user-not-found' ? 'Пользователь не найден. Проверь email.' : err.code === 'auth/wrong-password' ? 'Неверный пароль.' : err.message),'error');
+    setAuthStatus('Ошибка: ' + (err.code === 'auth/user-not-found' ? 'Пользователь не найден. Проверь email.' : err.code === 'auth/wrong-password' ? 'Неверный пароль.' : err.code === 'auth/invalid-credential' ? 'Неверный email или пароль.' : err.message),'error');
   }
 };
 
@@ -888,50 +979,6 @@ document.getElementById('authSignUpBtn').onclick = async () => {
   } catch(err){
     setAuthStatus('Ошибка: ' + (err.code === 'auth/email-already-in-use' ? 'Email уже зарегистрирован. Войди.' : err.message),'error');
   }
-};
-
-document.getElementById('logoutBtn').onclick = async () => {
-  if(!userId) return;
-  if(!confirm('Выйти из аккаунта? Данные останутся в облаке.')) return;
-  await window.firebaseSignOut(window.firebaseAuth);
-};
-
-document.getElementById('loadCloudBtn').onclick = async () => {
-  if(!userId || !window.firebaseDb){
-    alert('Нет подключения');
-    return;
-  }
-  const statusEl = document.getElementById('syncStatus');
-  statusEl.textContent = 'Загрузка из облака…';
-  try {
-    const snapshot = await window.firebaseGetDoc(window.firebaseDoc(window.firebaseDb, 'users', userId));
-    if(snapshot.exists()){
-      const cloudData = snapshot.data().data;
-      if(confirm('Заменить текущие данные данными из облака?')){
-        S = cloudData;
-        localStorage.setItem(KEY, JSON.stringify(S));
-        show();
-        statusEl.textContent = 'Данные загружены из облака';
-      } else {
-        statusEl.textContent = 'Отменено';
-      }
-    } else {
-      statusEl.textContent = 'В облаке нет данных';
-    }
-  } catch(err){
-    statusEl.textContent = 'Ошибка: ' + err.message;
-  }
-};
-
-document.getElementById('exportBtn').onclick = () => {
-  const dataStr = JSON.stringify(S, null, 2);
-  const blob = new Blob([dataStr], {type: 'application/json'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'life-map-backup.json';
-  a.click();
-  URL.revokeObjectURL(url);
 };
 
 function showOnb(){onbStep=0;renderOnbStep();document.getElementById('onbOverlay').classList.add('on');}
@@ -959,15 +1006,15 @@ function startFirebaseListener(){
               localStorage.setItem(KEY, JSON.stringify(S));
             }
           }
-          setSyncStatus('ok', userEmail ? `Синхронизировано (${userEmail})` : 'Синхронизировано');
+          setSyncStatus('ok', 'Синхронизировано');
           showApp();
-          if(!S.onbDone) showOnb();
+          if(!S.onbDone) setTimeout(showOnb, 400);
         })
         .catch(err => {
           console.error('Cloud load error:', err);
           setSyncStatus('error', 'Ошибка загрузки');
           showApp();
-          if(!S.onbDone) showOnb();
+          if(!S.onbDone) setTimeout(showOnb, 400);
         });
     } else {
       userId = null;
@@ -992,9 +1039,6 @@ if ('serviceWorker' in navigator) {
       .catch((err) => console.log('SW failed:', err));
   });
 }
-
-window.addEventListener('online', () => setSyncStatus('ok', 'Онлайн'));
-window.addEventListener('offline', () => setSyncStatus('offline', 'Офлайн — данные сохранятся локально'));
 
 rollDay();
 </script>

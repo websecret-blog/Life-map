@@ -204,6 +204,13 @@ textarea{min-height:70px;resize:vertical}
 
 .sync-section{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
 .sync-status{font-size:11px;color:var(--ink-soft);margin-top:8px;min-height:16px}
+
+.email-section{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.email-section label{font-size:11px;color:var(--ink-soft);display:block;margin-bottom:4px}
+.email-section input{margin-bottom:8px}
+.email-section .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.email-section .btn-row .btn{flex:1;min-width:120px}
+.email-hint{font-size:10px;color:var(--ink-light);margin-top:6px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -383,12 +390,28 @@ textarea{min-height:70px;resize:vertical}
         <label class="hint">Девиз</label><input id="inMotto" style="margin:6px 0 12px">
         <button class="btn" id="saveMe">Сохранить</button>
         
+        <div class="email-section">
+          <label class="hint" style="font-weight:600;color:var(--ink)">Аккаунт</label>
+          <p class="hint" style="margin:6px 0 10px">Привяжи email — и данные будут доступны на любом устройстве. Без email аккаунт анонимный и привязан к этому браузеру.</p>
+          <label>Email</label>
+          <input id="authEmail" type="email" placeholder="your@email.com" style="margin:6px 0 10px">
+          <label>Пароль</label>
+          <input id="authPassword" type="password" placeholder="Минимум 6 символов" style="margin:6px 0 10px">
+          <div class="btn-row">
+            <button class="btn sm" id="authSignInBtn">Войти</button>
+            <button class="btn sm ghost" id="authSignUpBtn">Регистрация</button>
+            <button class="btn sm ghost" id="authLinkBtn">Привязать к текущему</button>
+          </div>
+          <div class="email-hint" id="authStatus"></div>
+        </div>
+        
         <div class="sync-section">
           <label class="hint" style="font-weight:600;color:var(--ink)">Синхронизация</label>
           <p class="hint" style="margin:6px 0 10px">Данные автоматически сохраняются в облаке. Чтобы получить данные с другого устройства — нажми «Загрузить из облака».</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn ghost sm" id="loadCloudBtn">Загрузить из облака</button>
             <button class="btn ghost sm" id="exportBtn">Экспорт JSON</button>
+            <button class="btn ghost sm" id="logoutBtn">Выйти</button>
           </div>
           <div class="sync-status" id="syncStatus">Ожидание подключения…</div>
         </div>
@@ -435,7 +458,7 @@ textarea{min-height:70px;resize:vertical}
 <!-- Firebase SDK -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getAuth, signInAnonymously, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, linkWithCredential, EmailAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
   import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -458,6 +481,11 @@ textarea{min-height:70px;resize:vertical}
   window.firebaseDoc = doc;
   window.firebaseSetDoc = setDoc;
   window.firebaseGetDoc = getDoc;
+  window.firebaseCreateUser = createUserWithEmailAndPassword;
+  window.firebaseSignInEmail = signInWithEmailAndPassword;
+  window.firebaseLinkCredential = linkWithCredential;
+  window.firebaseEmailCred = EmailAuthProvider;
+  window.firebaseSignOut = signOut;
 
   signInAnonymously(auth).then(() => {
     console.log('Firebase: anonymous sign-in OK');
@@ -497,11 +525,12 @@ function icon(n){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 
 const FUEL_LABELS={endorphin:'Эндорфин',dopamine:'Дофамин',oxytocin:'Окситоцин',cortisol:'Кортизол',adrenaline:'Адреналин'};
 const FUEL_COLORS={endorphin:'#6b7f6b',dopamine:'#4a9a8a',oxytocin:'#7a9ab8',cortisol:'#c47a5a',adrenaline:'#8a5a5a'};
-const KEY='space_v39';
+const KEY='space_v40';
 
 let activeFilter='all';
 let onbStep=0;
 let userId = null;
+let userEmail = null;
 let saveDebounce = null;
 
 const ONB_STEPS=[
@@ -798,14 +827,97 @@ function renderMe(){
  document.getElementById('inMotto').value=S.motto;
  const statusEl = document.getElementById('syncStatus');
  if(statusEl){
-   if(userId){
-     statusEl.textContent = `Подключено · UID: ${userId.slice(0,8)}…`;
+   if(userEmail){
+     statusEl.textContent = `Email: ${userEmail}`;
+   } else if(userId){
+     statusEl.textContent = `Анонимный · UID: ${userId.slice(0,8)}…`;
    } else {
      statusEl.textContent = 'Подключение к облаку…';
    }
  }
 }
 document.getElementById('saveMe').onclick=()=>{S.name=document.getElementById('inName').value||'Моя карта';S.motto=document.getElementById('inMotto').value;save();alert('Сохранено');};
+
+// Email auth handlers
+document.getElementById('authSignInBtn').onclick = async () => {
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const statusEl = document.getElementById('authStatus');
+  if(!email || !password){statusEl.textContent = 'Введи email и пароль';return;}
+  statusEl.textContent = 'Вход…';
+  try {
+    await window.firebaseSignInEmail(window.firebaseAuth, email, password);
+    statusEl.textContent = 'Вход выполнен';
+  } catch(err){
+    statusEl.textContent = 'Ошибка: ' + (err.code === 'auth/user-not-found' ? 'Пользователь не найден. Проверь email.' : err.code === 'auth/wrong-password' ? 'Неверный пароль.' : err.message);
+  }
+};
+
+document.getElementById('authSignUpBtn').onclick = async () => {
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const statusEl = document.getElementById('authStatus');
+  if(!email || !password){statusEl.textContent = 'Введи email и пароль';return;}
+  if(password.length < 6){statusEl.textContent = 'Пароль минимум 6 символов';return;}
+  statusEl.textContent = 'Регистрация…';
+  try {
+    await window.firebaseCreateUser(window.firebaseAuth, email, password);
+    statusEl.textContent = 'Аккаунт создан. Данные синхронизируются.';
+  } catch(err){
+    statusEl.textContent = 'Ошибка: ' + (err.code === 'auth/email-already-in-use' ? 'Email уже зарегистрирован. Войди.' : err.message);
+  }
+};
+
+document.getElementById('authLinkBtn').onclick = async () => {
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const statusEl = document.getElementById('authStatus');
+  if(!email || !password){statusEl.textContent = 'Введи email и пароль';return;}
+  if(password.length < 6){statusEl.textContent = 'Пароль минимум 6 символов';return;}
+  if(!userId){statusEl.textContent = 'Сначала дождись подключения';return;}
+  
+  const user = window.firebaseAuth.currentUser;
+  if(!user || !user.isAnonymous){
+    statusEl.textContent = 'Ты уже вошёл по email. Привязка не нужна.';
+    return;
+  }
+  
+  if(!confirm('Привязать email к текущему аккаунту? Все текущие данные сохранятся и будут доступны с этого email на любом устройстве.')){
+    return;
+  }
+  
+  statusEl.textContent = 'Привязка email…';
+  try {
+    const credential = window.firebaseEmailCred.credential(email, password);
+    await window.firebaseLinkCredential(user, credential);
+    statusEl.textContent = 'Email привязан! Данные сохранены.';
+    // Перезагрузить данные из облака если есть
+    window.firebaseGetDoc(window.firebaseDoc(window.firebaseDb, 'users', user.uid))
+      .then(snapshot => {
+        if(snapshot.exists()){
+          const cloudData = snapshot.data().data;
+          if(cloudData.updatedAt && (!S.updatedAt || cloudData.updatedAt > S.updatedAt)){
+            S = cloudData;
+            localStorage.setItem(KEY, JSON.stringify(S));
+            show();
+          }
+        }
+      });
+  } catch(err){
+    statusEl.textContent = 'Ошибка: ' + (err.code === 'auth/email-already-in-use' ? 'Email уже используется. Войди по нему.' : err.message);
+  }
+};
+
+document.getElementById('logoutBtn').onclick = async () => {
+  if(!userId) return;
+  if(!confirm('Выйти из аккаунта? Данные останутся в облаке.')) return;
+  await window.firebaseSignOut(window.firebaseAuth);
+  // После выхода — новый анонимный вход
+  window.firebaseSignIn(window.firebaseAuth).catch(err => {
+    console.error('Re-sign-in error:', err);
+  });
+  document.getElementById('authStatus').textContent = 'Выход выполнен';
+};
 
 document.getElementById('loadCloudBtn').onclick = async () => {
   if(!userId || !window.firebaseDb){
@@ -853,13 +965,16 @@ function closeOnb(){document.getElementById('onbOverlay').classList.remove('on')
 
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>go(t.dataset.t));
 
-// Firebase auth listener (с учётом порядка загрузки модуля)
+// Firebase auth listener
 function startFirebaseListener(){
   if(!window.firebaseOnAuth) return;
   window.firebaseOnAuth(window.firebaseAuth, (user) => {
     if(user){
       userId = user.uid;
-      setSyncStatus('offline', 'Подключено, загрузка…');
+      userEmail = user.email || null;
+      const isAnonymous = user.isAnonymous;
+      setSyncStatus('offline', isAnonymous ? 'Анонимный вход…' : `Email: ${userEmail}`);
+      
       window.firebaseGetDoc(window.firebaseDoc(window.firebaseDb, 'users', userId))
         .then(snapshot => {
           if(snapshot.exists()){
@@ -871,16 +986,19 @@ function startFirebaseListener(){
               }
             }
           }
-          setSyncStatus('ok', 'Синхронизировано');
+          setSyncStatus('ok', isAnonymous ? 'Анонимный режим' : `Синхронизировано (${userEmail})`);
           show();
         })
         .catch(err => {
           console.error('Cloud load error:', err);
           setSyncStatus('error', 'Ошибка загрузки из облака');
         });
+    } else {
+      userId = null;
+      userEmail = null;
+      setSyncStatus('offline', 'Выход…');
     }
   });
-  // Диагностика: если через 8 секунд вход не выполнен — подсказка
   setTimeout(() => {
     if(!userId){
       setSyncStatus('error', 'Вход не выполнен');

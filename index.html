@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>КАРТА ЖИЗНИ | Управление ресурсами тела и психики</title>
 
-<!-- OG Tags -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Romanistka.bio">
 <meta property="og:title" content="КАРТА ЖИЗНИ | Приложение по управлению ресурсами тела и психики">
@@ -14,13 +13,11 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="1200">
 
-<!-- Twitter / Telegram Card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="КАРТА ЖИЗНИ | Приложение по управлению ресурсами тела и психики">
 <meta name="twitter:description" content="Колесо баланса. Карта желаний. Трекер привычек. Планировщик целей. Диагностика и тесты. Дневник рефлексии. База знаний, советы и программы от наставника.">
 <meta name="twitter:image" content="https://storage.yandexcloud.net/energy-intensiv/life%20map%20og.JPG">
 
-<!-- PWA & Icons -->
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/x-icon" href="./favicon.ico">
 <link rel="icon" type="image/png" sizes="96x96" href="./favicon-96x96.png">
@@ -34,6 +31,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
 <style>
 :root{
   --bg:#f4efe8;--card:#fdfbf7;--ink:#2a2520;--ink-soft:#7a7068;--ink-light:#a89f95;
@@ -54,6 +52,12 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);
 .header h1{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;letter-spacing:.02em}
 .hbtn{width:34px;height:34px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;color:var(--ink-soft)}
 .hbtn svg{width:18px;height:18px;stroke-width:1.5}
+
+/* Индикатор синхронизации */
+.sync-dot{position:fixed;top:calc(10px + var(--safe-top));right:60px;width:10px;height:10px;border-radius:50%;z-index:50;transition:background .3s}
+.sync-dot.ok{background:#6b7f6b}
+.sync-dot.offline{background:#a89f95}
+.sync-dot.error{background:#c47a5a}
 
 .seg{display:flex;gap:0;margin-bottom:16px;border-bottom:1px solid var(--line)}
 .seg button{flex:1;background:none;border:0;padding:10px 4px;font-family:inherit;font-size:11px;font-weight:500;color:var(--ink-soft);cursor:pointer;text-transform:uppercase;letter-spacing:.1em;position:relative;transition:.2s}
@@ -106,6 +110,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);
 .btn{background:var(--accent);color:#fff;border:0;padding:12px 16px;border-radius:12px;font-weight:500;cursor:pointer;font-size:13px;font-family:inherit;width:100%;letter-spacing:.04em}
 .btn:active{transform:translateY(1px)}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:8px 12px;font-size:12px;width:auto}
 
 .tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 0 calc(8px + var(--safe-bottom));z-index:10}
 .tab{flex:1;text-align:center;cursor:pointer;padding:4px}
@@ -197,9 +202,14 @@ textarea{min-height:70px;resize:vertical}
 .onb-dots{display:flex;gap:5px;margin-bottom:18px}
 .onb-dots span{width:5px;height:5px;border-radius:50%;background:var(--line)}
 .onb-dots span.on{background:var(--accent);width:18px;border-radius:3px}
+
+.sync-section{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.sync-status{font-size:11px;color:var(--ink-soft);margin-top:8px;min-height:16px}
 </style>
 </head>
 <body>
+
+<div class="sync-dot offline" id="syncDot" title="Статус синхронизации"></div>
 
 <div class="wrap">
   <div class="header">
@@ -373,10 +383,20 @@ textarea{min-height:70px;resize:vertical}
         <label class="hint">Имя</label><input id="inName" style="margin:6px 0 10px">
         <label class="hint">Девиз</label><input id="inMotto" style="margin:6px 0 12px">
         <button class="btn" id="saveMe">Сохранить</button>
+        
+        <div class="sync-section">
+          <label class="hint" style="font-weight:600;color:var(--ink)">Синхронизация</label>
+          <p class="hint" style="margin:6px 0 10px">Данные автоматически сохраняются в облаке. Чтобы получить данные с другого устройства — нажми «Загрузить из облака».</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn ghost sm" id="loadCloudBtn">Загрузить из облака</button>
+            <button class="btn ghost sm" id="exportBtn">Экспорт JSON</button>
+          </div>
+          <div class="sync-status" id="syncStatus">Ожидание подключения…</div>
+        </div>
       </div>
     </div>
     <div class="sec"><div class="sec-head"><h2>Данные</h2></div>
-      <div class="s-item"><div class="si-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg></div><div class="grow"><div class="t">Хранение</div><div class="s">Только в этом браузере</div></div></div>
+      <div class="s-item"><div class="si-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg></div><div class="grow"><div class="t">Хранение</div><div class="s">Локально + облако Firebase</div></div></div>
       <div class="s-item" onclick="if(confirm('Сбросить всё?')){localStorage.removeItem(KEY);S=fresh();save();show()}"><div class="si-ic" style="color:#7a6b8a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></div><div class="grow"><div class="t" style="color:#7a6b8a">Сбросить данные</div><div class="s">Начать заново</div></div></div>
     </div>
   </section>
@@ -413,6 +433,38 @@ textarea{min-height:70px;resize:vertical}
   <div class="modal" id="modalContent"></div>
 </div>
 
+<!-- Firebase SDK -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyA-xICLCYx5XQrau4FcAkPY6R3R1sD2OFI",
+    authDomain: "life-map-aef74.firebaseapp.com",
+    projectId: "life-map-aef74",
+    storageBucket: "life-map-aef74.firebasestorage.app",
+    messagingSenderId: "957875545269",
+    appId: "1:957875545269:web:68f06858afdae271d58afc"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  window.firebaseAuth = auth;
+  window.firebaseDb = db;
+  window.firebaseSignIn = signInAnonymously;
+  window.firebaseOnAuth = onAuthStateChanged;
+  window.firebaseDoc = doc;
+  window.firebaseSetDoc = setDoc;
+  window.firebaseGetDoc = getDoc;
+
+  signInAnonymously(auth).catch((err) => {
+    console.error('Firebase auth error:', err);
+  });
+</script>
+
 <script>
 const SECTORS=[
  {id:'work',n:'Работа',ic:'briefcase'},{id:'cre',n:'Творчество',ic:'palette'},
@@ -440,10 +492,12 @@ function icon(n){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 
 const FUEL_LABELS={endorphin:'Эндорфин',dopamine:'Дофамин',oxytocin:'Окситоцин',cortisol:'Кортизол',adrenaline:'Адреналин'};
 const FUEL_COLORS={endorphin:'#6b7f6b',dopamine:'#4a9a8a',oxytocin:'#7a9ab8',cortisol:'#c47a5a',adrenaline:'#8a5a5a'};
-const KEY='space_v37';
+const KEY='space_v38';
 
 let activeFilter='all';
 let onbStep=0;
+let userId = null;
+let saveDebounce = null;
 
 const ONB_STEPS=[
  {tag:'Колесо',title:'Как читать колесо',text:'Каждый сектор — сфера жизни, оценённая от 0 до 10. Оценка считается автоматически по вашим действиям: приятное = +1, неприятное = −1.'},
@@ -453,7 +507,10 @@ const ONB_STEPS=[
 
 let S=load(),curTab='state',curSub={state:'wheel',plan:'actions',reflect:'diary',base:'knowledge'};
 
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.sectors)return d;}catch(e){}return fresh();}
+function load(){
+  try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.sectors)return d;}catch(e){}
+  return fresh();
+}
 function fresh(){
  const sec={};SECTORS.forEach(s=>sec[s.id]={sign:'empty',score:0,dominantFuel:null});
  return {name:'Моя карта',motto:'',sectors:sec,
@@ -475,7 +532,35 @@ function fresh(){
   wishes:[{id:'w1',text:'Хочу на море',sect:'pleasure'},{id:'w2',text:'Хочу новую работу',sect:'work'}],
   diary:[],summaries:[],rewards:[],history:{},today:new Date().toDateString(),onbDone:false};
 }
-function save(){localStorage.setItem(KEY,JSON.stringify(S));}
+function save(){
+  localStorage.setItem(KEY,JSON.stringify(S));
+  if(userId && window.firebaseDb){
+    clearTimeout(saveDebounce);
+    saveDebounce = setTimeout(() => {
+      S.updatedAt = Date.now();
+      window.firebaseSetDoc(
+        window.firebaseDoc(window.firebaseDb, 'users', userId),
+        { data: S, updatedAt: S.updatedAt }
+      ).then(() => {
+        setSyncStatus('ok', 'Сохранено в облако');
+      }).catch((err) => {
+        console.error('Firebase save error:', err);
+        setSyncStatus('error', 'Ошибка синхронизации');
+      });
+    }, 1000);
+  }
+}
+function setSyncStatus(state, text){
+  const dot = document.getElementById('syncDot');
+  const status = document.getElementById('syncStatus');
+  if(dot){
+    dot.className = 'sync-dot ' + state;
+  }
+  if(status && text){
+    status.textContent = text;
+  }
+}
+
 function todayStr(){return new Date().toDateString();}
 function rollDay(){if(S.today!==todayStr()){const done=S.habits.filter(x=>x.lastDone===new Date(Date.now()-864e5).toDateString()).length;const total=S.habits.length||1;S.history[S.today]={done,total};S.today=todayStr();save();}}
 
@@ -522,13 +607,9 @@ function computeFilteredScores(){
  const fuels={};
  SECTORS.forEach(s=>{
   let actions=S.actions.filter(a=>a.sect===s.id);
-  if(activeFilter==='energy'){
-   actions=actions.filter(a=>a.pleasant);
-  } else if(activeFilter==='drain'){
-   actions=actions.filter(a=>!a.pleasant);
-  } else if(activeFilter!=='all' && FUEL_COLORS[activeFilter]){
-   actions=actions.filter(a=>determineFuel(a)===activeFilter);
-  }
+  if(activeFilter==='energy'){actions=actions.filter(a=>a.pleasant);}
+  else if(activeFilter==='drain'){actions=actions.filter(a=>!a.pleasant);}
+  else if(activeFilter!=='all' && FUEL_COLORS[activeFilter]){actions=actions.filter(a=>determineFuel(a)===activeFilter);}
   const score=actions.reduce((sum,a)=>sum+(a.pleasant?1:-1),0);
   const fuelCount={endorphin:0,dopamine:0,oxytocin:0,cortisol:0,adrenaline:0};
   actions.forEach(a=>{fuelCount[determineFuel(a)]++;});
@@ -541,10 +622,7 @@ function computeFilteredScores(){
 
 function renderState(){
  const {scores,fuels}=computeFilteredScores();
- SECTORS.forEach(s=>{
-  S.sectors[s.id].score=scores[s.id];
-  S.sectors[s.id].dominantFuel=fuels[s.id];
- });
+ SECTORS.forEach(s=>{S.sectors[s.id].score=scores[s.id];S.sectors[s.id].dominantFuel=fuels[s.id];});
  renderBalance();renderRadar();renderSectList();renderWishMap();renderTracker();
  renderFilters();
 }
@@ -561,24 +639,13 @@ function renderFilters(){
   {id:'adrenaline',label:'Адреналин',color:'#8a5a5a'},
  ];
  const row=document.getElementById('filterRow');
- row.innerHTML=filters.map(f=>`
-  <button class="chip ${activeFilter===f.id?'on':''}" data-filter="${f.id}">
-   ${f.color?`<span class="dot" style="background:${f.color}"></span>`:''}${f.label}
-  </button>
- `).join('');
- row.querySelectorAll('.chip').forEach(c=>{
-  c.onclick=()=>{activeFilter=c.dataset.filter;renderState();};
- });
+ row.innerHTML=filters.map(f=>`<button class="chip ${activeFilter===f.id?'on':''}" data-filter="${f.id}">${f.color?`<span class="dot" style="background:${f.color}"></span>`:''}${f.label}</button>`).join('');
+ row.querySelectorAll('.chip').forEach(c=>{c.onclick=()=>{activeFilter=c.dataset.filter;renderState();};});
  const legend=document.getElementById('radarLegend');
- if(activeFilter==='all'){
-  legend.innerHTML=`<span><i style="background:#d4a843"></i>Источник энергии</span><span><i style="background:#7a6b8a"></i>Энергетическая дыра</span>`;
- } else if(activeFilter==='energy'){
-  legend.innerHTML=`<span><i style="background:#d4a843"></i>Источник энергии</span>`;
- } else if(activeFilter==='drain'){
-  legend.innerHTML=`<span><i style="background:#7a6b8a"></i>Энергетическая дыра</span>`;
- } else {
-  legend.innerHTML=`<span><i style="background:${FUEL_COLORS[activeFilter]}"></i>${FUEL_LABELS[activeFilter]}</span>`;
- }
+ if(activeFilter==='all'){legend.innerHTML=`<span><i style="background:#d4a843"></i>Источник энергии</span><span><i style="background:#7a6b8a"></i>Энергетическая дыра</span>`;}
+ else if(activeFilter==='energy'){legend.innerHTML=`<span><i style="background:#d4a843"></i>Источник энергии</span>`;}
+ else if(activeFilter==='drain'){legend.innerHTML=`<span><i style="background:#7a6b8a"></i>Энергетическая дыра</span>`;}
+ else{legend.innerHTML=`<span><i style="background:${FUEL_COLORS[activeFilter]}"></i>${FUEL_LABELS[activeFilter]}</span>`;}
 }
 
 function renderBalance(){
@@ -586,13 +653,8 @@ function renderBalance(){
  const maxPossible=SECTORS.length;
  const verdict=getVerdict(totalScore);
  const sign=totalScore>0?'+':'';
- document.getElementById('balanceCard').innerHTML=`
-  <div class="balance-label">Общий баланс энергии${activeFilter!=='all'?' · '+getFilterLabel():''}</div>
-  <div class="balance-score">${sign}${totalScore} <span class="max">из ${maxPossible}</span></div>
-  <span class="balance-verdict ${verdict.cls}">${verdict.label}</span>
- `;
+ document.getElementById('balanceCard').innerHTML=`<div class="balance-label">Общий баланс энергии${activeFilter!=='all'?' · '+getFilterLabel():''}</div><div class="balance-score">${sign}${totalScore} <span class="max">из ${maxPossible}</span></div><span class="balance-verdict ${verdict.cls}">${verdict.label}</span>`;
 }
-
 function getFilterLabel(){
  if(activeFilter==='energy')return 'только приятные';
  if(activeFilter==='drain')return 'только неприятные';
@@ -601,175 +663,52 @@ function getFilterLabel(){
 }
 
 function polar(cx,cy,r,a){const rad=(a-90)*Math.PI/180;return[cx+r*Math.cos(rad),cy+r*Math.sin(rad)];}
-
-function wedge(cx,cy,r0,r1,a0,a1){
- const[x0,y0]=polar(cx,cy,r1,a0),[x1,y1]=polar(cx,cy,r1,a1),[x2,y2]=polar(cx,cy,r0,a1),[x3,y3]=polar(cx,cy,r0,a0);
- return `M${x0} ${y0}A${r1} ${r1} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 0 0 ${x3} ${y3}Z`;
-}
+function wedge(cx,cy,r0,r1,a0,a1){const[x0,y0]=polar(cx,cy,r1,a0),[x1,y1]=polar(cx,cy,r1,a1),[x2,y2]=polar(cx,cy,r0,a1),[x3,y3]=polar(cx,cy,r0,a0);return `M${x0} ${y0}A${r1} ${r1} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 0 0 ${x3} ${y3}Z`;}
 
 function renderRadar(){
- const cx=290,cy=290,R=170;
- const angleStep=360/12;
- const MAX_SCORE=10;
- const GRID_RINGS=10;
+ const cx=290,cy=290,R=170,angleStep=360/12,MAX_SCORE=10,GRID_RINGS=10;
  let out='';
- for(let i=1;i<=GRID_RINGS;i++){
-  const r=R*(i/GRID_RINGS);
-  out+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e4ddd3" stroke-width="0.5"/>`;
- }
- SECTORS.forEach((s,i)=>{
-  const angle=i*angleStep;
-  const[x,y]=polar(cx,cy,R,angle);
-  out+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#d4cdc4" stroke-width="0.7"/>`;
- });
+ for(let i=1;i<=GRID_RINGS;i++){const r=R*(i/GRID_RINGS);out+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e4ddd3" stroke-width="0.5"/>`;}
+ SECTORS.forEach((s,i)=>{const angle=i*angleStep;const[x,y]=polar(cx,cy,R,angle);out+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#d4cdc4" stroke-width="0.7"/>`;});
  if(activeFilter==='all'){
   let greenPath='';
-  SECTORS.forEach((s,i)=>{
-   const score=S.sectors[s.id].score;
-   const dominantFuel=S.sectors[s.id].dominantFuel;
-   if(score>0&&dominantFuel){
-    const a0=i*angleStep;
-    const a1=(i+1)*angleStep;
-    const radius=(score/MAX_SCORE)*R;
-    greenPath+=wedge(cx,cy,0,radius,a0,a1);
-   }
-  });
-  if(greenPath){
-   out+=`<path d="${greenPath}" fill="#d4a843" opacity="0.35" stroke="#d4a843" stroke-width="2.5" stroke-linejoin="round"/>`;
-  }
+  SECTORS.forEach((s,i)=>{const score=S.sectors[s.id].score;const dominantFuel=S.sectors[s.id].dominantFuel;if(score>0&&dominantFuel){const a0=i*angleStep;const a1=(i+1)*angleStep;const radius=(score/MAX_SCORE)*R;greenPath+=wedge(cx,cy,0,radius,a0,a1);}});
+  if(greenPath){out+=`<path d="${greenPath}" fill="#d4a843" opacity="0.35" stroke="#d4a843" stroke-width="2.5" stroke-linejoin="round"/>`;}
   let redPath='';
-  SECTORS.forEach((s,i)=>{
-   const score=S.sectors[s.id].score;
-   const dominantFuel=S.sectors[s.id].dominantFuel;
-   if(score<0&&dominantFuel){
-    const a0=i*angleStep;
-    const a1=(i+1)*angleStep;
-    const radius=(Math.abs(score)/MAX_SCORE)*R;
-    redPath+=wedge(cx,cy,0,radius,a0,a1);
-   }
-  });
-  if(redPath){
-   out+=`<path d="${redPath}" fill="#7a6b8a" opacity="0.45" stroke="#7a6b8a" stroke-width="2.5" stroke-linejoin="round"/>`;
-  }
+  SECTORS.forEach((s,i)=>{const score=S.sectors[s.id].score;const dominantFuel=S.sectors[s.id].dominantFuel;if(score<0&&dominantFuel){const a0=i*angleStep;const a1=(i+1)*angleStep;const radius=(Math.abs(score)/MAX_SCORE)*R;redPath+=wedge(cx,cy,0,radius,a0,a1);}});
+  if(redPath){out+=`<path d="${redPath}" fill="#7a6b8a" opacity="0.45" stroke="#7a6b8a" stroke-width="2.5" stroke-linejoin="round"/>`;}
  } else {
-  let drawColor=null;
-  let drawOnlyPositive=false;
-  let drawOnlyNegative=false;
+  let drawColor=null,drawOnlyPositive=false,drawOnlyNegative=false;
   if(activeFilter==='energy'){drawOnlyPositive=true;drawColor='#d4a843';}
   else if(activeFilter==='drain'){drawOnlyNegative=true;drawColor='#7a6b8a';}
   else if(FUEL_COLORS[activeFilter]){drawColor=FUEL_COLORS[activeFilter];}
   let path='';
-  SECTORS.forEach((s,i)=>{
-   const score=S.sectors[s.id].score;
-   const dominantFuel=S.sectors[s.id].dominantFuel;
-   if(activeFilter!=='energy'&&activeFilter!=='drain'&&FUEL_COLORS[activeFilter]){
-    if(dominantFuel!==activeFilter)return;
-   }
-   if(drawOnlyPositive&&score<=0)return;
-   if(drawOnlyNegative&&score>=0)return;
-   if(score===0)return;
-   const a0=i*angleStep;
-   const a1=(i+1)*angleStep;
-   const radius=(Math.abs(score)/MAX_SCORE)*R;
-   path+=wedge(cx,cy,0,radius,a0,a1);
-  });
-  if(path){
-   const opacity=activeFilter==='drain'?0.45:0.35;
-   out+=`<path d="${path}" fill="${drawColor}" opacity="${opacity}" stroke="${drawColor}" stroke-width="2.5" stroke-linejoin="round"/>`;
-  }
+  SECTORS.forEach((s,i)=>{const score=S.sectors[s.id].score;const dominantFuel=S.sectors[s.id].dominantFuel;if(activeFilter!=='energy'&&activeFilter!=='drain'&&FUEL_COLORS[activeFilter]){if(dominantFuel!==activeFilter)return;}if(drawOnlyPositive&&score<=0)return;if(drawOnlyNegative&&score>=0)return;if(score===0)return;const a0=i*angleStep;const a1=(i+1)*angleStep;const radius=(Math.abs(score)/MAX_SCORE)*R;path+=wedge(cx,cy,0,radius,a0,a1);});
+  if(path){const opacity=activeFilter==='drain'?0.45:0.35;out+=`<path d="${path}" fill="${drawColor}" opacity="${opacity}" stroke="${drawColor}" stroke-width="2.5" stroke-linejoin="round"/>`;}
  }
  out+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#4a4540" stroke-width="2"/>`;
- SECTORS.forEach((s,i)=>{
-  const midAngle=i*angleStep+angleStep/2;
-  const midRad=(midAngle-90)*Math.PI/180;
-  const absCos=Math.abs(Math.cos(midRad));
-  const iconR=R+28;
-  const textR=absCos>0.7?R+75:R+55;
-  const[ix,iy]=polar(cx,cy,iconR,midAngle);
-  out+=`<g transform="translate(${ix-9},${iy-9})" style="color:#5a5048"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${ICONS[s.ic]||''}</svg></g>`;
-  const[tx,ty]=polar(cx,cy,textR,midAngle);
-  const fontSize=s.n.length>8?8:10;
-  out+=`<text x="${tx}" y="${ty+4}" text-anchor="middle" font-size="${fontSize}" fill="#4a4540" font-family="Inter" font-weight="500">${s.n}</text>`;
- });
+ SECTORS.forEach((s,i)=>{const midAngle=i*angleStep+angleStep/2;const midRad=(midAngle-90)*Math.PI/180;const absCos=Math.abs(Math.cos(midRad));const iconR=R+28;const textR=absCos>0.7?R+75:R+55;const[ix,iy]=polar(cx,cy,iconR,midAngle);out+=`<g transform="translate(${ix-9},${iy-9})" style="color:#5a5048"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${ICONS[s.ic]||''}</svg></g>`;const[tx,ty]=polar(cx,cy,textR,midAngle);const fontSize=s.n.length>8?8:10;out+=`<text x="${tx}" y="${ty+4}" text-anchor="middle" font-size="${fontSize}" fill="#4a4540" font-family="Inter" font-weight="500">${s.n}</text>`;});
  document.getElementById('radar').innerHTML=out;
 }
 
 function renderSectList(){
  const el=document.getElementById('sectList');
- el.innerHTML=SECTORS.map(s=>{
-  const st=S.sectors[s.id];
-  const score=st.score;
-  const verdict=getVerdict(score);
-  const centerPos=50;
-  const fillWidth=(Math.abs(score)/10)*50;
-  const fillLeft=score<0?(centerPos-fillWidth):centerPos;
-  const fillColor=score>0?'#d4a843':score<0?'#7a6b8a':'#a89f95';
-  const actionCount=S.actions.filter(a=>a.sect===s.id).length;
-  return `<div class="sect-list-item" onclick="openSectorModal('${s.id}')">
-   <div class="sect-list-head">
-    <div class="sect-list-ic">${icon(s.ic)}</div>
-    <div class="sect-list-name">${s.n}</div>
-    <div class="sect-list-score" style="color:${fillColor}">${score>0?'+':''}${score}</div>
-   </div>
-   <div class="sect-list-bar">
-    <div class="sect-list-bar-center"></div>
-    <div class="sect-list-bar-fill" style="left:${fillLeft}%;width:${Math.max(fillWidth,2)}%;background:${fillColor}"></div>
-   </div>
-   <div style="font-size:10px;color:var(--ink-soft);margin-top:4px">${verdict.label} · ${actionCount} действий</div>
-  </div>`;
- }).join('');
+ el.innerHTML=SECTORS.map(s=>{const st=S.sectors[s.id];const score=st.score;const verdict=getVerdict(score);const centerPos=50;const fillWidth=(Math.abs(score)/10)*50;const fillLeft=score<0?(centerPos-fillWidth):centerPos;const fillColor=score>0?'#d4a843':score<0?'#7a6b8a':'#a89f95';const actionCount=S.actions.filter(a=>a.sect===s.id).length;return `<div class="sect-list-item" onclick="openSectorModal('${s.id}')"><div class="sect-list-head"><div class="sect-list-ic">${icon(s.ic)}</div><div class="sect-list-name">${s.n}</div><div class="sect-list-score" style="color:${fillColor}">${score>0?'+':''}${score}</div></div><div class="sect-list-bar"><div class="sect-list-bar-center"></div><div class="sect-list-bar-fill" style="left:${fillLeft}%;width:${Math.max(fillWidth,2)}%;background:${fillColor}"></div></div><div style="font-size:10px;color:var(--ink-soft);margin-top:4px">${verdict.label} · ${actionCount} действий</div></div>`;}).join('');
 }
 
 function openSectorModal(sectId){
- const s=SECTORS.find(x=>x.id===sectId);
- const st=S.sectors[sectId];
- const actions=S.actions.filter(a=>a.sect===sectId);
- const score=st.score;
- const verdict=getVerdict(score);
- const dominantFuel=st.dominantFuel;
- const fuelColor=dominantFuel?FUEL_COLORS[dominantFuel]:'#a89f95';
- const fuelLabel=dominantFuel?FUEL_LABELS[dominantFuel]:'—';
+ const s=SECTORS.find(x=>x.id===sectId);const st=S.sectors[sectId];const actions=S.actions.filter(a=>a.sect===sectId);const score=st.score;const verdict=getVerdict(score);const dominantFuel=st.dominantFuel;const fuelColor=dominantFuel?FUEL_COLORS[dominantFuel]:'#a89f95';const fuelLabel=dominantFuel?FUEL_LABELS[dominantFuel]:'—';
  let actionsHtml='';
- if(actions.length){
-  actionsHtml=`<div style="margin-top:16px"><div style="font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Действия (${actions.length})</div>
-   ${actions.map(a=>{
-    const fuel=determineFuel(a);
-    const actionScore=a.pleasant?'+1':'−1';
-    return `<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)">
-     <span class="fuel-badge fuel-${fuel}" style="margin:0">${FUEL_LABELS[fuel]}</span>
-     <span style="flex:1;font-size:13px">${a.text}</span>
-     <span style="font-size:12px;font-weight:600;color:${a.pleasant?'#d4a843':'#7a6b8a'}">${actionScore}</span>
-    </div>`;
-   }).join('')}
-  </div>`;
- } else {
-  actionsHtml=`<div style="margin-top:16px;text-align:center;color:var(--ink-light);font-size:13px">Нет действий в этой сфере</div>`;
- }
+ if(actions.length){actionsHtml=`<div style="margin-top:16px"><div style="font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Действия (${actions.length})</div>${actions.map(a=>{const fuel=determineFuel(a);const actionScore=a.pleasant?'+1':'−1';return `<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)"><span class="fuel-badge fuel-${fuel}" style="margin:0">${FUEL_LABELS[fuel]}</span><span style="flex:1;font-size:13px">${a.text}</span><span style="font-size:12px;font-weight:600;color:${a.pleasant?'#d4a843':'#7a6b8a'}">${actionScore}</span></div>`;}).join('')}</div>`;}
+ else{actionsHtml=`<div style="margin-top:16px;text-align:center;color:var(--ink-light);font-size:13px">Нет действий в этой сфере</div>`;}
  const scoreColor=score>0?'#d4a843':score<0?'#7a6b8a':'#a89f95';
- document.getElementById('sectorModalBody').innerHTML=`
-  <div style="text-align:center">
-   <div style="width:48px;height:48px;border-radius:12px;background:var(--bg);display:grid;place-items:center;margin:0 auto 12px;color:${fuelColor}">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${ICONS[s.ic]||''}</svg>
-   </div>
-   <h3>${s.n}</h3>
-   <div style="font-size:11px;color:var(--ink-soft)">Доминирующий гормон: ${fuelLabel}</div>
-  </div>
-  <div class="modal-score" style="color:${scoreColor}">${score>0?'+':''}${score}</div>
-  <div class="modal-verdict" style="color:${fuelColor}">${verdict.label}</div>
-  ${actionsHtml}
-  <div class="modal-actions">
-   <button class="btn" onclick="closeSectorModal();go('plan');document.querySelector('[data-s=actions]').click()">Добавить действие</button>
-   <button class="btn ghost" onclick="closeSectorModal()">Закрыть</button>
-  </div>
- `;
+ document.getElementById('sectorModalBody').innerHTML=`<div style="text-align:center"><div style="width:48px;height:48px;border-radius:12px;background:var(--bg);display:grid;place-items:center;margin:0 auto 12px;color:${fuelColor}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${ICONS[s.ic]||''}</svg></div><h3>${s.n}</h3><div style="font-size:11px;color:var(--ink-soft)">Доминирующий гормон: ${fuelLabel}</div></div><div class="modal-score" style="color:${scoreColor}">${score>0?'+':''}${score}</div><div class="modal-verdict" style="color:${fuelColor}">${verdict.label}</div>${actionsHtml}<div class="modal-actions"><button class="btn" onclick="closeSectorModal();go('plan');document.querySelector('[data-s=actions]').click()">Добавить действие</button><button class="btn ghost" onclick="closeSectorModal()">Закрыть</button></div>`;
  document.getElementById('sectorModal').classList.add('on');
 }
-
 function closeSectorModal(){document.getElementById('sectorModal').classList.remove('on');}
 
 function renderWishMap(){
- const by={};SECTORS.forEach(s=>by[s.id]=S.wishes.filter(w=>w.sect===s.id).length);
- const max=Math.max(1,...Object.values(by));
+ const by={};SECTORS.forEach(s=>by[s.id]=S.wishes.filter(w=>w.sect===s.id).length);const max=Math.max(1,...Object.values(by));
  document.getElementById('wMapBars').innerHTML=SECTORS.map(s=>{const n=by[s.id];const pct=n/max*100;return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)"><div style="width:24px;color:var(--ink-soft)">${icon(s.ic)}</div><div style="flex:1;font-size:13px;font-weight:500">${s.n}</div><div style="width:90px;height:4px;background:var(--bg);border-radius:99px;overflow:hidden"><div style="width:${pct}%;height:100%;background:var(--accent-soft);border-radius:99px"></div></div><div style="width:20px;text-align:right;font-size:12px;color:var(--ink-soft);font-weight:500">${n}</div></div>`;}).join('');
  const empty=SECTORS.filter(s=>by[s.id]===0).map(s=>s.n);
  document.getElementById('wMapDetail').innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div style="background:var(--bg);border-radius:10px;padding:12px"><div style="font-size:10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">Всего</div><div style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:var(--accent)">${S.wishes.length}</div></div><div style="background:var(--bg);border-radius:10px;padding:12px"><div style="font-size:10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">Заблокировано</div><div style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:#7a6b8a">${empty.length}</div></div></div>${empty.length?`<div class="hint" style="margin-top:10px">Без желаний: ${empty.join(', ')}</div>`:''}`;
@@ -792,13 +731,7 @@ function renderActions(){
  document.querySelectorAll('[data-del-action]').forEach(b=>b.onclick=()=>{const id=b.dataset.delAction;if(confirm('Удалить?')){S.actions=S.actions.filter(x=>x.id!==id);save();renderActions();renderState();}});
 }
 document.getElementById('addActionBtn').onclick=()=>{const t=document.getElementById('actionText').value.trim();if(!t)return;const pleasant=document.querySelector('#pleasantToggle button.on').dataset.val==='true';const active=document.querySelector('#activeToggle button.on').dataset.val==='true';const social=document.querySelector('#socialToggle button.on').dataset.val==='true';S.actions.push({id:'a'+Date.now(),text:t,sect:document.getElementById('actionSect').value,pleasant,active,social});document.getElementById('actionText').value='';save();renderActions();renderState();};
-
-document.querySelectorAll('.toggle-group').forEach(group=>{
- group.querySelectorAll('button').forEach(b=>b.onclick=()=>{
-  group.querySelectorAll('button').forEach(x=>x.classList.remove('on'));
-  b.classList.add('on');
- });
-});
+document.querySelectorAll('.toggle-group').forEach(group=>{group.querySelectorAll('button').forEach(b=>b.onclick=()=>{group.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');});});
 
 function renderHabits(){
  document.getElementById('habitSect').innerHTML=SECTORS.map(s=>`<option value="${s.id}">${s.n}</option>`).join('');
@@ -855,31 +788,98 @@ function showMentor(){
 }
 function closeModal(){document.getElementById('modalOverlay').classList.remove('on');}
 
-function renderMe(){document.getElementById('inName').value=S.name;document.getElementById('inMotto').value=S.motto;}
+function renderMe(){
+ document.getElementById('inName').value=S.name;
+ document.getElementById('inMotto').value=S.motto;
+ const statusEl = document.getElementById('syncStatus');
+ if(statusEl){
+   if(userId){
+     statusEl.textContent = `Подключено · UID: ${userId.slice(0,8)}…`;
+   } else {
+     statusEl.textContent = 'Подключение к облаку…';
+   }
+ }
+}
 document.getElementById('saveMe').onclick=()=>{S.name=document.getElementById('inName').value||'Моя карта';S.motto=document.getElementById('inMotto').value;save();alert('Сохранено');};
 
-function showOnb(){
- onbStep=0;
- renderOnbStep();
- document.getElementById('onbOverlay').classList.add('on');
-}
-function renderOnbStep(){
- const s=ONB_STEPS[onbStep];
- document.getElementById('onbTag').textContent=s.tag;
- document.getElementById('onbTitle').textContent=s.title;
- document.getElementById('onbText').textContent=s.text;
- document.getElementById('onbDots').innerHTML=ONB_STEPS.map((_,i)=>`<span class="${i===onbStep?'on':''}"></span>`).join('');
- document.getElementById('onbNext').textContent=onbStep===ONB_STEPS.length-1?'Понятно →':'Далее →';
-}
-document.getElementById('onbNext').onclick=()=>{
- if(onbStep<ONB_STEPS.length-1){onbStep++;renderOnbStep();}
- else{S.onbDone=true;save();closeOnb();}
+// Кнопки синхронизации
+document.getElementById('loadCloudBtn').onclick = async () => {
+  if(!userId || !window.firebaseDb){
+    alert('Сначала дождись подключения к Firebase (зелёная точка вверху)');
+    return;
+  }
+  const statusEl = document.getElementById('syncStatus');
+  statusEl.textContent = 'Загрузка из облака…';
+  try {
+    const snapshot = await window.firebaseGetDoc(window.firebaseDoc(window.firebaseDb, 'users', userId));
+    if(snapshot.exists()){
+      const cloudData = snapshot.data().data;
+      if(confirm('Заменить текущие данные данными из облака?')){
+        S = cloudData;
+        localStorage.setItem(KEY, JSON.stringify(S));
+        show();
+        statusEl.textContent = 'Данные загружены из облака';
+      } else {
+        statusEl.textContent = 'Отменено';
+      }
+    } else {
+      statusEl.textContent = 'В облаке нет данных для этого аккаунта';
+    }
+  } catch(err){
+    console.error(err);
+    statusEl.textContent = 'Ошибка загрузки: ' + err.message;
+  }
 };
+
+document.getElementById('exportBtn').onclick = () => {
+  const dataStr = JSON.stringify(S, null, 2);
+  const blob = new Blob([dataStr], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'life-map-backup.json';
+  a.click();
+  URL.revokeObjectURL(url);
+};
+
+function showOnb(){onbStep=0;renderOnbStep();document.getElementById('onbOverlay').classList.add('on');}
+function renderOnbStep(){const s=ONB_STEPS[onbStep];document.getElementById('onbTag').textContent=s.tag;document.getElementById('onbTitle').textContent=s.title;document.getElementById('onbText').textContent=s.text;document.getElementById('onbDots').innerHTML=ONB_STEPS.map((_,i)=>`<span class="${i===onbStep?'on':''}"></span>`).join('');document.getElementById('onbNext').textContent=onbStep===ONB_STEPS.length-1?'Понятно →':'Далее →';}
+document.getElementById('onbNext').onclick=()=>{if(onbStep<ONB_STEPS.length-1){onbStep++;renderOnbStep();}else{S.onbDone=true;save();closeOnb();}};
 function closeOnb(){document.getElementById('onbOverlay').classList.remove('on');}
 
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>go(t.dataset.t));
 
-// PWA: регистрация Service Worker
+// Firebase auth listener
+if(window.firebaseOnAuth){
+  window.firebaseOnAuth(window.firebaseAuth, (user) => {
+    if(user){
+      userId = user.uid;
+      console.log('Firebase user:', userId);
+      setSyncStatus('offline', 'Подключено, загрузка…');
+      
+      window.firebaseGetDoc(window.firebaseDoc(window.firebaseDb, 'users', userId))
+        .then(snapshot => {
+          if(snapshot.exists()){
+            const cloudData = snapshot.data().data;
+            if(cloudData.updatedAt && (!S.updatedAt || cloudData.updatedAt > S.updatedAt)){
+              if(confirm('Найдены данные в облаке. Заменить текущие?')){
+                S = cloudData;
+                localStorage.setItem(KEY, JSON.stringify(S));
+              }
+            }
+          }
+          setSyncStatus('ok', 'Синхронизировано');
+          show();
+        })
+        .catch(err => {
+          console.error('Cloud load error:', err);
+          setSyncStatus('error', 'Ошибка загрузки из облака');
+        });
+    }
+  });
+}
+
+// PWA
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js')
@@ -887,6 +887,10 @@ if ('serviceWorker' in navigator) {
       .catch((err) => console.log('SW failed:', err));
   });
 }
+
+// Offline detection
+window.addEventListener('online', () => setSyncStatus('ok', 'Онлайн'));
+window.addEventListener('offline', () => setSyncStatus('offline', 'Офлайн — данные сохранятся локально'));
 
 rollDay();show();
 setTimeout(()=>{if(!S.onbDone)showOnb();},400);

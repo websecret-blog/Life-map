@@ -192,20 +192,60 @@ textarea{min-height:70px;resize:vertical}
 .star-map-legend{display:flex;justify-content:space-around;margin-top:12px;font-size:11px;color:#a89f95;flex-wrap:wrap;gap:8px}
 .star-map-legend span{display:inline-flex;align-items:center;gap:4px}
 .star-map-legend .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
-.wish-summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.wish-summary{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-bottom:12px}
 .wish-stat{background:var(--bg);border-radius:10px;padding:12px;text-align:center}
 .wish-stat .num{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;line-height:1}
 .wish-stat .lbl{font-size:10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
+.wish-list-section{margin-top:12px}
+.wish-list-section h4{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:600;margin-bottom:10px}
+.wish-filter-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.wish-filter-chip{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:11px;font-weight:500;color:var(--ink-soft);cursor:pointer;transition:.15s;font-family:inherit;display:inline-flex;align-items:center;gap:5px}
+.wish-filter-chip:hover{background:var(--bg)}
+.wish-filter-chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.wish-filter-chip .ic{width:14px;height:14px;display:grid;place-items:center}
+.wish-filter-chip .ic svg{width:12px;height:12px;stroke-width:1.5}
+.wish-list-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:6px;cursor:pointer;transition:.15s}
+.wish-list-item:active{transform:translateY(-1px)}
+.wish-list-item.fulfilled{opacity:.7;background:#f4efe8}
+.wish-list-item .w-icon{width:28px;height:28px;border-radius:8px;background:var(--bg);display:grid;place-items:center;color:var(--accent-soft);flex-shrink:0}
+.wish-list-item .w-icon svg{width:14px;height:14px;stroke-width:1.5}
+.wish-list-item .w-icon.fulfilled{background:#6b7f6b;color:#fff}
+.wish-list-item .w-text{flex:1;min-width:0;font-size:13px;font-weight:500;line-height:1.3}
+.wish-list-item .w-text.fulfilled{text-decoration:line-through;color:var(--ink-soft)}
+.wish-list-item .w-age{font-size:10px;color:var(--ink-soft);margin-top:2px}
+.wish-list-item .w-status{font-size:10px;padding:2px 6px;border-radius:4px;font-weight:600;flex-shrink:0}
+.wish-list-item .w-status.active{background:#e4ddd3;color:#7a7068}
+.wish-list-item .w-status.goal{background:#d4a843;color:#fff}
+.wish-list-item .w-status.fulfilled{background:#6b7f6b;color:#fff}
+.wish-add-row{display:flex;gap:8px;margin-top:12px}
+.wish-add-row input{flex:1;margin:0}
+.wish-add-row button{width:auto;padding:10px 16px}
 .paywall-card{background:linear-gradient(135deg,#f4efe8 0%,#e8e0d4 100%);border:1px solid var(--line);border-radius:16px;padding:28px 22px;text-align:center;margin-bottom:8px}
 .paywall-card .lock-icon{width:56px;height:56px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;margin:0 auto 14px}
 .paywall-card .lock-icon svg{width:28px;height:28px;stroke-width:1.5}
 .paywall-card h3{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;margin-bottom:8px}
 .paywall-card p{font-size:13px;color:var(--ink-soft);line-height:1.5;margin-bottom:16px}
-.paywall-card .price{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;color:var(--accent);margin-bottom:4px}
-.paywall-card .price-sub{font-size:11px;color:var(--ink-soft);margin-bottom:16px}
 .paywall-features{text-align:left;margin:16px 0;padding:14px;background:var(--card);border-radius:12px}
 .paywall-features li{font-size:12px;color:var(--ink-soft);margin-bottom:6px;line-height:1.4;list-style:none;padding-left:20px;position:relative}
 .paywall-features li::before{content:'✓';position:absolute;left:0;color:var(--accent);font-weight:600}
+.paywall-contact{font-size:12px;color:var(--ink-soft);margin-top:12px;line-height:1.6}
+.paywall-contact a{color:var(--accent);text-decoration:none;font-weight:500}
+/* Таблица тарифов */
+.tariff-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:12px}
+.tariff-table th,.tariff-table td{padding:10px 8px;text-align:center;border-bottom:1px solid var(--line)}
+.tariff-table th{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-soft)}
+.tariff-table th.free-h{color:#7a7068}
+.tariff-table th.pro-h{color:#b8902a}
+.tariff-table th.premium-h{color:#7a6b8a}
+.tariff-table td:first-child{text-align:left;font-weight:500;color:var(--ink)}
+.tariff-table .check{color:#6b7f6b;font-size:16px}
+.tariff-table .cross{color:#a89f95;font-size:16px}
+.tariff-table tr.highlight{background:rgba(212,168,67,.08)}
+.tariff-cta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px}
+.tariff-cta .btn{font-size:11px;padding:10px 8px}
+.tariff-cta .btn.ghost{color:var(--ink)}
+.tariff-cta .btn.pro{background:linear-gradient(135deg,#d4a843,#b8902a)}
+.tariff-cta .btn.prem{background:linear-gradient(135deg,#7a6b8a,#5a4b6a)}
 </style>
 </head>
 <body>
@@ -253,7 +293,8 @@ textarea{min-height:70px;resize:vertical}
           <div class="star-map-legend" id="starMapLegend"></div>
         </div>
       </div>
-      <div class="sec"><div class="sec-head"><h2>Сводка</h2></div><div class="card" id="wMapDetail"></div></div>
+      <div class="card" id="wMapDetail"></div>
+      <div class="card" id="wMapList"></div>
     </div>
     <div class="sub" data-s="tracker">
       <div class="card" style="position:relative">
@@ -388,7 +429,7 @@ textarea{min-height:70px;resize:vertical}
         <div class="profile-link" onclick="openPasswordModal()">Сменить пароль <span class="arrow">›</span></div>
         <div class="profile-link danger" onclick="openDeleteModal()">Удалить аккаунт <span class="arrow">›</span></div>
         <div class="profile-link" onclick="doLogout()">Выйти из аккаунта <span class="arrow">›</span></div>
-        <div class="app-footer">v1.1 · Карта жизни</div>
+        <div class="app-footer">v1.2 · Карта жизни</div>
       </div>
     </div>
   </section>
@@ -471,7 +512,7 @@ const ICONS={
 function icon(n){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor">${ICONS[n]||''}</svg>`;}
 const FUEL_LABELS={endorphin:'Эндорфин',dopamine:'Дофамин',oxytocin:'Окситоцин',cortisol:'Кортизол',adrenaline:'Адреналин'};
 const FUEL_COLORS={endorphin:'#6b7f6b',dopamine:'#4a9a8a',oxytocin:'#7a9ab8',cortisol:'#c47a5a',adrenaline:'#8a5a5a'};
-const KEY='space_v52';
+const KEY='space_v53';
 let activeFilter='all';
 let onbStep=0;
 let currentOnbKey='wheel';
@@ -480,18 +521,17 @@ let userEmail = null;
 let userPlan = 'free';
 let saveDebounce = null;
 let appReady = false;
+let wishFilter = 'all';
 
 // === АДМИН ===
 const ADMIN_UID = 'Ky8RVPWU6RcnvMN8awqFuWxskvr1';
-function isAdmin() {
-  return userId === ADMIN_UID;
-}
+function isAdmin() { return userId === ADMIN_UID; }
 
 // === PAYWALL ===
 const PLAN_ACCESS = {
-  free: ['wheel','wmap','tracker','actions','habits','goals','wishes','diary','summary','rewards'],
-  pro: ['wheel','wmap','tracker','actions','habits','goals','wishes','diary','summary','rewards','diag','base','program','mentor','export'],
-  premium: ['wheel','wmap','tracker','actions','habits','goals','wishes','diary','summary','rewards','diag','base','program','mentor','export','admin']
+  free:    ['wheel','wmap','tracker','actions','habits','goals','wishes','diary','summary','rewards'],
+  pro:     ['wheel','wmap','tracker','actions','habits','goals','wishes','diary','summary','rewards','diag','base','mentor'],
+  premium: ['wheel','wmap','tracker','actions','habits','goals','wishes','diary','summary','rewards','diag','base','mentor','program']
 };
 
 function hasAccess(feature) {
@@ -500,11 +540,7 @@ function hasAccess(feature) {
 }
 
 function showPaywallModal(feature) {
-  const titles = {
-    diag: 'Диагностика',
-    base: 'База знаний',
-    program: 'Программа наставника'
-  };
+  const titles = { diag:'Диагностика', base:'База знаний', program:'Программа наставника' };
   const descriptions = {
     diag: 'Тесты, отчёты и персональные рекомендации для глубокой работы с собой.',
     base: 'Гайды, уроки и практики от наставника для каждой сферы жизни.',
@@ -522,11 +558,15 @@ function showPaywallModal(feature) {
       <p class="hint" style="margin-bottom:16px">${descriptions[feature] || 'Этот раздел доступен в тарифе PRO.'}</p>
     </div>
     <div style="background:var(--bg);border-radius:12px;padding:16px;margin-bottom:16px">
-      <div style="font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;color:var(--accent);text-align:center">299 ₽<span style="font-size:14px;font-weight:400">/мес</span></div>
-      <div style="font-size:11px;color:var(--ink-soft);text-align:center;margin-top:4px">или 2 490 ₽/год (экономия 30%)</div>
+      <p style="font-size:13px;color:var(--ink-soft);margin-bottom:12px">Чтобы подключить тариф, напиши нам:</p>
+      <p style="font-size:14px;line-height:1.7;color:var(--ink)">
+        Telegram: <a href="https://t.me/romanistkasecret_bot" target="_blank" style="color:var(--accent);font-weight:500">@romanistkasecret_bot</a><br>
+        Почта: <a href="mailto:romanistka.secret@yandex.ru" style="color:var(--accent);font-weight:500">romanistka.secret@yandex.ru</a>
+      </p>
+      <p class="hint" style="margin-top:10px">С темой: «Хочу Карту жизни. Тариф такой-то»</p>
     </div>
-    <button class="btn pro" onclick="showUpgradeModal();closeModal()">Перейти на PRO</button>
-    <p class="hint" style="margin-top:12px;text-align:center">Напиши в Telegram @romanistka для подключения</p>
+    <button class="btn ghost" onclick="showTariffComparison()" style="margin-bottom:8px">📊 Сравнить тарифы</button>
+    <button class="btn" onclick="closeModal()">Понятно</button>
   `;
   document.getElementById('modalOverlay').classList.add('on');
 }
@@ -536,15 +576,54 @@ function showUpgradeModal() {
   m.innerHTML = `
     <div class="modal-handle"></div>
     <button class="modal-close" onclick="closeModal()">✕</button>
-    <h3>Переход на PRO</h3>
-    <p class="hint" style="margin-bottom:14px">Чтобы активировать PRO-доступ:</p>
-    <ol style="font-size:13px;color:var(--ink-soft);margin:0 0 14px 20px;line-height:1.8">
-      <li>Напиши в Telegram <a href="https://t.me/romanistka" target="_blank" style="color:var(--accent)">@romanistka</a></li>
-      <li>Оплати подписку (299 ₽/мес или 2 490 ₽/год)</li>
-      <li>Получи подтверждение и доступ откроется автоматически</li>
-    </ol>
-    <p class="hint" style="margin-bottom:14px">После оплаты доступ активируется в течение 5 минут.</p>
-    <button class="btn ghost" onclick="closeModal()">Понятно</button>
+    <h3>Переход на платный тариф</h3>
+    <p class="hint" style="margin-bottom:14px">Чтобы активировать доступ:</p>
+    <p style="font-size:14px;line-height:1.7;color:var(--ink);margin-bottom:14px">
+      Telegram: <a href="https://t.me/romanistkasecret_bot" target="_blank" style="color:var(--accent);font-weight:500">@romanistkasecret_bot</a><br>
+      Почта: <a href="mailto:romanistka.secret@yandex.ru" style="color:var(--accent);font-weight:500">romanistka.secret@yandex.ru</a>
+    </p>
+    <p class="hint" style="margin-bottom:14px">Напиши: «Хочу Карту жизни. Тариф такой-то» (Free / PRO / Premium)</p>
+    <button class="btn ghost" onclick="showTariffComparison()" style="margin-bottom:8px">📊 Сравнить тарифы</button>
+    <button class="btn" onclick="closeModal()">Понятно</button>
+  `;
+  document.getElementById('modalOverlay').classList.add('on');
+}
+
+function showTariffComparison() {
+  const m = document.getElementById('modalContent');
+  const rows = [
+    ['Колесо баланса','✓','✓','✓'],
+    ['Карта желаний','✓','✓','✓'],
+    ['Трекер привычек','✓','✓','✓'],
+    ['Действия, цели, желания','✓','✓','✓'],
+    ['Дневник и рефлексия','✓','✓','✓'],
+    ['Диагностика и тесты','✗','✓','✓'],
+    ['База знаний (гайды)','✗','✓','✓'],
+    ['Инструменты (SMART, HARD…)','✗','✓','✓'],
+    ['Программа наставника (7 модулей)','✗','✗','✓'],
+    ['Совет наставника','✗','✓','✓'],
+    ['Экспорт отчётов','✗','✓','✓'],
+    ['Приоритетная поддержка','✗','✗','✓'],
+  ];
+  m.innerHTML = `
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3 style="text-align:center">Сравнение тарифов</h3>
+    <p class="hint" style="text-align:center;margin-bottom:14px">Выбери уровень доступа, который подходит тебе</p>
+    <table class="tariff-table">
+      <thead>
+        <tr><th></th><th class="free-h">Free</th><th class="pro-h">PRO</th><th class="premium-h">Premium</th></tr>
+      </thead>
+      <tbody>
+        ${rows.map((r,i) => `<tr class="${i===5?'highlight':''}"><td>${r[0]}</td><td>${r[1]==='✓'?'<span class="check">✓</span>':'<span class="cross">✗</span>'}</td><td>${r[2]==='✓'?'<span class="check">✓</span>':'<span class="cross">✗</span>'}</td><td>${r[3]==='✓'?'<span class="check">✓</span>':'<span class="cross">✗</span>'}</td></tr>`).join('')}
+      </tbody>
+    </table>
+    <p class="hint" style="text-align:center;margin-bottom:14px">Для подключения напиши:</p>
+    <p style="text-align:center;font-size:13px;line-height:1.7;color:var(--ink);margin-bottom:14px">
+      Telegram: <a href="https://t.me/romanistkasecret_bot" target="_blank" style="color:var(--accent);font-weight:500">@romanistkasecret_bot</a><br>
+      Почта: <a href="mailto:romanistka.secret@yandex.ru" style="color:var(--accent);font-weight:500">romanistka.secret@yandex.ru</a>
+    </p>
+    <p class="hint" style="text-align:center">С темой: «Хочу Карту жизни. Тариф такой-то»</p>
   `;
   document.getElementById('modalOverlay').classList.add('on');
 }
@@ -558,7 +637,8 @@ const ONBOARDS = {
   ],
   wmap: [
     {tag:'Карта',title:'Звёздное небо желаний',text:'Каждое желание — звезда на карте. Где желаний больше — там ярче созвездие. Где ноль — слепая зона, сфера заблокирована. Это показывает, где ты не разрешаешь себе мечтать.'},
-    {tag:'Звёзды',title:'Как читать карту',text:'Нажми на звезду, чтобы увидеть текст желания. Кнопка «Превратить в цель» переносит желание в раздел Цели, где можно добавить дедлайн и критерий достижения.'},
+    {tag:'Звёзды',title:'Как читать карту',text:'Нажми на звезду, чтобы увидеть текст желания. Можно превратить в цель или отметить как исполненное. Исполненные желания становятся золотыми.'},
+    {tag:'Список',title:'Список и сферы',text:'Под картой — полный список желаний с фильтрацией по сферам. Нажми на сферу, чтобы увидеть только её желания. Клик по желанию — редактирование.'},
     {tag:'Слепые зоны',title:'Где нет желаний',text:'Пустые секторы — сферы, где ты не мечтала. Начни с них: запиши хотя бы одно желание в каждую пустую сферу. Это первый шаг к наполнению жизни.'},
   ],
   tracker: [
@@ -584,7 +664,8 @@ const ONBOARDS = {
   ],
   wishes: [
     {tag:'Желание',title:'Что такое желание',text:'Желание — сырая мысль без плана. «Хочу на море» — желание. «Поехать на море в августе, накопить 50 тысяч» — цель. Записывай всё, что хочется, без фильтра.'},
-    {tag:'Зачем',title:'Зачем записывать',text:'Желания показывают, чего тебе не хватает. Пустые сферы в карте желаний — слепые зоны, где ты не разрешаешь себе мечтать. Запись желания — первый шаг к его реализации.'},
+    {tag:'Статусы',title:'Три статуса желания',text:'Мечта (активное) → В цели (с дедлайном) → Исполнено (сбылось!). Отмечай исполненные — это создаёт чувство благодарности и мотивирует мечтать дальше.'},
+    {tag:'Возраст',title:'Сколько живёт желание',text:'Под каждым желанием видно, сколько дней оно с тобой. Застаревшие (90+ дней) — сигнал: либо действуй, либо отпусти.'},
     {tag:'В цель',title:'Превратить в цель',text:'Когда желание созрело, нажми «→ Цель» — оно перенесётся в раздел Цели, где можно добавить дедлайн и критерий. Желание становится планом.'},
   ],
   diary: [
@@ -621,8 +702,22 @@ function fresh(){
   ],
   habits:[{id:'h1',text:'Зарядка 5 мин',sect:'health',streak:12,lastDone:new Date().toDateString()},{id:'h2',text:'Учить 5 слов',sect:'learn',streak:7,lastDone:new Date().toDateString()}],
   goals:[{id:'g1',text:'Английский до B1',sect:'learn',deadline:'2026-09-01',criterion:'Сдать тест на B1',progress:33}],
-  wishes:[{id:'w1',text:'Хочу на море',sect:'pleasure'},{id:'w2',text:'Хочу новую работу',sect:'work'}],
+  wishes:[
+    {id:'w1',text:'Хочу на море',sect:'pleasure',status:'active',createdAt:Date.now()-864e5*30,note:''},
+    {id:'w2',text:'Хочу новую работу',sect:'work',status:'active',createdAt:Date.now()-864e5*10,note:''},
+    {id:'w3',text:'Хочу выучить итальянский',sect:'learn',status:'fulfilled',createdAt:Date.now()-864e5*120,note:'Записалась на курсы!'}
+  ],
   diary:[],summaries:[],rewards:[],history:{},today:new Date().toDateString(),onbDone:{}};
+}
+
+// Миграция старых желаний
+function migrateWishes(){
+  if(!S.wishes) S.wishes = [];
+  S.wishes.forEach(w => {
+    if(!w.status) w.status = 'active';
+    if(!w.createdAt) w.createdAt = Date.now();
+    if(!w.note) w.note = '';
+  });
 }
 
 function save(){
@@ -641,6 +736,7 @@ function showApp(){
   document.getElementById('mainWrap').style.display = 'block';
   document.getElementById('mainTabs').style.display = 'flex';
   appReady = true;
+  migrateWishes();
   updateTabLocks();
   show();
 }
@@ -654,12 +750,8 @@ function hideApp(){
 function updateTabLocks() {
   const diagTab = document.getElementById('tabDiag');
   const baseTab = document.getElementById('tabBase');
-  if(diagTab) {
-    diagTab.classList.toggle('locked', !hasAccess('diag'));
-  }
-  if(baseTab) {
-    baseTab.classList.toggle('locked', !hasAccess('base'));
-  }
+  if(diagTab) diagTab.classList.toggle('locked', !hasAccess('diag'));
+  if(baseTab) baseTab.classList.toggle('locked', !hasAccess('base'));
 }
 
 function todayStr(){return new Date().toDateString();}
@@ -708,6 +800,8 @@ document.querySelectorAll('.seg').forEach(seg=>{
   seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
   const panel=document.querySelector(`.panel[data-p="${g}"]`);
   panel.querySelectorAll('.sub').forEach(s=>s.classList.toggle('on',s.dataset.s===b.dataset.s));
+  if(g==='base') renderBase();
+  if(g==='state' && b.dataset.s==='wmap') renderWishMap();
  });
 });
 
@@ -832,12 +926,15 @@ function openSectorModal(sectId){
 }
 function closeSectorModal(){document.getElementById('sectorModal').classList.remove('on');}
 
+// === ЗВЁЗДНАЯ КАРТА ЖЕЛАНИЙ (обновлённая) ===
 function renderWishMap(){
+  migrateWishes();
   const by = {};
   SECTORS.forEach(s => by[s.id] = S.wishes.filter(w => w.sect === s.id));
-  const totalWishes = S.wishes.length;
-  const emptySectors = SECTORS.filter(s => by[s.id].length === 0);
-  const brightSectors = SECTORS.filter(s => by[s.id].length >= 3);
+  const totalWishes = S.wishes.filter(w => w.status !== 'fulfilled').length;
+  const fulfilledWishes = S.wishes.filter(w => w.status === 'fulfilled').length;
+  const emptySectors = SECTORS.filter(s => by[s.id].filter(w=>w.status!=='fulfilled').length === 0);
+  const brightSectors = SECTORS.filter(s => by[s.id].filter(w=>w.status!=='fulfilled').length >= 3);
 
   const cx = 200, cy = 200, R = 140;
   const angleStep = 360 / 12;
@@ -858,7 +955,8 @@ function renderWishMap(){
     const angle = i * angleStep;
     const midAngle = angle + angleStep / 2;
     const wishes = by[s.id];
-    const isEmpty = wishes.length === 0;
+    const activeWishes = wishes.filter(w => w.status !== 'fulfilled');
+    const isEmpty = activeWishes.length === 0;
 
     const textR = R - 22;
     const [tx,ty] = polar(cx, cy, textR, midAngle);
@@ -870,7 +968,7 @@ function renderWishMap(){
       const [ix,iy] = polar(cx, cy, iconR, midAngle);
       svg += `<g transform="translate(${ix-7},${iy-7})" style="opacity:0.35;color:#5a5068"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${ICONS[s.ic]||''}</svg></g>`;
     } else {
-      wishes.forEach((w, j) => {
+      activeWishes.forEach((w, j) => {
         const starR = 50 + (j % 3) * 25;
         const jitter = (j * 17) % 16 - 8;
         const starAngle = midAngle + jitter;
@@ -885,6 +983,16 @@ function renderWishMap(){
     }
   });
 
+  // Исполненные желания — золотые звёзды по внешнему кольцу
+  const fulfilled = S.wishes.filter(w => w.status === 'fulfilled');
+  fulfilled.forEach((w, j) => {
+    const starAngle = (j * 360 / Math.max(fulfilled.length, 1)) + 15;
+    const starR = R + 12;
+    const [sx, sy] = polar(cx, cy, starR, starAngle);
+    svg += `<circle cx="${sx}" cy="${sy}" r="3" fill="#6b7f6b" opacity="0.8" style="cursor:pointer" onclick="showWishModal('${w.id}')"/>`;
+    svg += `<circle cx="${sx}" cy="${sy}" r="5" fill="#6b7f6b" opacity="0.2"/>`;
+  });
+
   svg += `<circle cx="${cx}" cy="${cy}" r="22" fill="#2a2035" stroke="#3a3045" stroke-width="1"/>`;
   svg += `<circle cx="${cx}" cy="${cy}" r="16" fill="none" stroke="#8a7a5a" stroke-width="0.5" opacity="0.5"/>`;
   svg += `<g transform="translate(${cx-10},${cy-10})" style="color:#8a7a5a"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></g>`;
@@ -894,18 +1002,123 @@ function renderWishMap(){
   const legend = document.getElementById('starMapLegend');
   legend.innerHTML = `
     <span><span class="dot" style="background:#f4d98a"></span>Желание</span>
+    <span><span class="dot" style="background:#6b7f6b"></span>Исполнено</span>
     <span><span class="dot" style="background:#5a5068;opacity:0.5"></span>Пустая сфера</span>
     <span><span class="dot" style="background:#8a7a5a"></span>Сфера</span>
   `;
 
+  // Сводка (4 карточки)
   document.getElementById('wMapDetail').innerHTML = `
     <div class="wish-summary">
-      <div class="wish-stat"><div class="num" style="color:var(--accent)">${totalWishes}</div><div class="lbl">Желаний</div></div>
+      <div class="wish-stat"><div class="num" style="color:var(--accent)">${totalWishes}</div><div class="lbl">Мечтают</div></div>
       <div class="wish-stat"><div class="num" style="color:#7a6b8a">${emptySectors.length}</div><div class="lbl">Пустых сфер</div></div>
-      <div class="wish-stat"><div class="num" style="color:#d4a843">${brightSectors.length}</div><div class="lbl">Ярких созвездий</div></div>
+      <div class="wish-stat"><div class="num" style="color:#d4a843">${brightSectors.length}</div><div class="lbl">Ярких</div></div>
+      <div class="wish-stat"><div class="num" style="color:#6b7f6b">${fulfilledWishes}</div><div class="lbl">Исполнено ✦</div></div>
     </div>
     ${emptySectors.length ? `<div class="hint" style="margin-top:10px">Слепые зоны: ${emptySectors.map(s=>s.n).join(', ')}</div>` : '<div class="hint" style="margin-top:10px;color:var(--accent)">Все сферы наполнены желаниями ✦</div>'}
   `;
+
+  // Список желаний и сферы
+  renderWishListSection();
+}
+
+function renderWishListSection(){
+  const container = document.getElementById('wMapList');
+  const wishesBySect = {};
+  SECTORS.forEach(s => wishesBySect[s.id] = S.wishes.filter(w => w.sect === s.id));
+
+  const filteredWishes = wishFilter === 'all'
+    ? S.wishes
+    : S.wishes.filter(w => w.sect === wishFilter);
+
+  const sortedWishes = [...filteredWishes].sort((a,b) => {
+    if(a.status === 'fulfilled' && b.status !== 'fulfilled') return 1;
+    if(a.status !== 'fulfilled' && b.status === 'fulfilled') return -1;
+    return (b.createdAt || 0) - (a.createdAt || 0);
+  });
+
+  const statusLabels = { active:'Мечта', goal:'В цели', fulfilled:'Исполнено' };
+
+  function ageText(ts){
+    if(!ts) return '';
+    const days = Math.floor((Date.now() - ts) / 864e5);
+    if(days < 1) return 'сегодня';
+    if(days === 1) return '1 день';
+    if(days < 5) return days + ' дня';
+    if(days < 21) return days + ' дней';
+    if(days < 30) return Math.floor(days/7) + ' нед.';
+    if(days < 365) return Math.floor(days/30) + ' мес.';
+    return Math.floor(days/365) + ' г.';
+  }
+
+  container.innerHTML = `
+    <div class="wish-list-section">
+      <h4>Сферы</h4>
+      <div class="wish-filter-row">
+        <button class="wish-filter-chip ${wishFilter==='all'?'on':''}" data-sect="all">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/></svg></span>
+          Все (${S.wishes.length})
+        </button>
+        ${SECTORS.map(s => {
+          const count = wishesBySect[s.id].length;
+          return `<button class="wish-filter-chip ${wishFilter===s.id?'on':''}" data-sect="${s.id}">
+            <span class="ic">${icon(s.ic)}</span>
+            ${s.n} (${count})
+          </button>`;
+        }).join('')}
+      </div>
+
+      <h4>Желания</h4>
+      ${sortedWishes.length ? sortedWishes.map(w => {
+        const s = SECTORS.find(x => x.id === w.sect);
+        return `<div class="wish-list-item ${w.status==='fulfilled'?'fulfilled':''}" data-wish="${w.id}">
+          <div class="w-icon ${w.status==='fulfilled'?'fulfilled':''}">
+            ${w.status==='fulfilled'
+              ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>'
+              : icon(s?s.ic:'leaf')}
+          </div>
+          <div style="flex:1;min-width:0">
+            <div class="w-text ${w.status==='fulfilled'?'fulfilled':''}">${w.text}</div>
+            <div class="w-age">${s?s.n:''} · ${ageText(w.createdAt)}${w.note ? ' · ' + w.note : ''}</div>
+          </div>
+          <span class="w-status ${w.status}">${statusLabels[w.status] || w.status}</span>
+        </div>`;
+      }).join('') : '<p class="empty">Нет желаний' + (wishFilter !== 'all' ? ' в этой сфере' : '') + '</p>'}
+
+      <h4 style="margin-top:16px">Добавить желание</h4>
+      <div class="wish-add-row">
+        <input id="wishQuickText" placeholder="Чего хочется?">
+        <select id="wishQuickSect" style="width:auto;min-width:120px">
+          ${SECTORS.map(s => `<option value="${s.id}">${s.n}</option>`).join('')}
+        </select>
+        <button class="btn sm" id="wishQuickAdd">+</button>
+      </div>
+    </div>
+  `;
+
+  // Обработчики
+  container.querySelectorAll('.wish-filter-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      wishFilter = btn.dataset.sect;
+      renderWishListSection();
+    });
+  });
+
+  container.querySelectorAll('.wish-list-item').forEach(item => {
+    item.addEventListener('click', () => openEditWishModal(item.dataset.wish));
+  });
+
+  const quickAddBtn = document.getElementById('wishQuickAdd');
+  if(quickAddBtn){
+    quickAddBtn.addEventListener('click', () => {
+      const text = document.getElementById('wishQuickText').value.trim();
+      const sect = document.getElementById('wishQuickSect').value;
+      if(!text) return;
+      S.wishes.push({id:'w'+Date.now(), text, sect, status:'active', createdAt:Date.now(), note:''});
+      save();
+      renderWishMap();
+    });
+  }
 }
 
 function showWishModal(wishId){
@@ -913,34 +1126,110 @@ function showWishModal(wishId){
   if(!w) return;
   const s = SECTORS.find(x => x.id === w.sect);
   const m = document.getElementById('modalContent');
+
+  const statusLabels = { active:'Мечта', goal:'В цели', fulfilled:'Исполнено' };
+  const daysAlive = w.createdAt ? Math.floor((Date.now() - w.createdAt) / 864e5) : 0;
+  const ageText = daysAlive < 1 ? 'сегодня' : daysAlive === 1 ? '1 день' : daysAlive + ' дн.';
+
   m.innerHTML = `
     <div class="modal-handle"></div>
     <button class="modal-close" onclick="closeModal()">✕</button>
     <div style="text-align:center;margin-bottom:16px">
-      <div style="width:48px;height:48px;border-radius:12px;background:var(--bg);display:grid;place-items:center;margin:0 auto 12px;color:var(--accent)">
+      <div style="width:48px;height:48px;border-radius:12px;background:${w.status==='fulfilled'?'#6b7f6b':'var(--bg)'};display:grid;place-items:center;margin:0 auto 12px;color:${w.status==='fulfilled'?'#fff':'var(--accent)'}">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${ICONS[s?s.ic:'leaf']||''}</svg>
       </div>
       <h3>${w.text}</h3>
-      <div style="font-size:12px;color:var(--ink-soft)">${s?s.n:''}</div>
+      <div style="font-size:12px;color:var(--ink-soft)">${s?s.n:''} · ${statusLabels[w.status] || w.status} · живёт ${ageText}</div>
     </div>
     <div class="modal-actions">
-      <button class="btn" onclick="upgradeWish('${w.id}')">Превратить в цель</button>
+      ${w.status !== 'goal' ? '<button class="btn ghost" onclick="changeWishStatus(\''+w.id+'\',\'goal\')">→ В цель</button>' : ''}
+      ${w.status !== 'fulfilled' ? '<button class="btn ghost" onclick="changeWishStatus(\''+w.id+'\',\'fulfilled\')">✓ Исполнилось</button>' : ''}
+      ${w.status !== 'active' ? '<button class="btn ghost" onclick="changeWishStatus(\''+w.id+'\',\'active\')">↺ Вернуть</button>' : ''}
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="openEditWishModal(\'${w.id}\');closeModal()">Редактировать</button>
       <button class="btn ghost" onclick="closeModal()">Закрыть</button>
     </div>
   `;
   document.getElementById('modalOverlay').classList.add('on');
 }
 
-function upgradeWish(wishId){
+window.changeWishStatus = (wishId, newStatus) => {
   const w = S.wishes.find(x => x.id === wishId);
   if(!w) return;
-  S.goals.push({id:'g'+Date.now(),text:w.text,sect:w.sect,deadline:'',criterion:'',progress:0});
+  if(newStatus === 'goal'){
+    // Перенос в цели
+    S.goals.push({id:'g'+Date.now(), text:w.text, sect:w.sect, deadline:'', criterion:'', progress:0});
+    S.wishes = S.wishes.filter(x => x.id !== wishId);
+  } else {
+    w.status = newStatus;
+  }
+  save();
+  closeModal();
+  renderWishMap();
+};
+
+function openEditWishModal(wishId){
+  const w = S.wishes.find(x => x.id === wishId);
+  if(!w) return;
+  const m = document.getElementById('modalContent');
+  const daysAlive = w.createdAt ? Math.floor((Date.now() - w.createdAt) / 864e5) : 0;
+  const ageText = daysAlive < 1 ? 'сегодня' : daysAlive === 1 ? '1 день' : daysAlive + ' дн.';
+
+  m.innerHTML = `
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>Редактировать желание</h3>
+    <div class="hint" style="margin-bottom:10px">Живёт ${ageText} · Статус: ${w.status}</div>
+    <label class="hint">Текст желания</label>
+    <input id="editWishText" value="${w.text.replace(/"/g,'&quot;')}" style="margin:6px 0 10px">
+    <label class="hint">Сфера</label>
+    <select id="editWishSect" style="margin-bottom:10px">
+      ${SECTORS.map(s=>`<option value="${s.id}" ${s.id===w.sect?'selected':''}>${s.n}</option>`).join('')}
+    </select>
+    <label class="hint">Заметка (необязательно)</label>
+    <textarea id="editWishNote" placeholder="Детали, почему это важно…" style="margin-bottom:10px">${w.note || ''}</textarea>
+    <label class="hint">Статус</label>
+    <div class="toggle-group" id="editWishStatusToggle" style="margin-bottom:14px">
+      <button class="${w.status==='active'?'on':''}" data-val="active">Мечта</button>
+      <button class="${w.status==='goal'?'on':''}" data-val="goal">В цели</button>
+      <button class="${w.status==='fulfilled'?'on':''}" data-val="fulfilled">Исполнено</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="saveEditWish('${w.id}')">Сохранить</button>
+      <button class="btn ghost" onclick="deleteWish('${w.id}')">Удалить</button>
+    </div>
+  `;
+  document.getElementById('modalOverlay').classList.add('on');
+  document.querySelectorAll('#editWishStatusToggle button').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('#editWishStatusToggle button').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+    };
+  });
+}
+
+window.saveEditWish = (wishId) => {
+  const w = S.wishes.find(x => x.id === wishId);
+  if(!w) return;
+  const text = document.getElementById('editWishText').value.trim();
+  if(!text){alert('Введи текст желания');return;}
+  w.text = text;
+  w.sect = document.getElementById('editWishSect').value;
+  w.note = document.getElementById('editWishNote').value.trim();
+  w.status = document.querySelector('#editWishStatusToggle button.on').dataset.val;
+  save();
+  closeModal();
+  renderWishMap();
+};
+
+window.deleteWish = (wishId) => {
+  if(!confirm('Удалить это желание?')) return;
   S.wishes = S.wishes.filter(x => x.id !== wishId);
   save();
   closeModal();
   renderWishMap();
-  renderGoals();
-}
+};
 
 function renderTracker(){
  let hm='';for(let i=13;i>=0;i--){const dt=new Date();dt.setDate(dt.getDate()-i);const ds=dt.toDateString();const h=S.history[ds];let cls='cell';if(h){const r=h.done/h.total;if(r>=.8)cls+=' d3';else if(r>=.5)cls+=' d2';else if(r>=.25)cls+=' d1';}hm+=`<div class="${cls}" title="${ds}: ${h?h.done+'/'+h.total:'—'}"></div>`;}
@@ -1043,11 +1332,11 @@ document.getElementById('addGoalBtn').onclick=()=>{const t=document.getElementBy
 function renderWishes(){
  document.getElementById('wishSect').innerHTML=SECTORS.map(s=>`<option value="${s.id}">${s.n}</option>`).join('');
  document.getElementById('wishCount').textContent=S.wishes.length;
- document.getElementById('wishList').innerHTML=S.wishes.length?S.wishes.map(w=>{const s=SECTORS.find(x=>x.id===w.sect);return `<div class="item"><div class="item-head"><div style="width:28px;color:var(--ink-soft)">${icon(s?s.ic:'leaf')}</div><div class="item-grow"><div class="item-text">${w.text}</div><div class="item-meta">${s?s.n:''}</div></div></div><div class="item-actions"><button class="item-btn" data-upgrade-wish="${w.id}">→ Цель</button><button class="item-btn" data-del-wish="${w.id}" style="color:#7a6b8a">Удалить</button></div></div>`;}).join(''):'<div class="card empty"><h3>Нет желаний</h3><p>Добавьте сырые мысли</p></div>';
- document.querySelectorAll('[data-upgrade-wish]').forEach(b=>b.onclick=()=>{const id=b.dataset.upgradeWish;const w=S.wishes.find(x=>x.id===id);S.goals.push({id:'g'+Date.now(),text:w.text,sect:w.sect,deadline:'',criterion:'',progress:0});S.wishes=S.wishes.filter(x=>x.id!==id);save();renderWishes();renderGoals();});
- document.querySelectorAll('[data-del-wish]').forEach(b=>b.onclick=()=>{const id=b.dataset.delWish;if(confirm('Удалить?')){S.wishes=S.wishes.filter(x=>x.id!==id);save();renderWishes();}});
+ document.getElementById('wishList').innerHTML=S.wishes.length?S.wishes.map(w=>{const s=SECTORS.find(x=>x.id===w.sect);return `<div class="item"><div class="item-head"><div style="width:28px;color:var(--ink-soft)">${icon(s?s.ic:'leaf')}</div><div class="item-grow"><div class="item-text">${w.text}</div><div class="item-meta">${s?s.n:''} · ${w.status==='fulfilled'?'✓ Исполнено':w.status==='goal'?'В цели':'Мечта'}</div></div></div><div class="item-actions"><button class="item-btn" data-edit-wish="${w.id}">Редактировать</button><button class="item-btn" data-del-wish="${w.id}" style="color:#7a6b8a">Удалить</button></div></div>`;}).join(''):'<div class="card empty"><h3>Нет желаний</h3><p>Добавьте сырые мысли</p></div>';
+ document.querySelectorAll('[data-edit-wish]').forEach(b=>b.onclick=()=>openEditWishModal(b.dataset.editWish));
+ document.querySelectorAll('[data-del-wish]').forEach(b=>b.onclick=()=>{const id=b.dataset.delWish;if(confirm('Удалить?')){S.wishes=S.wishes.filter(x=>x.id!==id);save();renderWishes();renderWishMap();}});
 }
-document.getElementById('addWishBtn').onclick=()=>{const t=document.getElementById('wishText').value.trim();if(!t)return;S.wishes.push({id:'w'+Date.now(),text:t,sect:document.getElementById('wishSect').value});document.getElementById('wishText').value='';save();renderWishes();};
+document.getElementById('addWishBtn').onclick=()=>{const t=document.getElementById('wishText').value.trim();if(!t)return;S.wishes.push({id:'w'+Date.now(),text:t,sect:document.getElementById('wishSect').value,status:'active',createdAt:Date.now(),note:''});document.getElementById('wishText').value='';save();renderWishes();renderWishMap();};
 
 function renderReflect(){renderDiary();renderSummaries();renderRewards();}
 function renderDiary(){
@@ -1090,13 +1379,16 @@ function showPaywall(feature, title, description) {
       </div>
       <h3>${title}</h3>
       <p>${description}</p>
-      <div class="price">299 ₽<span style="font-size:14px;font-weight:400">/мес</span></div>
-      <div class="price-sub">или 2 490 ₽/год (экономия 30%)</div>
       <ul class="paywall-features">
         ${list.map(f => `<li>${f}</li>`).join('')}
       </ul>
-      <button class="btn pro" onclick="showUpgradeModal()">Перейти на PRO</button>
-      <p class="hint" style="margin-top:12px">Напиши в Telegram @romanistka для подключения</p>
+      <button class="btn pro" onclick="showUpgradeModal()">Подключить тариф</button>
+      <button class="btn ghost" onclick="showTariffComparison()" style="margin-top:8px">📊 Сравнить тарифы</button>
+      <p class="paywall-contact">
+        Telegram: <a href="https://t.me/romanistkasecret_bot" target="_blank">@romanistkasecret_bot</a><br>
+        Почта: <a href="mailto:romanistka.secret@yandex.ru">romanistka.secret@yandex.ru</a><br>
+        С темой: «Хочу Карту жизни. Тариф такой-то»
+      </p>
     </div>
   `;
 }
@@ -1157,13 +1449,13 @@ function updatePlanInfo() {
   planInfo.innerHTML = `
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
       <span class="profile-plan-badge ${planClass}">${planName}${isAdmin() ? ' · Админ' : ''}</span>
-      ${userPlan === 'free' && !isAdmin() ? '<button class="btn sm pro" onclick="showUpgradeModal()" style="width:auto">Перейти на PRO</button>' : ''}
+      ${userPlan === 'free' && !isAdmin() ? '<button class="btn sm pro" onclick="showTariffComparison()" style="width:auto">Сравнить тарифы</button>' : ''}
     </div>
     <div class="hint">
       ${isAdmin() ? 'Полный доступ ко всем разделам (администратор).' :
-        userPlan === 'free' ? 'Базовые функции. PRO открывает Диагностику, Базу знаний и Программу наставника.' : 
-        userPlan === 'pro' ? 'Все функции разблокированы. Спасибо за поддержку!' : 
-        'Максимальный доступ + персональные рекомендации.'}
+        userPlan === 'free' ? 'Базовые функции. PRO открывает Диагностику и Базу знаний, Premium — ещё и Программу наставника.' :
+        userPlan === 'pro' ? 'Все функции разблокированы, кроме Программы наставника.' :
+        'Максимальный доступ ко всем разделам.'}
     </div>
   `;
 }

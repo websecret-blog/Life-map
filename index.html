@@ -220,6 +220,10 @@ textarea{min-height:70px;resize:vertical}
 .wish-add-row{display:flex;gap:8px;margin-top:12px}
 .wish-add-row input{flex:1;margin:0}
 .wish-add-row button{width:auto;padding:10px 16px}
+.star-filter-row{display:flex;gap:6px;justify-content:center;margin:12px 0 4px;flex-wrap:wrap}
+.star-filter-chip{padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#c8bfb5;font-size:11px;font-weight:500;cursor:pointer;transition:.15s;font-family:inherit}
+.star-filter-chip:hover{background:rgba(255,255,255,.1)}
+.star-filter-chip.on{background:#8a7a5a;color:#fff;border-color:#8a7a5a}
 .paywall-card{background:linear-gradient(135deg,#f4efe8 0%,#e8e0d4 100%);border:1px solid var(--line);border-radius:16px;padding:28px 22px;text-align:center;margin-bottom:8px}
 .paywall-card .lock-icon{width:56px;height:56px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;margin:0 auto 14px}
 .paywall-card .lock-icon svg{width:28px;height:28px;stroke-width:1.5}
@@ -230,22 +234,25 @@ textarea{min-height:70px;resize:vertical}
 .paywall-features li::before{content:'✓';position:absolute;left:0;color:var(--accent);font-weight:600}
 .paywall-contact{font-size:12px;color:var(--ink-soft);margin-top:12px;line-height:1.6}
 .paywall-contact a{color:var(--accent);text-decoration:none;font-weight:500}
-/* Таблица тарифов */
-.tariff-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:12px}
-.tariff-table th,.tariff-table td{padding:10px 8px;text-align:center;border-bottom:1px solid var(--line)}
-.tariff-table th{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-soft)}
-.tariff-table th.free-h{color:#7a7068}
-.tariff-table th.pro-h{color:#b8902a}
-.tariff-table th.premium-h{color:#7a6b8a}
-.tariff-table td:first-child{text-align:left;font-weight:500;color:var(--ink)}
-.tariff-table .check{color:#6b7f6b;font-size:16px}
-.tariff-table .cross{color:#a89f95;font-size:16px}
-.tariff-table tr.highlight{background:rgba(212,168,67,.08)}
-.tariff-cta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px}
-.tariff-cta .btn{font-size:11px;padding:10px 8px}
-.tariff-cta .btn.ghost{color:var(--ink)}
+/* Тарифные карточки */
+.tariff-cards{display:grid;grid-template-columns:1fr;gap:12px;margin:16px 0}
+.tariff-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;position:relative}
+.tariff-card.featured{border:2px solid var(--accent);background:linear-gradient(135deg,#fdfbf7 0%,#f4efe8 100%)}
+.tariff-card.featured::before{content:'Популярный';position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;font-size:10px;font-weight:600;padding:3px 12px;border-radius:999px;text-transform:uppercase;letter-spacing:.06em}
+.tariff-card.premium-card{border-color:#7a6b8a}
+.tariff-card h4{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;margin-bottom:4px}
+.tariff-card .t-desc{font-size:11px;color:var(--ink-soft);margin-bottom:12px}
+.tariff-card ul{list-style:none;padding:0;margin:0}
+.tariff-card li{font-size:12px;color:var(--ink);padding:5px 0;display:flex;align-items:center;gap:8px;line-height:1.4}
+.tariff-card li .t-check{color:#6b7f6b;font-weight:700;flex-shrink:0}
+.tariff-card li .t-cross{color:#a89f95;font-weight:700;flex-shrink:0}
+.tariff-card li.disabled{color:#a89f95}
+.tariff-cta{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.tariff-cta .btn{font-size:12px}
 .tariff-cta .btn.pro{background:linear-gradient(135deg,#d4a843,#b8902a)}
 .tariff-cta .btn.prem{background:linear-gradient(135deg,#7a6b8a,#5a4b6a)}
+.tariff-contact{font-size:12px;color:var(--ink-soft);margin-top:14px;line-height:1.6}
+.tariff-contact a{color:var(--accent);text-decoration:none;font-weight:500}
 </style>
 </head>
 <body>
@@ -290,6 +297,11 @@ textarea{min-height:70px;resize:vertical}
         <div class="star-map-wrap">
           <button class="help-btn dark" onclick="showOnb('wmap')" title="Как читать карту желаний">?</button>
           <svg class="star-map-svg" id="starMap" viewBox="0 0 400 400"></svg>
+          <div class="star-filter-row" id="starFilterRow">
+            <button class="star-filter-chip on" data-filter="all">Все</button>
+            <button class="star-filter-chip" data-filter="active">Мечта</button>
+            <button class="star-filter-chip" data-filter="fulfilled">Исполнено</button>
+          </div>
           <div class="star-map-legend" id="starMapLegend"></div>
         </div>
       </div>
@@ -366,51 +378,24 @@ textarea{min-height:70px;resize:vertical}
       <div class="sec"><div class="sec-head"><h2>Желания</h2><span class="link" id="wishCount">0</span></div><div id="wishList"></div></div>
     </div>
   </section>
-  <section class="panel" data-p="reflect">
-    <div class="seg" data-group="reflect">
-      <button class="on" data-s="diary">Дневник</button>
-      <button data-s="summary">Итоги</button>
-      <button data-s="rewards">Награды</button>
-    </div>
-    <div class="sub on" data-s="diary">
-      <div class="card" style="position:relative">
-        <button class="help-btn" onclick="showOnb('diary')" title="Как вести дневник">?</button>
-        <textarea id="dText" placeholder="Инсайт, наблюдение…"></textarea>
-        <div class="grid2" style="margin-top:8px"><select id="dSect"></select><input id="dReward" placeholder="Награда себе"></div>
-        <button class="btn" id="dAdd" style="margin-top:10px">Сохранить запись</button>
-      </div>
-      <div class="sec"><div class="sec-head"><h2>Записи</h2><span class="link" id="dCount">0</span></div><div id="dList"></div></div>
-    </div>
-    <div class="sub" data-s="summary">
-      <div class="card" style="position:relative">
-        <button class="help-btn" onclick="showOnb('summary')" title="Как писать итоги">?</button>
-        <textarea id="sText" placeholder="Что изменилось?"></textarea>
-        <div class="grid2" style="margin-top:8px"><select id="sPeriod"><option value="week">Неделя</option><option value="month">Месяц</option></select><input id="sDate" type="date"></div>
-        <button class="btn" id="sAdd" style="margin-top:10px">Сохранить итог</button>
-      </div>
-      <div class="sec"><div class="sec-head"><h2>Итоги</h2></div><div id="sList"></div></div>
-    </div>
-    <div class="sub" data-s="rewards">
-      <div class="card" style="position:relative">
-        <button class="help-btn" onclick="showOnb('rewards')" title="Как записывать награды">?</button>
-        <input id="rText" placeholder="Чем себя порадовала?">
-        <button class="btn" id="rAdd" style="margin-top:10px">Добавить награду</button>
-      </div>
-      <div class="sec"><div class="sec-head"><h2>Награды</h2><span class="link" id="rCount">0</span></div><div id="rList"></div></div>
-    </div>
+  <section class="panel" data-p="programs">
+    <div id="programsContent"></div>
   </section>
   <section class="panel" data-p="diag">
-    <div id="diagContent"></div>
+    <div class="seg" data-group="diag">
+      <button class="on" data-s="tests">Тесты</button>
+      <button data-s="tools">Инструменты</button>
+    </div>
+    <div class="sub on" data-s="tests" id="diagTests"></div>
+    <div class="sub" data-s="tools" id="diagTools"></div>
   </section>
   <section class="panel" data-p="base">
     <div class="seg" data-group="base">
-      <button class="on" data-s="knowledge">Знания</button>
-      <button data-s="tools">Инструменты</button>
-      <button data-s="program">Программа</button>
+      <button class="on" data-s="guides">Гайды</button>
+      <button data-s="advice">Советы</button>
     </div>
-    <div class="sub on" data-s="knowledge" id="baseKnowledge"></div>
-    <div class="sub" data-s="tools" id="baseTools"></div>
-    <div class="sub" data-s="program" id="baseProgram"></div>
+    <div class="sub on" data-s="guides" id="baseGuides"></div>
+    <div class="sub" data-s="advice" id="baseAdvice"></div>
   </section>
   <section class="panel" data-p="me">
     <div class="sec"><div class="sec-head"><h2>Профиль</h2></div>
@@ -429,7 +414,7 @@ textarea{min-height:70px;resize:vertical}
         <div class="profile-link" onclick="openPasswordModal()">Сменить пароль <span class="arrow">›</span></div>
         <div class="profile-link danger" onclick="openDeleteModal()">Удалить аккаунт <span class="arrow">›</span></div>
         <div class="profile-link" onclick="doLogout()">Выйти из аккаунта <span class="arrow">›</span></div>
-        <div class="app-footer">v1.2 · Карта жизни</div>
+        <div class="app-footer">v1.3 · Карта жизни</div>
       </div>
     </div>
   </section>
@@ -437,9 +422,10 @@ textarea{min-height:70px;resize:vertical}
 <div class="tabs" id="mainTabs" style="display:none">
   <div class="tab on" data-t="state"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></div><div class="lbl">Состояние</div></div>
   <div class="tab" data-t="plan"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><div class="lbl">План</div></div>
-  <div class="tab" data-t="reflect"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div><div class="lbl">Рефлексия</div></div>
+  <div class="tab" data-t="programs" id="tabPrograms"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><div class="lbl">Программы</div></div>
   <div class="tab" data-t="diag" id="tabDiag"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div class="lbl">Диагностика</div></div>
-  <div class="tab" data-t="base" id="tabBase"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><div class="lbl">База</div></div>
+  <div class="tab" data-t="base" id="tabBase"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div><div class="lbl">База</div></div>
+  <div class="tab" data-t="me"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div class="lbl">Профиль</div></div>
 </div>
 <div class="onb-overlay" id="onbOverlay">
   <div class="onb-card">
@@ -512,7 +498,7 @@ const ICONS={
 function icon(n){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor">${ICONS[n]||''}</svg>`;}
 const FUEL_LABELS={endorphin:'Эндорфин',dopamine:'Дофамин',oxytocin:'Окситоцин',cortisol:'Кортизол',adrenaline:'Адреналин'};
 const FUEL_COLORS={endorphin:'#6b7f6b',dopamine:'#4a9a8a',oxytocin:'#7a9ab8',cortisol:'#c47a5a',adrenaline:'#8a5a5a'};
-const KEY='space_v53';
+const KEY='space_v54';
 let activeFilter='all';
 let onbStep=0;
 let currentOnbKey='wheel';
@@ -522,6 +508,7 @@ let userPlan = 'free';
 let saveDebounce = null;
 let appReady = false;
 let wishFilter = 'all';
+let starFilter = 'all';
 
 // === АДМИН ===
 const ADMIN_UID = 'Ky8RVPWU6RcnvMN8awqFuWxskvr1';
@@ -529,9 +516,9 @@ function isAdmin() { return userId === ADMIN_UID; }
 
 // === PAYWALL ===
 const PLAN_ACCESS = {
-  free:    ['wheel','wmap','tracker','actions','habits','goals','wishes','diary','summary','rewards'],
-  pro:     ['wheel','wmap','tracker','actions','habits','goals','wishes','diary','summary','rewards','diag','base','mentor'],
-  premium: ['wheel','wmap','tracker','actions','habits','goals','wishes','diary','summary','rewards','diag','base','mentor','program']
+  free:    ['wheel','wmap','tracker','actions','habits','goals','wishes'],
+  pro:     ['wheel','wmap','tracker','actions','habits','goals','wishes','diag','base','mentor'],
+  premium: ['wheel','wmap','tracker','actions','habits','goals','wishes','diag','base','mentor','programs']
 };
 
 function hasAccess(feature) {
@@ -540,11 +527,11 @@ function hasAccess(feature) {
 }
 
 function showPaywallModal(feature) {
-  const titles = { diag:'Диагностика', base:'База знаний', program:'Программа наставника' };
+  const titles = { diag:'Диагностика', base:'База знаний', programs:'Программы' };
   const descriptions = {
-    diag: 'Тесты, отчёты и персональные рекомендации для глубокой работы с собой.',
-    base: 'Гайды, уроки и практики от наставника для каждой сферы жизни.',
-    program: '7-модульная программа трансформации с домашними заданиями.'
+    diag: 'Тесты, отчёты и инструменты для глубокой работы с собой.',
+    base: 'Гайды и персональные советы от наставника.',
+    programs: 'Дневник, итоги, награды и программа наставника.'
   };
   const m = document.getElementById('modalContent');
   m.innerHTML = `
@@ -554,18 +541,15 @@ function showPaywallModal(feature) {
       <div style="width:56px;height:56px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;margin:0 auto 14px">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
       </div>
-      <h3>${titles[feature] || 'PRO-раздел'}</h3>
-      <p class="hint" style="margin-bottom:16px">${descriptions[feature] || 'Этот раздел доступен в тарифе PRO.'}</p>
+      <h3>${titles[feature] || 'Платный раздел'}</h3>
+      <p class="hint" style="margin-bottom:16px">${descriptions[feature] || 'Этот раздел доступен в платном тарифе.'}</p>
     </div>
-    <div style="background:var(--bg);border-radius:12px;padding:16px;margin-bottom:16px">
-      <p style="font-size:13px;color:var(--ink-soft);margin-bottom:12px">Чтобы подключить тариф, напиши нам:</p>
-      <p style="font-size:14px;line-height:1.7;color:var(--ink)">
-        Telegram: <a href="https://t.me/romanistkasecret_bot" target="_blank" style="color:var(--accent);font-weight:500">@romanistkasecret_bot</a><br>
-        Почта: <a href="mailto:romanistka.secret@yandex.ru" style="color:var(--accent);font-weight:500">romanistka.secret@yandex.ru</a>
-      </p>
-      <p class="hint" style="margin-top:10px">С темой: «Хочу Карту жизни. Тариф такой-то»</p>
-    </div>
-    <button class="btn ghost" onclick="showTariffComparison()" style="margin-bottom:8px">📊 Сравнить тарифы</button>
+    <button class="btn ghost" onclick="showTariffComparison();closeModal()" style="margin-bottom:8px">
+      <span style="display:inline-flex;align-items:center;gap:6px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        Тарифы
+      </span>
+    </button>
     <button class="btn" onclick="closeModal()">Понятно</button>
   `;
   document.getElementById('modalOverlay').classList.add('on');
@@ -583,7 +567,12 @@ function showUpgradeModal() {
       Почта: <a href="mailto:romanistka.secret@yandex.ru" style="color:var(--accent);font-weight:500">romanistka.secret@yandex.ru</a>
     </p>
     <p class="hint" style="margin-bottom:14px">Напиши: «Хочу Карту жизни. Тариф такой-то» (Free / PRO / Premium)</p>
-    <button class="btn ghost" onclick="showTariffComparison()" style="margin-bottom:8px">📊 Сравнить тарифы</button>
+    <button class="btn ghost" onclick="showTariffComparison()" style="margin-bottom:8px">
+      <span style="display:inline-flex;align-items:center;gap:6px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        Тарифы
+      </span>
+    </button>
     <button class="btn" onclick="closeModal()">Понятно</button>
   `;
   document.getElementById('modalOverlay').classList.add('on');
@@ -591,42 +580,68 @@ function showUpgradeModal() {
 
 function showTariffComparison() {
   const m = document.getElementById('modalContent');
-  const rows = [
-    ['Колесо баланса','✓','✓','✓'],
-    ['Карта желаний','✓','✓','✓'],
-    ['Трекер привычек','✓','✓','✓'],
-    ['Действия, цели, желания','✓','✓','✓'],
-    ['Дневник и рефлексия','✓','✓','✓'],
-    ['Диагностика и тесты','✗','✓','✓'],
-    ['База знаний (гайды)','✗','✓','✓'],
-    ['Инструменты (SMART, HARD…)','✗','✓','✓'],
-    ['Программа наставника (7 модулей)','✗','✗','✓'],
-    ['Совет наставника','✗','✓','✓'],
-    ['Экспорт отчётов','✗','✓','✓'],
-    ['Приоритетная поддержка','✗','✗','✓'],
-  ];
   m.innerHTML = `
     <div class="modal-handle"></div>
     <button class="modal-close" onclick="closeModal()">✕</button>
-    <h3 style="text-align:center">Сравнение тарифов</h3>
-    <p class="hint" style="text-align:center;margin-bottom:14px">Выбери уровень доступа, который подходит тебе</p>
-    <table class="tariff-table">
-      <thead>
-        <tr><th></th><th class="free-h">Free</th><th class="pro-h">PRO</th><th class="premium-h">Premium</th></tr>
-      </thead>
-      <tbody>
-        ${rows.map((r,i) => `<tr class="${i===5?'highlight':''}"><td>${r[0]}</td><td>${r[1]==='✓'?'<span class="check">✓</span>':'<span class="cross">✗</span>'}</td><td>${r[2]==='✓'?'<span class="check">✓</span>':'<span class="cross">✗</span>'}</td><td>${r[3]==='✓'?'<span class="check">✓</span>':'<span class="cross">✗</span>'}</td></tr>`).join('')}
-      </tbody>
-    </table>
-    <p class="hint" style="text-align:center;margin-bottom:14px">Для подключения напиши:</p>
-    <p style="text-align:center;font-size:13px;line-height:1.7;color:var(--ink);margin-bottom:14px">
-      Telegram: <a href="https://t.me/romanistkasecret_bot" target="_blank" style="color:var(--accent);font-weight:500">@romanistkasecret_bot</a><br>
-      Почта: <a href="mailto:romanistka.secret@yandex.ru" style="color:var(--accent);font-weight:500">romanistka.secret@yandex.ru</a>
+    <h3 style="text-align:center">Тарифы</h3>
+    <p class="hint" style="text-align:center;margin-bottom:16px">Выбери уровень доступа</p>
+    <div class="tariff-cards">
+      <div class="tariff-card">
+        <h4>Free</h4>
+        <div class="t-desc">Базовые инструменты</div>
+        <ul>
+          <li><span class="t-check">✓</span> Колесо баланса</li>
+          <li><span class="t-check">✓</span> Карта желаний</li>
+          <li><span class="t-check">✓</span> Трекер привычек</li>
+          <li><span class="t-check">✓</span> Действия, цели, желания</li>
+          <li class="disabled"><span class="t-cross">✗</span> Диагностика и тесты</li>
+          <li class="disabled"><span class="t-cross">✗</span> База знаний</li>
+          <li class="disabled"><span class="t-cross">✗</span> Программы наставника</li>
+        </ul>
+      </div>
+      <div class="tariff-card featured">
+        <h4>PRO</h4>
+        <div class="t-desc">Для глубокой работы</div>
+        <ul>
+          <li><span class="t-check">✓</span> Всё из Free</li>
+          <li><span class="t-check">✓</span> Диагностика и тесты</li>
+          <li><span class="t-check">✓</span> Инструменты (SMART, HARD…)</li>
+          <li><span class="t-check">✓</span> Гайды по 12 сферам</li>
+          <li><span class="t-check">✓</span> Советы наставника</li>
+          <li class="disabled"><span class="t-cross">✗</span> Программы наставника</li>
+          <li class="disabled"><span class="t-cross">✗</span> Дневник и рефлексия</li>
+        </ul>
+      </div>
+      <div class="tariff-card premium-card">
+        <h4>Premium</h4>
+        <div class="t-desc">Полная трансформация</div>
+        <ul>
+          <li><span class="t-check">✓</span> Всё из PRO</li>
+          <li><span class="t-check">✓</span> 7 модулей программы</li>
+          <li><span class="t-check">✓</span> Дневник и рефлексия</li>
+          <li><span class="t-check">✓</span> Итоги и награды</li>
+          <li><span class="t-check">✓</span> Приоритетная поддержка</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tariff-cta">
+      <button class="btn ghost" onclick="contactSupport('Free')">Выбрать Free</button>
+      <button class="btn pro" onclick="contactSupport('PRO')">Выбрать PRO</button>
+      <button class="btn prem" onclick="contactSupport('Premium')">Выбрать Premium</button>
+    </div>
+    <p class="tariff-contact" style="text-align:center">
+      Telegram: <a href="https://t.me/romanistkasecret_bot" target="_blank">@romanistkasecret_bot</a><br>
+      Почта: <a href="mailto:romanistka.secret@yandex.ru">romanistka.secret@yandex.ru</a><br>
+      С темой: «Хочу Карту жизни. Тариф такой-то»
     </p>
-    <p class="hint" style="text-align:center">С темой: «Хочу Карту жизни. Тариф такой-то»</p>
   `;
   document.getElementById('modalOverlay').classList.add('on');
 }
+
+window.contactSupport = (plan) => {
+  const msg = encodeURIComponent(`Хочу Карту жизни. Тариф ${plan}.`);
+  window.open(`https://t.me/romanistkasecret_bot?text=${msg}`, '_blank');
+};
 
 const ONBOARDS = {
   wheel: [
@@ -637,7 +652,8 @@ const ONBOARDS = {
   ],
   wmap: [
     {tag:'Карта',title:'Звёздное небо желаний',text:'Каждое желание — звезда на карте. Где желаний больше — там ярче созвездие. Где ноль — слепая зона, сфера заблокирована. Это показывает, где ты не разрешаешь себе мечтать.'},
-    {tag:'Звёзды',title:'Как читать карту',text:'Нажми на звезду, чтобы увидеть текст желания. Можно превратить в цель или отметить как исполненное. Исполненные желания становятся золотыми.'},
+    {tag:'Звёзды',title:'Как читать карту',text:'Нажми на звезду, чтобы увидеть текст желания. Можно превратить в цель или отметить как исполненное. Исполненные желания — зелёные звёзды в том же секторе.'},
+    {tag:'Фильтр',title:'Фильтр на карте',text:'Переключай между «Все», «Мечта» и «Исполнено», чтобы видеть только нужные желания. Это помогает отслеживать прогресс.'},
     {tag:'Список',title:'Список и сферы',text:'Под картой — полный список желаний с фильтрацией по сферам. Нажми на сферу, чтобы увидеть только её желания. Клик по желанию — редактирование.'},
     {tag:'Слепые зоны',title:'Где нет желаний',text:'Пустые секторы — сферы, где ты не мечтала. Начни с них: запиши хотя бы одно желание в каждую пустую сферу. Это первый шаг к наполнению жизни.'},
   ],
@@ -685,7 +701,7 @@ const ONBOARDS = {
   ],
 };
 
-let S=fresh(),curTab='state',curSub={state:'wheel',plan:'actions',reflect:'diary',base:'knowledge'};
+let S=fresh(),curTab='state',curSub={state:'wheel',plan:'actions',programs:'diary',diag:'tests',base:'guides'};
 
 function fresh(){
  const sec={};SECTORS.forEach(s=>sec[s.id]={sign:'empty',score:0,dominantFuel:null});
@@ -710,7 +726,6 @@ function fresh(){
   diary:[],summaries:[],rewards:[],history:{},today:new Date().toDateString(),onbDone:{}};
 }
 
-// Миграция старых желаний
 function migrateWishes(){
   if(!S.wishes) S.wishes = [];
   S.wishes.forEach(w => {
@@ -750,8 +765,10 @@ function hideApp(){
 function updateTabLocks() {
   const diagTab = document.getElementById('tabDiag');
   const baseTab = document.getElementById('tabBase');
+  const progTab = document.getElementById('tabPrograms');
   if(diagTab) diagTab.classList.toggle('locked', !hasAccess('diag'));
   if(baseTab) baseTab.classList.toggle('locked', !hasAccess('base'));
+  if(progTab) progTab.classList.toggle('locked', !hasAccess('programs'));
 }
 
 function todayStr(){return new Date().toDateString();}
@@ -773,11 +790,12 @@ function getVerdict(score){
   return{label:'Высокий баланс энергии',cls:'verdict-high'};
 }
 
-const TITLES={state:'Состояние',plan:'План',reflect:'Рефлексия',diag:'Диагностика',base:'База',me:'Профиль'};
+const TITLES={state:'Состояние',plan:'План',programs:'Программы',diag:'Диагностика',base:'База',me:'Профиль'};
 
 function go(t){
   if(t === 'diag' && !hasAccess('diag')) { showPaywallModal('diag'); return; }
   if(t === 'base' && !hasAccess('base')) { showPaywallModal('base'); return; }
+  if(t === 'programs' && !hasAccess('programs')) { showPaywallModal('programs'); return; }
   curTab=t;show();
 }
 
@@ -788,7 +806,7 @@ function show(){
  document.getElementById('headerTitle').textContent=TITLES[curTab]||'Состояние';
  if(curTab==='state')renderState();
  if(curTab==='plan')renderPlan();
- if(curTab==='reflect')renderReflect();
+ if(curTab==='programs')renderPrograms();
  if(curTab==='diag')renderDiag();
  if(curTab==='base')renderBase();
  if(curTab==='me')renderMe();
@@ -801,6 +819,7 @@ document.querySelectorAll('.seg').forEach(seg=>{
   const panel=document.querySelector(`.panel[data-p="${g}"]`);
   panel.querySelectorAll('.sub').forEach(s=>s.classList.toggle('on',s.dataset.s===b.dataset.s));
   if(g==='base') renderBase();
+  if(g==='diag') renderDiag();
   if(g==='state' && b.dataset.s==='wmap') renderWishMap();
  });
 });
@@ -926,15 +945,24 @@ function openSectorModal(sectId){
 }
 function closeSectorModal(){document.getElementById('sectorModal').classList.remove('on');}
 
-// === ЗВЁЗДНАЯ КАРТА ЖЕЛАНИЙ (обновлённая) ===
+// === ЗВЁЗДНАЯ КАРТА ЖЕЛАНИЙ (с фильтром и группировкой) ===
 function renderWishMap(){
   migrateWishes();
   const by = {};
   SECTORS.forEach(s => by[s.id] = S.wishes.filter(w => w.sect === s.id));
-  const totalWishes = S.wishes.filter(w => w.status !== 'fulfilled').length;
+
+  // Фильтрация для карты
+  const mapWishes = starFilter === 'all'
+    ? S.wishes
+    : S.wishes.filter(w => w.status === starFilter);
+
+  const byForMap = {};
+  SECTORS.forEach(s => byForMap[s.id] = mapWishes.filter(w => w.sect === s.id));
+
+  const activeWishes = S.wishes.filter(w => w.status !== 'fulfilled').length;
   const fulfilledWishes = S.wishes.filter(w => w.status === 'fulfilled').length;
-  const emptySectors = SECTORS.filter(s => by[s.id].filter(w=>w.status!=='fulfilled').length === 0);
-  const brightSectors = SECTORS.filter(s => by[s.id].filter(w=>w.status!=='fulfilled').length >= 3);
+  const emptySectors = SECTORS.filter(s => byForMap[s.id].filter(w=>w.status!=='fulfilled').length === 0 && starFilter !== 'fulfilled');
+  const brightSectors = SECTORS.filter(s => byForMap[s.id].filter(w=>w.status!=='fulfilled').length >= 3);
 
   const cx = 200, cy = 200, R = 140;
   const angleStep = 360 / 12;
@@ -954,21 +982,23 @@ function renderWishMap(){
   SECTORS.forEach((s, i) => {
     const angle = i * angleStep;
     const midAngle = angle + angleStep / 2;
-    const wishes = by[s.id];
-    const activeWishes = wishes.filter(w => w.status !== 'fulfilled');
-    const isEmpty = activeWishes.length === 0;
+    const wishes = byForMap[s.id];
+    const activeW = wishes.filter(w => w.status !== 'fulfilled');
+    const fulfilledW = wishes.filter(w => w.status === 'fulfilled');
+    const isEmpty = activeW.length === 0 && (starFilter === 'all' || starFilter === 'active');
 
     const textR = R - 22;
     const [tx,ty] = polar(cx, cy, textR, midAngle);
     const fontSize = s.n.length > 10 ? 6 : (s.n.length > 7 ? 7 : 8);
     svg += `<text x="${tx}" y="${ty+3}" text-anchor="middle" font-size="${fontSize}" fill="#c8bfb5" font-family="Inter" font-weight="500">${s.n}</text>`;
 
-    if(isEmpty){
+    if(isEmpty && starFilter !== 'fulfilled'){
       const iconR = R + 22;
       const [ix,iy] = polar(cx, cy, iconR, midAngle);
       svg += `<g transform="translate(${ix-7},${iy-7})" style="opacity:0.35;color:#5a5068"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${ICONS[s.ic]||''}</svg></g>`;
     } else {
-      activeWishes.forEach((w, j) => {
+      // Мечты — жёлтые звёзды внутри сектора
+      activeW.forEach((w, j) => {
         const starR = 50 + (j % 3) * 25;
         const jitter = (j * 17) % 16 - 8;
         const starAngle = midAngle + jitter;
@@ -977,20 +1007,22 @@ function renderWishMap(){
         svg += `<circle cx="${sx}" cy="${sy}" r="${size*2}" fill="#d4a843" opacity="0.15"/>`;
         svg += `<circle cx="${sx}" cy="${sy}" r="${size}" fill="#f4d98a" style="cursor:pointer" onclick="showWishModal('${w.id}')"/>`;
       });
+      // Исполненные — зелёные звёзды в том же секторе, ближе к краю
+      fulfilledW.forEach((w, j) => {
+        const starR = R - 5;
+        const jitter = (j * 13) % 10 - 5;
+        const starAngle = midAngle + jitter;
+        const [sx, sy] = polar(cx, cy, starR, starAngle);
+        const size = 3;
+        svg += `<circle cx="${sx}" cy="${sy}" r="${size*2}" fill="#6b7f6b" opacity="0.2"/>`;
+        svg += `<circle cx="${sx}" cy="${sy}" r="${size}" fill="#6b7f6b" style="cursor:pointer" onclick="showWishModal('${w.id}')"/>`;
+        // Галочка
+        svg += `<path d="M${sx-2} ${sy} L${sx-0.5} ${sy+1.5} L${sx+2} ${sy-1.5}" stroke="#fff" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+      });
       const iconR = R + 22;
       const [ix,iy] = polar(cx, cy, iconR, midAngle);
       svg += `<g transform="translate(${ix-7},${iy-7})" style="color:#8a7a5a"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${ICONS[s.ic]||''}</svg></g>`;
     }
-  });
-
-  // Исполненные желания — золотые звёзды по внешнему кольцу
-  const fulfilled = S.wishes.filter(w => w.status === 'fulfilled');
-  fulfilled.forEach((w, j) => {
-    const starAngle = (j * 360 / Math.max(fulfilled.length, 1)) + 15;
-    const starR = R + 12;
-    const [sx, sy] = polar(cx, cy, starR, starAngle);
-    svg += `<circle cx="${sx}" cy="${sy}" r="3" fill="#6b7f6b" opacity="0.8" style="cursor:pointer" onclick="showWishModal('${w.id}')"/>`;
-    svg += `<circle cx="${sx}" cy="${sy}" r="5" fill="#6b7f6b" opacity="0.2"/>`;
   });
 
   svg += `<circle cx="${cx}" cy="${cy}" r="22" fill="#2a2035" stroke="#3a3045" stroke-width="1"/>`;
@@ -1001,24 +1033,33 @@ function renderWishMap(){
 
   const legend = document.getElementById('starMapLegend');
   legend.innerHTML = `
-    <span><span class="dot" style="background:#f4d98a"></span>Желание</span>
+    <span><span class="dot" style="background:#f4d98a"></span>Мечта</span>
     <span><span class="dot" style="background:#6b7f6b"></span>Исполнено</span>
     <span><span class="dot" style="background:#5a5068;opacity:0.5"></span>Пустая сфера</span>
     <span><span class="dot" style="background:#8a7a5a"></span>Сфера</span>
   `;
 
-  // Сводка (4 карточки)
+  // Обработчики фильтра звёзд
+  document.querySelectorAll('.star-filter-chip').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.star-filter-chip').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+      starFilter = btn.dataset.filter;
+      renderWishMap();
+    };
+  });
+
+  // Сводка
   document.getElementById('wMapDetail').innerHTML = `
     <div class="wish-summary">
-      <div class="wish-stat"><div class="num" style="color:var(--accent)">${totalWishes}</div><div class="lbl">Мечтают</div></div>
+      <div class="wish-stat"><div class="num" style="color:var(--accent)">${activeWishes}</div><div class="lbl">Мечтают</div></div>
       <div class="wish-stat"><div class="num" style="color:#7a6b8a">${emptySectors.length}</div><div class="lbl">Пустых сфер</div></div>
       <div class="wish-stat"><div class="num" style="color:#d4a843">${brightSectors.length}</div><div class="lbl">Ярких</div></div>
       <div class="wish-stat"><div class="num" style="color:#6b7f6b">${fulfilledWishes}</div><div class="lbl">Исполнено ✦</div></div>
     </div>
-    ${emptySectors.length ? `<div class="hint" style="margin-top:10px">Слепые зоны: ${emptySectors.map(s=>s.n).join(', ')}</div>` : '<div class="hint" style="margin-top:10px;color:var(--accent)">Все сферы наполнены желаниями ✦</div>'}
+    ${emptySectors.length && starFilter !== 'fulfilled' ? `<div class="hint" style="margin-top:10px">Слепые зоны: ${emptySectors.map(s=>s.n).join(', ')}</div>` : ''}
   `;
 
-  // Список желаний и сферы
   renderWishListSection();
 }
 
@@ -1096,7 +1137,6 @@ function renderWishListSection(){
     </div>
   `;
 
-  // Обработчики
   container.querySelectorAll('.wish-filter-chip').forEach(btn => {
     btn.addEventListener('click', () => {
       wishFilter = btn.dataset.sect;
@@ -1158,7 +1198,6 @@ window.changeWishStatus = (wishId, newStatus) => {
   const w = S.wishes.find(x => x.id === wishId);
   if(!w) return;
   if(newStatus === 'goal'){
-    // Перенос в цели
     S.goals.push({id:'g'+Date.now(), text:w.text, sect:w.sect, deadline:'', criterion:'', progress:0});
     S.wishes = S.wishes.filter(x => x.id !== wishId);
   } else {
@@ -1338,38 +1377,83 @@ function renderWishes(){
 }
 document.getElementById('addWishBtn').onclick=()=>{const t=document.getElementById('wishText').value.trim();if(!t)return;S.wishes.push({id:'w'+Date.now(),text:t,sect:document.getElementById('wishSect').value,status:'active',createdAt:Date.now(),note:''});document.getElementById('wishText').value='';save();renderWishes();renderWishMap();};
 
-function renderReflect(){renderDiary();renderSummaries();renderRewards();}
-function renderDiary(){
- document.getElementById('dSect').innerHTML=SECTORS.map(s=>`<option value="${s.id}">${s.n}</option>`).join('');
- document.getElementById('dCount').textContent=S.diary.length;
- document.getElementById('dList').innerHTML=S.diary.length?S.diary.slice().reverse().map(d=>{const s=SECTORS.find(x=>x.id===d.s);return `<div class="diary-item"><div class="d-date">${new Date(d.date).toLocaleDateString('ru-RU')} · ${s?s.n:''}</div><div class="d-text">${d.text}</div>${d.reward?`<div style="font-size:11px;color:var(--accent);margin-top:6px;font-weight:500">Награда: ${d.reward}</div>`:''}</div>`;}).join(''):'<div class="card empty"><h3>Пока пусто</h3><p>Записывайте инсайты</p></div>';
-}
-document.getElementById('dAdd').onclick=()=>{const t=document.getElementById('dText').value.trim();if(!t)return;S.diary.push({date:Date.now(),text:t,s:document.getElementById('dSect').value,reward:document.getElementById('dReward').value.trim()});document.getElementById('dText').value='';document.getElementById('dReward').value='';save();renderDiary();};
-function renderSummaries(){
- document.getElementById('sList').innerHTML=S.summaries.length?S.summaries.slice().reverse().map(s=>`<div class="card"><div style="font-size:10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">${s.period==='week'?'Неделя':'Месяц'} · ${new Date(s.date).toLocaleDateString('ru-RU')}</div><div style="font-size:13px;line-height:1.5">${s.text}</div></div>`).join(''):'<div class="card empty"><h3>Нет итогов</h3><p>Записывайте итоги</p></div>';
-}
-document.getElementById('sAdd').onclick=()=>{const t=document.getElementById('sText').value.trim();if(!t)return;S.summaries.push({date:document.getElementById('sDate').value||new Date().toISOString().split('T')[0],period:document.getElementById('sPeriod').value,text:t});document.getElementById('sText').value='';save();renderSummaries();};
-function renderRewards(){
- document.getElementById('rCount').textContent=S.rewards.length;
- document.getElementById('rList').innerHTML=S.rewards.length?S.rewards.slice().reverse().map(r=>`<div class="reward-item"><div class="r-text">${r.text}</div><div class="r-date">${new Date(r.date).toLocaleDateString('ru-RU')}</div></div>`).join(''):'<div class="card empty"><h3>Нет наград</h3><p>Записывайте, чем себя порадовали</p></div>';
-}
-document.getElementById('rAdd').onclick=()=>{const t=document.getElementById('rText').value.trim();if(!t)return;S.rewards.push({date:Date.now(),text:t});document.getElementById('rText').value='';save();renderRewards();};
-
-// === ПЛАТНЫЕ РАЗДЕЛЫ ===
-function renderDiag() {
-  const container = document.getElementById('diagContent');
-  if(!hasAccess('diag')) {
-    container.innerHTML = showPaywall('diag', 'Диагностика', 'Тесты, отчёты и персональные рекомендации для глубокой работы с собой.');
+// === ПРОГРАММЫ (бывшая Рефлексия + модули) ===
+function renderPrograms() {
+  const container = document.getElementById('programsContent');
+  if(!hasAccess('programs')) {
+    container.innerHTML = showPaywall('programs', 'Программы', 'Дневник, итоги, награды и программа наставника.');
     return;
   }
-  container.innerHTML = '<div class="card empty"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><h3>Раздел наполняется</h3><p>Тесты и инструменты диагностики</p></div>';
+  const sub = curSub.programs || 'diary';
+  if(sub === 'diary') renderDiary();
+  else if(sub === 'summary') renderSummaries();
+  else if(sub === 'rewards') renderRewards();
+  else if(sub === 'modules') renderProgramModules();
+}
+
+function renderProgramModules() {
+  const container = document.getElementById('programsContent');
+  const modules = [
+    {n:'Модуль 1', t:'Фундамент', d:'Знакомство с картой жизни. Оценка текущего состояния.'},
+    {n:'Модуль 2', t:'Энергия', d:'Источники и дыры. Работа с балансом.'},
+    {n:'Модуль 3', t:'Желания', d:'Как формулировать и превращать в цели.'},
+    {n:'Модуль 4', t:'Действия', d:'Система регулярных шагов.'},
+    {n:'Модуль 5', t:'Привычки', d:'Формирование устойчивых паттернов.'},
+    {n:'Модуль 6', t:'Рефлексия', d:'Дневник, итоги, награды.'},
+    {n:'Модуль 7', t:'Интеграция', d:'Сборка всего в единую систему.'},
+  ];
+  container.innerHTML = `
+    <div class="sec"><div class="sec-head"><h2>Программа наставника</h2></div>
+    ${modules.map(m => `
+      <div class="item" style="cursor:pointer">
+        <div class="item-head">
+          <div style="width:32px;height:32px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font-family:'Cormorant Garamond',serif;font-weight:700;font-size:14px;flex-shrink:0">${m.n.split(' ')[1]}</div>
+          <div class="item-grow">
+            <div class="item-text">${m.t}</div>
+            <div class="item-meta">${m.d}</div>
+          </div>
+        </div>
+      </div>
+    `).join('')}
+    </div>
+  `;
+}
+
+// === ДИАГНОСТИКА ===
+function renderDiag() {
+  if(!hasAccess('diag')) {
+    document.getElementById('diagTests').innerHTML = showPaywall('diag', 'Диагностика', 'Тесты, отчёты и инструменты для глубокой работы с собой.');
+    document.getElementById('diagTools').innerHTML = '';
+    return;
+  }
+  const sub = curSub.diag || 'tests';
+  if(sub === 'tests') {
+    document.getElementById('diagTests').innerHTML = '<div class="card empty"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><h3>Раздел наполняется</h3><p>Тесты на выгорание, стресс, доминирующий гормон</p></div>';
+  } else if(sub === 'tools') {
+    document.getElementById('diagTools').innerHTML = '<div class="card empty"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><h3>Инструменты</h3><p>SMART, HARD, Квадрат Декарта</p></div>';
+  }
+}
+
+// === БАЗА ===
+function renderBase() {
+  if(!hasAccess('base')) {
+    document.getElementById('baseGuides').innerHTML = showPaywall('base', 'База знаний', 'Гайды и персональные советы от наставника.');
+    document.getElementById('baseAdvice').innerHTML = '';
+    return;
+  }
+  const sub = curSub.base || 'guides';
+  if(sub === 'guides') {
+    document.getElementById('baseGuides').innerHTML = '<div class="card empty"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><h3>Раздел наполняется</h3><p>12 гайдов по сферам жизни</p></div>';
+  } else if(sub === 'advice') {
+    document.getElementById('baseAdvice').innerHTML = '<div class="card empty"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><h3>Раздел наполняется</h3><p>Советы наставника по работе с ресурсом</p></div>';
+  }
 }
 
 function showPaywall(feature, title, description) {
   const features = {
-    diag: ['Тесты на выгорание и стресс', 'Диагностика доминирующего гормона', 'Персональные рекомендации', 'Отчёты по динамике'],
-    base: ['12 гайдов по сферам жизни', 'Практики и упражнения', 'Видеоуроки от наставника', 'Библиотека знаний'],
-    program: ['7 модулей программы', 'Пошаговые инструкции', 'Домашние задания', 'Сертификат по завершении']
+    diag: ['Тесты на выгорание и стресс', 'Диагностика доминирующего гормона', 'Инструменты (SMART, HARD…)'],
+    base: ['12 гайдов по сферам жизни', 'Персональные советы наставника'],
+    programs: ['Дневник и рефлексия', 'Итоги недели и месяца', 'Награды себе', '7 модулей программы наставника']
   };
   const list = features[feature] || [];
   return `
@@ -1382,8 +1466,7 @@ function showPaywall(feature, title, description) {
       <ul class="paywall-features">
         ${list.map(f => `<li>${f}</li>`).join('')}
       </ul>
-      <button class="btn pro" onclick="showUpgradeModal()">Подключить тариф</button>
-      <button class="btn ghost" onclick="showTariffComparison()" style="margin-top:8px">📊 Сравнить тарифы</button>
+      <button class="btn pro" onclick="showTariffComparison()">Тарифы</button>
       <p class="paywall-contact">
         Telegram: <a href="https://t.me/romanistkasecret_bot" target="_blank">@romanistkasecret_bot</a><br>
         Почта: <a href="mailto:romanistka.secret@yandex.ru">romanistka.secret@yandex.ru</a><br>
@@ -1391,27 +1474,6 @@ function showPaywall(feature, title, description) {
       </p>
     </div>
   `;
-}
-
-function renderBase() {
-  const sub = curSub.base || 'knowledge';
-  if(!hasAccess('base')) {
-    document.getElementById('baseKnowledge').innerHTML = showPaywall('base', 'База знаний', 'Гайды, уроки и практики от наставника для каждой сферы жизни.');
-    document.getElementById('baseTools').innerHTML = '';
-    document.getElementById('baseProgram').innerHTML = '';
-    return;
-  }
-  if(sub === 'knowledge') {
-    document.getElementById('baseKnowledge').innerHTML = '<div class="card empty"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><h3>Раздел наполняется</h3><p>Гайды и уроки</p></div>';
-  } else if(sub === 'tools') {
-    document.getElementById('baseTools').innerHTML = '<div class="card empty"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><h3>Инструменты</h3><p>SMART, HARD, Квадрат Декарта</p></div>';
-  } else if(sub === 'program') {
-    if(!hasAccess('program')) {
-      document.getElementById('baseProgram').innerHTML = showPaywall('program', 'Программа наставника', '7-модульная программа трансформации с домашними заданиями.');
-    } else {
-      document.getElementById('baseProgram').innerHTML = '<div class="card empty"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><h3>Программа наставника</h3><p>7 модулей курса</p></div>';
-    }
-  }
 }
 
 function showMentor(){
@@ -1449,12 +1511,12 @@ function updatePlanInfo() {
   planInfo.innerHTML = `
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
       <span class="profile-plan-badge ${planClass}">${planName}${isAdmin() ? ' · Админ' : ''}</span>
-      ${userPlan === 'free' && !isAdmin() ? '<button class="btn sm pro" onclick="showTariffComparison()" style="width:auto">Сравнить тарифы</button>' : ''}
+      ${userPlan === 'free' && !isAdmin() ? '<button class="btn sm pro" onclick="showTariffComparison()" style="width:auto">Тарифы</button>' : ''}
     </div>
     <div class="hint">
       ${isAdmin() ? 'Полный доступ ко всем разделам (администратор).' :
-        userPlan === 'free' ? 'Базовые функции. PRO открывает Диагностику и Базу знаний, Premium — ещё и Программу наставника.' :
-        userPlan === 'pro' ? 'Все функции разблокированы, кроме Программы наставника.' :
+        userPlan === 'free' ? 'Базовые функции. PRO открывает Диагностику и Базу, Premium — ещё и Программы.' :
+        userPlan === 'pro' ? 'Диагностика и База разблокированы. Premium открывает Программы.' :
         'Максимальный доступ ко всем разделам.'}
     </div>
   `;

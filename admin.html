@@ -6,11 +6,12 @@
 <title>Админ-панель | Карта жизни</title>
 <style>
 body{font-family:-apple-system,sans-serif;background:#f4efe8;color:#2a2520;padding:20px;max-width:600px;margin:0 auto}
-h1{font-size:24px;margin-bottom:20px}
-.card{background:#fdfbf7;border:1px solid #e4ddd3;border-radius:12px;padding:20px;margin-bottom:20px}
-input{width:100%;padding:10px;margin-bottom:10px;border:1px solid #e4ddd3;border-radius:8px;font-size:14px;box-sizing:border-box}
-button{width:100%;padding:12px;background:#8a7a5a;color:#fff;border:0;border-radius:8px;font-size:14px;cursor:pointer}
-button:hover{background:#6b5d4f}
+h1{font-size:24px;margin-bottom:6px}
+h2{font-size:18px;margin:0 0 14px}
+.card{background:#fdfbf7;border:1px solid #e4ddd3;border-radius:12px;padding:20px;margin-bottom:16px}
+input{width:100%;padding:12px;margin-bottom:10px;border:1px solid #e4ddd3;border-radius:8px;font-size:15px;box-sizing:border-box;background:#fff}
+button{width:100%;padding:13px;background:#8a7a5a;color:#fff;border:0;border-radius:8px;font-size:14px;cursor:pointer;font-weight:500}
+button:disabled{opacity:.5}
 button.small{width:auto;padding:6px 12px;font-size:11px}
 button.small.active{background:#8a7a5a;color:#fff}
 button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3}
@@ -21,26 +22,31 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
 .badge.free{background:#e4ddd3;color:#7a7068}
 .badge.pro{background:#d4a843;color:#fff}
 .badge.premium{background:#7a6b8a;color:#fff}
-.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:20px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px}
 .stat{background:#fdfbf7;border:1px solid #e4ddd3;border-radius:12px;padding:16px;text-align:center}
 .stat-num{font-size:28px;font-weight:700;color:#8a7a5a}
 .stat-label{font-size:11px;color:#7a7068;margin-top:4px}
 .hidden{display:none}
-.error{color:#c47a5a;font-size:12px;margin-top:10px}
-.header-info{font-size:12px;color:#7a7068;margin-bottom:20px}
+.header-info{font-size:12px;color:#7a7068;margin-bottom:16px}
+.status{font-size:12px;margin-top:10px;padding:10px;border-radius:8px;line-height:1.5;word-break:break-word}
+.status.info{background:#eef2f5;color:#4a6070}
+.status.error{background:#fbeee9;color:#c47a5a}
+.status.success{background:#eef5ee;color:#6b7f6b}
+.status.warn{background:#fdf6e3;color:#8a7a5a}
 </style>
 </head>
 <body>
 <h1>🔐 Админ-панель</h1>
 <div class="header-info">Управление тарифами пользователей Карта жизни</div>
 
+<div id="bootStatus" class="status info">Загрузка Firebase…</div>
+
 <div id="loginSection" class="card">
-  <h2 style="margin-bottom:14px;font-size:18px">Вход администратора</h2>
-  <p style="font-size:13px;color:#7a7068;margin-bottom:14px">Войди под своим аккаунтом</p>
-  <input type="email" id="adminEmail" placeholder="Email">
-  <input type="password" id="adminPassword" placeholder="Пароль">
-  <button onclick="doAdminLogin()">Войти</button>
-  <p id="loginError" class="error"></p>
+  <h2>Вход администратора</h2>
+  <input type="email" id="adminEmail" placeholder="Email" autocomplete="email">
+  <input type="password" id="adminPassword" placeholder="Пароль" autocomplete="current-password">
+  <button id="loginBtn">Войти</button>
+  <div id="loginError" class="status error hidden"></div>
 </div>
 
 <div id="adminSection" class="hidden">
@@ -50,135 +56,134 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
     <div class="stat"><div class="stat-num" id="proUsers">0</div><div class="stat-label">PRO+</div></div>
   </div>
   <div class="card">
-    <h2 style="margin-bottom:14px;font-size:18px">Пользователи</h2>
+    <h2>Пользователи</h2>
     <div id="userList"></div>
   </div>
-  <button onclick="doAdminLogout()" style="margin-top:14px;background:#7a6b8a">Выйти</button>
+  <button id="logoutBtn" style="background:#7a6b8a">Выйти</button>
 </div>
 
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-  import { getFirestore, collection, getDocs, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-  
-  const firebaseConfig = {
-    apiKey: "AIzaSyA-xICLCYx5XQrau4FcAkPY6R3R1sD2OFI",
-    authDomain: "life-map-aef74.firebaseapp.com",
-    projectId: "life-map-aef74",
-    storageBucket: "life-map-aef74.firebasestorage.app",
-    messagingSenderIdindex.html` в редакторе (карандаш: "957875545269",
-    appId: "1:957875545269:web:68f06858afdae271d58afc"
-  };
-  
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
-  
-  window.firebaseAuth = auth;
-  window.firebaseDb = db;
-  window.firebaseSignIn = signInWithEmailAndPassword;
-  window.firebaseSignOut = signOut;
-  window.firebaseCollection = collection;
-  window.firebaseGetDocs = getDocs;
-  window.firebaseDoc = doc;
-  window.firebaseUpdateDoc = updateDoc;
-  
-  const ADMIN_UID = 'Ky8RVPWU6RcnvMN8awqFuWxskvr1';
-  
-  onAuthStateChanged(auth, (user) => {
-    if(user && user.uid === ADMIN_UID) {
-      showAdmin();
-    } else {
-      showLogin();
-    }
+  const boot = document.getElementById('bootStatus');
+  function setBoot(text, cls){ boot.textContent = text; boot.className = 'status ' + cls; }
+
+  // Ловим любые ошибки JS и показываем на экране
+  window.addEventListener('error', (e) => {
+    setBoot('Ошибка скрипта: ' + e.message, 'error');
   });
-  
-  window.doAdminLogin = async () => {
-    const email = document.getElementById('adminEmail').value.trim();
-    const password = document.getElementById('adminPassword').value;
+
+  try {
+    const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+    const { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js");
+    const { getFirestore, collection, getDocs, doc, updateDoc } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA-xICLCYx5XQrau4FcAkPY6R3R1sD2OFI",
+      authDomain: "life-map-aef74.firebaseapp.com",
+      projectId: "life-map-aef74",
+      storageBucket: "life-map-aef74.firebasestorage.app",
+      messagingSenderId: "957875545269",
+      appId: "1:957875545269:web:68f06858afdae271d58afc"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const ADMIN_UID = 'Ky8RVPWU6RcnvMN8awqFuWxskvr1';
+
+    setBoot('Firebase готов ✓', 'success');
+    setTimeout(() => boot.classList.add('hidden'), 1500);
+
+    const loginSection = document.getElementById('loginSection');
+    const adminSection = document.getElementById('adminSection');
+    const loginBtn = document.getElementById('loginBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
     const errEl = document.getElementById('loginError');
-    errEl.textContent = '';
-    
-    try {
-      await window.firebaseSignIn(window.firebaseAuth, email, password);
-    } catch(err) {
-      errEl.textContent = 'Ошибка: ' + (err.code === 'auth/wrong-password' ? 'Неверный пароль' : err.code === 'auth/user-not-found' ? 'Пользователь не найден' : err.message);
+
+    function showLogin(){ loginSection.classList.remove('hidden'); adminSection.classList.add('hidden'); }
+    function showAdmin(){ loginSection.classList.add('hidden'); adminSection.classList.remove('hidden'); loadUsers(); }
+    function showErr(t){ errEl.textContent = t; errEl.classList.remove('hidden'); }
+
+    // Проверяем, уже ли залогинен
+    onAuthStateChanged(auth, (user) => {
+      if(user && user.uid === ADMIN_UID){ showAdmin(); }
+      else if(user){ showLogin(); showErr('Вы вошли как ' + user.email + ', но это не админский аккаунт.'); }
+      else { showLogin(); }
+    });
+
+    loginBtn.addEventListener('click', async () => {
+      errEl.classList.add('hidden');
+      const email = document.getElementById('adminEmail').value.trim();
+      const password = document.getElementById('adminPassword').value;
+      if(!email || !password){ showErr('Заполни email и пароль'); return; }
+      loginBtn.disabled = true; loginBtn.textContent = 'Вход…';
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        // onAuthStateChanged сам переключит экран
+      } catch(err){
+        let msg = err.message || 'Неизвестная ошибка';
+        if(err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password') msg = 'Неверный email или пароль';
+        else if(err.code === 'auth/user-not-found') msg = 'Пользователь не найден';
+        else if(err.code === 'auth/too-many-requests') msg = 'Слишком много попыток, подожди';
+        showErr(msg);
+      } finally {
+        loginBtn.disabled = false; loginBtn.textContent = 'Войти';
+      }
+    });
+
+    logoutBtn.addEventListener('click', async () => { await signOut(auth); showLogin(); });
+
+    async function loadUsers(){
+      const list = document.getElementById('userList');
+      list.innerHTML = '<p style="color:#7a7068">Загрузка…</p>';
+      try {
+        const snap = await getDocs(collection(db, 'users'));
+        const users = [];
+        snap.forEach(d => { const x = d.data(); users.push({ id:d.id, email:x.email||'—', plan:x.plan||'free', updatedAt:x.updatedAt||0 }); });
+        users.sort((a,b)=>b.updatedAt-a.updatedAt);
+        renderUsers(users);
+        updateStats(users);
+      } catch(err){
+        list.innerHTML = '<div class="status error">Ошибка загрузки: ' + err.message + '. Проверь правила Firestore для коллекции users (см. ниже).</div>';
+      }
     }
-  };
-  
-  window.doAdminLogout = async () => {
-    await window.firebaseSignOut(window.firebaseAuth);
-    showLogin();
-  };
-  
-  function showLogin() {
-    document.getElementById('loginSection').classList.remove('hidden');
-    document.getElementById('adminSection').classList.add('hidden');
-  }
-  
-  function showAdmin() {
-    document.getElementById('loginSection').classList.add('hidden');
-    document.getElementById('adminSection').classList.remove('hidden');
-    loadUsers();
-  }
-  
-  async function loadUsers() {
-    try {
-      const snapshot = await window.firebaseGetDocs(window.firebaseCollection(window.firebaseDb, 'users'));
-      const users = [];
-      snapshot.forEach(d => {
-        const data = d.data();
-        users.push({
-          id: d.id,
-          email: data.email || '—',
-          plan: data.plan || 'free',
-          updatedAt: data.updatedAt || 0
-        });
-      });
-      users.sort((a,b) => b.updatedAt - a.updatedAt);
-      renderUsers(users);
-      updateStats(users);
-    } catch(err) {
-      document.getElementById('userList').innerHTML = '<p class="error">Ошибка: ' + err.message + '</p>';
+
+    function renderUsers(users){
+      const list = document.getElementById('userList');
+      if(!users.length){ list.innerHTML = '<p style="color:#7a7068">Пользователей пока нет</p>'; return; }
+      list.innerHTML = users.map(u => `
+        <div class="user-item">
+          <div style="flex:1;min-width:200px">
+            <div class="user-email">${u.email}</div>
+            <span class="badge ${u.plan}">${u.plan.toUpperCase()}</span>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="small ${u.plan==='free'?'active':''}" data-id="${u.id}" data-plan="free">Free</button>
+            <button class="small ${u.plan==='pro'?'active':''}" data-id="${u.id}" data-plan="pro">PRO</button>
+            <button class="small ${u.plan==='premium'?'active':''}" data-id="${u.id}" data-plan="premium">Premium</button>
+          </div>
+        </div>`).join('');
+      list.querySelectorAll('button.small').forEach(b => b.addEventListener('click', () => changePlan(b.dataset.id, b.dataset.plan)));
     }
-  }
-  
-  function renderUsers(users) {
-    const list = document.getElementById('userList');
-    if(users.length === 0) {
-      list.innerHTML = '<p style="color:#7a7068">Пользователей пока нет</p>';
-      return;
+
+    function updateStats(users){
+      document.getElementById('totalUsers').textContent = users.length;
+      document.getElementById('freeUsers').textContent = users.filter(u=>u.plan==='free').length;
+      document.getElementById('proUsers').textContent = users.filter(u=>u.plan==='pro'||u.plan==='premium').length;
     }
-    list.innerHTML = users.map(u => `
-      <div class="user-item">
-        <div style="flex:1;min-width:200px">
-          <div class="user-email">${u.email}</div>
-          <span class="badge ${u.plan}">${u.plan.toUpperCase()}</span>
-        </div>
-        <div style="display:flex;gap:6px">
-          <button class="small ${u.plan==='free'?'active':''}" onclick="changePlan('${u.id}','free')">Free</button>
-          <button class="small ${u.plan==='pro'?'active':''}" onclick="changePlan('${u.id}','pro')">PRO</button>
-          <button class="small ${u.plan==='premium'?'active':''}" onclick="changePlan('${u.id}','premium')">Premium</button>
-        </div>
-      </div>
-    `).join('');
-  }
-  
-  function updateStats(users) {
-    document.getElementById('totalUsers').textContent = users.length;
-    document.getElementById('freeUsers').textContent = users.filter(u => u.plan === 'free').length;
-    document.getElementById('proUsers').textContent = users.filter(u => u.plan === 'pro' || u.plan === 'premium').length;
-  }
-  
-  window.changePlan = async (userId, newPlan) => {
-    if(!confirm(`Сменить план на ${newPlan.toUpperCase()}?`)) return;
-    try {
-      await window.firebaseUpdateDoc(window.firebaseDoc(window.firebaseDb, 'users', userId), { plan: newPlan });
-      loadUsers();
-    } catch(err) {
-      alert('Ошибка: ' + err.message);
+
+    async function changePlan(userId, newPlan){
+      if(!confirm('Сменить план на ' + newPlan.toUpperCase() + '?')) return;
+      try {
+        await updateDoc(doc(db, 'users', userId), { plan: newPlan });
+        loadUsers();
+      } catch(err){
+        alert('Ошибка: ' + err.message);
+      }
     }
-  };
+
+  } catch(err){
+    setBoot('Firebase не загрузился: ' + err.message, 'error');
+  }
 </script>
 </body>
 </html>

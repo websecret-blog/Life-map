@@ -5,19 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Админ-панель | Карта жизни</title>
 <style>
-body{font-family:-apple-system,sans-serif;background:#f4efe8;color:#2a2520;padding:20px;max-width:600px;margin:0 auto}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Inter',sans-serif;background:#f4efe8;color:#2a2520;padding:20px;max-width:640px;margin:0 auto}
 h1{font-size:24px;margin-bottom:6px}
 h2{font-size:18px;margin:0 0 14px}
-.card{background:#fdfbf7;border:1px solid #e4ddd3;border-radius:12px;padding:20px;margin-bottom:16px}
-input{width:100%;padding:12px;margin-bottom:10px;border:1px solid #e4ddd3;border-radius:8px;font-size:15px;box-sizing:border-box;background:#fff}
-button{width:100%;padding:13px;background:#8a7a5a;color:#fff;border:0;border-radius:8px;font-size:14px;cursor:pointer;font-weight:500}
+h3{font-size:16px;margin-bottom:10px}
+.card{background:#fdfbf7;border:1px solid #e4ddd3;border-radius:12px;padding:18px;margin-bottom:16px}
+input,textarea,select{width:100%;padding:12px;margin-bottom:10px;border:1px solid #e4ddd3;border-radius:8px;font-size:15px;box-sizing:border-box;background:#fff;font-family:inherit}
+input:focus,textarea:focus,select:focus{outline:none;border-color:#8a7a5a}
+button{width:100%;padding:13px;background:#8a7a5a;color:#fff;border:0;border-radius:8px;font-size:14px;cursor:pointer;font-weight:500;font-family:inherit;transition:opacity .15s}
+button:hover{opacity:.9}
 button:disabled{opacity:.5}
+button.ghost{background:transparent;color:#2a2520;border:1px solid #e4ddd3}
+button.danger{background:#c47a5a}
 button.small{width:auto;padding:6px 12px;font-size:11px}
 button.small.active{background:#8a7a5a;color:#fff}
 button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3}
-.user-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #e4ddd3;flex-wrap:wrap;gap:8px}
+.user-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #e4ddd3;flex-wrap:wrap;gap:8px;cursor:pointer;transition:background .15s}
+.user-item:hover{background:rgba(138,122,90,.04);margin:0 -18px;padding-left:18px;padding-right:18px}
 .user-item:last-child{border-bottom:0}
 .user-email{font-size:14px;font-weight:500;word-break:break-all}
+.user-uid{font-size:10px;color:#a89f95;margin-top:2px;font-family:monospace}
 .badge{font-size:11px;padding:4px 10px;border-radius:999px;font-weight:600;display:inline-block;margin-top:4px}
 .badge.free{background:#e4ddd3;color:#7a7068}
 .badge.pro{background:#d4a843;color:#fff}
@@ -25,14 +33,39 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
 .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px}
 .stat{background:#fdfbf7;border:1px solid #e4ddd3;border-radius:12px;padding:16px;text-align:center}
 .stat-num{font-size:28px;font-weight:700;color:#8a7a5a}
-.stat-label{font-size:11px;color:#7a7068;margin-top:4px}
+.stat-label{font-size:11px;color:#7a7068;margin-top:4px;text-transform:uppercase;letter-spacing:.04em}
 .hidden{display:none}
 .header-info{font-size:12px;color:#7a7068;margin-bottom:16px}
 .status{font-size:12px;margin-top:10px;padding:10px;border-radius:8px;line-height:1.5;word-break:break-word}
 .status.info{background:#eef2f5;color:#4a6070}
 .status.error{background:#fbeee9;color:#c47a5a}
 .status.success{background:#eef5ee;color:#6b7f6b}
-.status.warn{background:#fdf6e3;color:#8a7a5a}
+.controls{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.search-row{position:relative}
+.search-row input{margin:0;padding-left:36px}
+.search-row::before{content:'🔍';position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;opacity:.5}
+.filter-row{display:flex;gap:6px;flex-wrap:wrap}
+.filter-row button{flex:1;min-width:70px}
+.empty{text-align:center;padding:30px 20px;color:#a89f95;font-size:14px}
+/* Модалка */
+.modal-overlay{position:fixed;inset:0;background:rgba(42,37,32,.5);z-index:100;display:none;align-items:flex-end;justify-content:center;padding:0;padding-bottom:env(safe-area-inset-bottom,0px);backdrop-filter:blur(4px)}
+.modal-overlay.on{display:flex}
+.modal{background:#fdfbf7;border-radius:20px 20px 0 0;padding:24px 20px 32px;max-width:560px;width:100%;max-height:85vh;overflow-y:auto;position:relative;border-top:1px solid #e4ddd3;animation:slideUp .3s}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:40px;height:4px;background:#e4ddd3;border-radius:99px;margin:0 auto 16px}
+.modal-close{position:absolute;top:16px;right:16px;background:0;border:0;font-size:24px;cursor:pointer;color:#7a7068;line-height:1;width:32px;height:32px;display:grid;place-items:center}
+.detail-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #e4ddd3;font-size:13px}
+.detail-row:last-child{border-bottom:0}
+.detail-label{color:#7a7068}
+.detail-value{font-weight:500;text-align:right;word-break:break-all;max-width:60%}
+.detail-value.mono{font-family:monospace;font-size:11px;color:#8a7a5a}
+.mini-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.mini-stat{background:#f4efe8;border-radius:10px;padding:10px;text-align:center}
+.mini-stat .n{font-size:20px;font-weight:700;color:#8a7a5a}
+.mini-stat .l{font-size:10px;color:#7a7068;text-transform:uppercase;letter-spacing:.04em;margin-top:2px}
+.modal-actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.modal-actions button{flex:1;min-width:120px}
+.section-title{font-size:11px;font-weight:600;color:#7a7068;text-transform:uppercase;letter-spacing:.08em;margin:16px 0 8px}
 </style>
 </head>
 <body>
@@ -55,26 +88,44 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
     <div class="stat"><div class="stat-num" id="freeUsers">0</div><div class="stat-label">Free</div></div>
     <div class="stat"><div class="stat-num" id="proUsers">0</div><div class="stat-label">PRO+</div></div>
   </div>
+
   <div class="card">
-    <h2>Пользователи</h2>
+    <div class="controls">
+      <div class="search-row">
+        <input type="text" id="searchInput" placeholder="Поиск по email…">
+      </div>
+      <div class="filter-row" id="filterRow">
+        <button class="small active" data-filter="all">Все</button>
+        <button class="small" data-filter="free">Free</button>
+        <button class="small" data-filter="pro">PRO</button>
+        <button class="small" data-filter="premium">Premium</button>
+      </div>
+    </div>
     <div id="userList"></div>
   </div>
-  <button id="logoutBtn" style="background:#7a6b8a">Выйти</button>
+
+  <button id="logoutBtn" class="ghost">Выйти</button>
+</div>
+
+<!-- Модалка деталей -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalContent">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalBody"></div>
+  </div>
 </div>
 
 <script type="module">
   const boot = document.getElementById('bootStatus');
   function setBoot(text, cls){ boot.textContent = text; boot.className = 'status ' + cls; }
 
-  // Ловим любые ошибки JS и показываем на экране
-  window.addEventListener('error', (e) => {
-    setBoot('Ошибка скрипта: ' + e.message, 'error');
-  });
+  window.addEventListener('error', (e) => setBoot('Ошибка скрипта: ' + e.message, 'error'));
 
   try {
     const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
     const { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js");
-    const { getFirestore, collection, getDocs, doc, updateDoc } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+    const { getFirestore, collection, getDocs, doc, updateDoc, deleteDoc } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
 
     const firebaseConfig = {
       apiKey: "AIzaSyA-xICLCYx5XQrau4FcAkPY6R3R1sD2OFI",
@@ -98,12 +149,17 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
     const loginBtn = document.getElementById('loginBtn');
     const logoutBtn = document.getElementById('logoutBtn');
     const errEl = document.getElementById('loginError');
+    const searchInput = document.getElementById('searchInput');
+    const filterRow = document.getElementById('filterRow');
+
+    let allUsers = [];
+    let currentFilter = 'all';
+    let currentSearch = '';
 
     function showLogin(){ loginSection.classList.remove('hidden'); adminSection.classList.add('hidden'); }
     function showAdmin(){ loginSection.classList.add('hidden'); adminSection.classList.remove('hidden'); loadUsers(); }
     function showErr(t){ errEl.textContent = t; errEl.classList.remove('hidden'); }
 
-    // Проверяем, уже ли залогинен
     onAuthStateChanged(auth, (user) => {
       if(user && user.uid === ADMIN_UID){ showAdmin(); }
       else if(user){ showLogin(); showErr('Вы вошли как ' + user.email + ', но это не админский аккаунт.'); }
@@ -118,7 +174,6 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
       loginBtn.disabled = true; loginBtn.textContent = 'Вход…';
       try {
         await signInWithEmailAndPassword(auth, email, password);
-        // onAuthStateChanged сам переключит экран
       } catch(err){
         let msg = err.message || 'Неизвестная ошибка';
         if(err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password') msg = 'Неверный email или пароль';
@@ -132,54 +187,190 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
 
     logoutBtn.addEventListener('click', async () => { await signOut(auth); showLogin(); });
 
+    searchInput.addEventListener('input', (e) => {
+      currentSearch = e.target.value.toLowerCase().trim();
+      renderUsers();
+    });
+
+    filterRow.querySelectorAll('button').forEach(b => {
+      b.addEventListener('click', () => {
+        filterRow.querySelectorAll('button').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        currentFilter = b.dataset.filter;
+        renderUsers();
+      });
+    });
+
     async function loadUsers(){
       const list = document.getElementById('userList');
-      list.innerHTML = '<p style="color:#7a7068">Загрузка…</p>';
+      list.innerHTML = '<p class="empty">Загрузка…</p>';
       try {
         const snap = await getDocs(collection(db, 'users'));
-        const users = [];
-        snap.forEach(d => { const x = d.data(); users.push({ id:d.id, email:x.email||'—', plan:x.plan||'free', updatedAt:x.updatedAt||0 }); });
-        users.sort((a,b)=>b.updatedAt-a.updatedAt);
-        renderUsers(users);
-        updateStats(users);
+        allUsers = [];
+        snap.forEach(d => {
+          const x = d.data();
+          allUsers.push({
+            id: d.id,
+            email: x.email || '—',
+            plan: x.plan || 'free',
+            updatedAt: x.updatedAt || 0,
+            createdAt: x.createdAt || x.updatedAt || 0,
+            data: x.data || {}
+          });
+        });
+        allUsers.sort((a,b) => b.updatedAt - a.updatedAt);
+        renderUsers();
       } catch(err){
-        list.innerHTML = '<div class="status error">Ошибка загрузки: ' + err.message + '. Проверь правила Firestore для коллекции users (см. ниже).</div>';
+        list.innerHTML = '<div class="status error">Ошибка загрузки: ' + err.message + '</div>';
       }
     }
 
-    function renderUsers(users){
+    function getFilteredUsers(){
+      return allUsers.filter(u => {
+        const matchSearch = !currentSearch || u.email.toLowerCase().includes(currentSearch);
+        const matchFilter = currentFilter === 'all' || u.plan === currentFilter;
+        return matchSearch && matchFilter;
+      });
+    }
+
+    function renderUsers(){
       const list = document.getElementById('userList');
-      if(!users.length){ list.innerHTML = '<p style="color:#7a7068">Пользователей пока нет</p>'; return; }
+      const users = getFilteredUsers();
+
+      // Обновляем статистику (всегда по всем пользователям, не по фильтру)
+      document.getElementById('totalUsers').textContent = allUsers.length;
+      document.getElementById('freeUsers').textContent = allUsers.filter(u=>u.plan==='free').length;
+      document.getElementById('proUsers').textContent = allUsers.filter(u=>u.plan==='pro'||u.plan==='premium').length;
+
+      if(!users.length){
+        list.innerHTML = '<p class="empty">' + (allUsers.length ? 'Ничего не найдено' : 'Пользователей пока нет') + '</p>';
+        return;
+      }
+
       list.innerHTML = users.map(u => `
-        <div class="user-item">
+        <div class="user-item" data-id="${u.id}">
           <div style="flex:1;min-width:200px">
             <div class="user-email">${u.email}</div>
+            <div class="user-uid">${u.id.substring(0,12)}…</div>
             <span class="badge ${u.plan}">${u.plan.toUpperCase()}</span>
           </div>
-          <div style="display:flex;gap:6px">
+          <div style="display:flex;gap:6px" onclick="event.stopPropagation()">
             <button class="small ${u.plan==='free'?'active':''}" data-id="${u.id}" data-plan="free">Free</button>
             <button class="small ${u.plan==='pro'?'active':''}" data-id="${u.id}" data-plan="pro">PRO</button>
             <button class="small ${u.plan==='premium'?'active':''}" data-id="${u.id}" data-plan="premium">Premium</button>
           </div>
-        </div>`).join('');
-      list.querySelectorAll('button.small').forEach(b => b.addEventListener('click', () => changePlan(b.dataset.id, b.dataset.plan)));
+        </div>
+      `).join('');
+
+      // Клик по строке — открыть детали
+      list.querySelectorAll('.user-item').forEach(item => {
+        item.addEventListener('click', () => openUserDetails(item.dataset.id));
+      });
+      // Кнопки смены тарифа
+      list.querySelectorAll('button.small[data-plan]').forEach(b => {
+        b.addEventListener('click', () => changePlan(b.dataset.id, b.dataset.plan));
+      });
     }
 
-    function updateStats(users){
-      document.getElementById('totalUsers').textContent = users.length;
-      document.getElementById('freeUsers').textContent = users.filter(u=>u.plan==='free').length;
-      document.getElementById('proUsers').textContent = users.filter(u=>u.plan==='pro'||u.plan==='premium').length;
+    function openUserDetails(userId){
+      const u = allUsers.find(x => x.id === userId);
+      if(!u) return;
+
+      const d = u.data || {};
+      const actionsCount = (d.actions || []).length;
+      const goalsCount = (d.goals || []).length;
+      const wishesCount = (d.wishes || []).length;
+      const diaryCount = (d.diary || []).length;
+      const habitsCount = (d.habits || []).length;
+      const rewardsCount = (d.rewards || []).length;
+
+      const createdStr = u.createdAt ? new Date(u.createdAt).toLocaleString('ru-RU') : '—';
+      const updatedStr = u.updatedAt ? new Date(u.updatedAt).toLocaleString('ru-RU') : '—';
+
+      const body = document.getElementById('modalBody');
+      body.innerHTML = `
+        <h3>${u.email}</h3>
+        <span class="badge ${u.plan}">${u.plan.toUpperCase()}</span>
+
+        <div class="section-title">Аккаунт</div>
+        <div class="detail-row">
+          <span class="detail-label">UID</span>
+          <span class="detail-value mono">${u.id}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Регистрация</span>
+          <span class="detail-value">${createdStr}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Последняя активность</span>
+          <span class="detail-value">${updatedStr}</span>
+        </div>
+
+        <div class="section-title">Активность</div>
+        <div class="mini-stats">
+          <div class="mini-stat"><div class="n">${actionsCount}</div><div class="l">Действий</div></div>
+          <div class="mini-stat"><div class="n">${habitsCount}</div><div class="l">Привычек</div></div>
+          <div class="mini-stat"><div class="n">${goalsCount}</div><div class="l">Целей</div></div>
+          <div class="mini-stat"><div class="n">${wishesCount}</div><div class="l">Желаний</div></div>
+          <div class="mini-stat"><div class="n">${diaryCount}</div><div class="l">Записей</div></div>
+          <div class="mini-stat"><div class="n">${rewardsCount}</div><div class="l">Наград</div></div>
+        </div>
+
+        <div class="section-title">Сменить тариф</div>
+        <div class="modal-actions" style="margin-top:0">
+          <button class="ghost ${u.plan==='free'?'':''}" onclick="changePlanFromModal('${u.id}','free')">Free</button>
+          <button class="ghost" onclick="changePlanFromModal('${u.id}','pro')">PRO</button>
+          <button class="ghost" onclick="changePlanFromModal('${u.id}','premium')">Premium</button>
+        </div>
+
+        <div class="section-title">Опасно</div>
+        <button class="danger" onclick="deleteUserData('${u.id}','${u.email.replace(/'/g,"\\'")}')">Удалить данные пользователя</button>
+      `;
+
+      document.getElementById('modalOverlay').classList.add('on');
     }
 
-    async function changePlan(userId, newPlan){
-      if(!confirm('Сменить план на ' + newPlan.toUpperCase() + '?')) return;
+    window.changePlanFromModal = async (userId, newPlan) => {
+      if(!confirm('Сменить тариф на ' + newPlan.toUpperCase() + '?')) return;
       try {
         await updateDoc(doc(db, 'users', userId), { plan: newPlan });
-        loadUsers();
+        await loadUsers();
+        openUserDetails(userId); // обновить модалку
+      } catch(err){
+        alert('Ошибка: ' + err.message);
+      }
+    };
+
+    window.deleteUserData = async (userId, email) => {
+      const msg = `Удалить ВСЕ данные пользователя ${email}?\n\nАккаунт в Authentication останется, но все данные (действия, цели, дневник) будут стёрты безвозвратно.`;
+      if(!confirm(msg)) return;
+      if(!confirm('Точно удалить? Это действие необратимо.')) return;
+      try {
+        await deleteDoc(doc(db, 'users', userId));
+        alert('Данные удалены');
+        closeModal();
+        await loadUsers();
+      } catch(err){
+        alert('Ошибка: ' + err.message);
+      }
+    };
+
+    async function changePlan(userId, newPlan){
+      if(!confirm('Сменить тариф на ' + newPlan.toUpperCase() + '?')) return;
+      try {
+        await updateDoc(doc(db, 'users', userId), { plan: newPlan });
+        await loadUsers();
       } catch(err){
         alert('Ошибка: ' + err.message);
       }
     }
+
+    window.closeModal = () => {
+      document.getElementById('modalOverlay').classList.remove('on');
+    };
+    document.getElementById('modalOverlay').addEventListener('click', (e) => {
+      if(e.target.id === 'modalOverlay') closeModal();
+    });
 
   } catch(err){
     setBoot('Firebase не загрузился: ' + err.message, 'error');

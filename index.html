@@ -121,18 +121,18 @@ textarea{min-height:70px;resize:vertical}
 .radar-wrap{display:grid;place-items:center;padding:10px 0}
 .radar-svg{max-width:100%;width:100%}
 .filter-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
-.chip{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:var(--font-caption-sm);font-weight:500;color:var(--ink-soft);cursor:pointer;transition:.15s;font-family:inherit;display:inline-flex;align-items:center;gap:5px}
+.chip{padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:var(--font-caption);font-weight:500;color:var(--ink-soft);cursor:pointer;transition:.15s;font-family:inherit;display:inline-flex;align-items:center;gap:6px}
 .chip:hover{background:var(--bg)}
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .chip .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
 .chip .ic{width:14px;height:14px;display:grid;place-items:center}
 .chip .ic svg{width:12px;height:12px;stroke-width:1.5}
-.chip-dark{padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.04);font-size:var(--font-caption);font-weight:500;color:#a89f95;cursor:pointer;transition:.15s;font-family:inherit;display:inline-flex;align-items:center;gap:6px}
+.chip-dark{padding:8px 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.04);font-size:var(--font-caption);font-weight:500;color:#a89f95;cursor:pointer;transition:.15s;font-family:inherit;display:inline-flex;align-items:center;gap:6px}
 .chip-dark:hover{background:rgba(255,255,255,.08)}
-.chip-dark.on{background:rgba(212,168,67,.12);color:#c8b88a;border-color:rgba(212,168,67,.4)}
+.chip-dark.on{background:rgba(212,168,67,.12);color:#c8b88a;border-color:rgba(212,168,67,.5)}
 .chip-dark .ic{width:14px;height:14px;display:grid;place-items:center}
 .chip-dark .ic svg{width:12px;height:12px;stroke-width:1.5}
-.radar-legend{display:flex;gap:14px;justify-content:center;margin-top:10px;font-size:var(--font-caption-sm);color:var(--ink-soft);flex-wrap:wrap}
+.radar-legend{display:flex;gap:14px;justify-content:center;margin-top:12px;font-size:var(--font-caption);color:#b5aca2;font-weight:500;flex-wrap:wrap}
 .radar-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:middle}
 .sect-list-item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:6px;cursor:pointer;transition:.15s}
 .sect-list-item:active{transform:translateY(-1px)}
@@ -208,9 +208,9 @@ textarea{min-height:70px;resize:vertical}
 .star-map-wrap{background:linear-gradient(135deg,#1a1520 0%,#2a2035 50%,#1a1520 100%);border-radius:20px;padding:18px;margin-bottom:10px;position:relative;overflow:hidden}
 .star-map-wrap::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 20%,rgba(212,168,67,.08),transparent 50%),radial-gradient(ellipse at 70% 80%,rgba(122,107,138,.08),transparent 50%);pointer-events:none}
 .star-map-svg{width:100%;max-width:400px;display:block;margin:0 auto}
-.star-map-legend{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin-top:14px;font-size:var(--font-caption);color:#a89f95}
-.star-map-legend span{display:inline-flex;align-items:center;gap:6px}
-.star-map-legend .dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+.star-map-legend{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-top:16px;font-size:var(--font-caption);color:#b5aca2;font-weight:500}
+.star-map-legend span{display:inline-flex;align-items:center;gap:8px;line-height:1.2}
+.star-map-legend .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex-shrink:0}
 .wish-summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .wish-stat{background:var(--bg);border-radius:12px;padding:14px;text-align:center}
 .wish-stat .num{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:700;line-height:1}
@@ -218,7 +218,7 @@ textarea{min-height:70px;resize:vertical}
 .wish-list-section{margin-top:12px}
 .wish-list-section h4{font-family:'Cormorant Garamond',serif;font-size:var(--font-subhead);font-weight:600;margin-bottom:10px}
 .wish-filter-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.wish-filter-chip{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:var(--font-caption-sm);font-weight:500;color:var(--ink-soft);cursor:pointer;transition:.15s;font-family:inherit;display:inline-flex;align-items:center;gap:5px}
+.wish-filter-chip{padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:var(--font-caption);font-weight:500;color:var(--ink-soft);cursor:pointer;transition:.15s;font-family:inherit;display:inline-flex;align-items:center;gap:6px}
 .wish-filter-chip:hover{background:var(--bg)}
 .wish-filter-chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .wish-filter-chip .ic{width:14px;height:14px;display:grid;place-items:center}
@@ -505,7 +505,7 @@ textarea{min-height:70px;resize:vertical}
         <div class="profile-link" onclick="openPasswordModal()">Сменить пароль <span class="arrow">›</span></div>
         <div class="profile-link danger" onclick="openDeleteModal()">Удалить аккаунт <span class="arrow">›</span></div>
         <div class="profile-link" onclick="doLogout()">Выйти из аккаунта <span class="arrow">›</span></div>
-        <div class="app-footer">v2.1 · Карта жизни</div>
+        <div class="app-footer">v2.2 · Карта жизни</div>
       </div>
     </div>
   </section>
@@ -590,7 +590,7 @@ const STREAK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 const STAR_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>';
 const FUEL_LABELS={endorphin:'Эндорфин',dopamine:'Дофамин',oxytocin:'Окситоцин',cortisol:'Кортизол',adrenaline:'Адреналин'};
 const FUEL_COLORS={endorphin:'#6b7f6b',dopamine:'#4a9a8a',oxytocin:'#7a9ab8',cortisol:'#c47a5a',adrenaline:'#8a5a5a'};
-const KEY='space_v62';
+const KEY='space_v63';
 let activeFilter='all';
 let onbStep=0;
 let currentOnbKey='wheel';
@@ -1155,10 +1155,10 @@ function renderWishMap(){
 
   const legend = document.getElementById('starMapLegend');
   legend.innerHTML = `
-    <span><span class="dot" style="background:#b8a88a"></span>Активное желание</span>
+    <span><span class="dot" style="background:#d4a843"></span>Активное желание</span>
     <span><span class="dot" style="background:#6b7f6b"></span>Исполненное желание</span>
-    <span><span class="dot" style="background:#5a5068;opacity:0.4"></span>Пустая сфера</span>
-    <span><span class="dot" style="background:#8a7a5a;opacity:0.7"></span>Активная сфера</span>
+    <span><span class="dot" style="background:#55505e"></span>Пустая сфера</span>
+    <span><span class="dot" style="background:#8a7a5a"></span>Активная сфера</span>
   `;
 
   document.getElementById('wMapDetail').innerHTML = `
@@ -1804,9 +1804,28 @@ document.getElementById('addHabitBtn').onclick=()=>{const t=document.getElementB
 
 function renderGoals(){
  document.getElementById('goalSect').innerHTML=SECTORS.map(s=>`<option value="${s.id}">${s.n}</option>`).join('');
- document.getElementById('goalList').innerHTML=S.goals.length?S.goals.map(g=>{const s=SECTORS.find(x=>x.id===g.sect);return `<div class="item"><div class="item-head"><div style="width:28px;color:var(--ink-soft)">${icon(s?s.ic:'leaf')}</div><div class="item-grow"><div class="item-text">${g.text}</div><div class="item-meta">${s?s.n:''} · ${g.progress}% · до ${g.deadline||'—'}</div></div></div><div class="item-actions"><button class="item-btn" data-edit-goal="${g.id}">Редактировать</button><button class="item-btn" data-del-goal="${g.id}" style="color:#7a6b8a">Удалить</button></div></div>`;}).join(''):'<div class="card empty"><h3>Нет целей</h3><p>Оформите желания в цели</p></div>';
- document.querySelectorAll('[data-edit-goal]').forEach(b=>b.onclick=()=>{const id=b.dataset.editGoal;const g=S.goals.find(x=>x.id===id);const newText=prompt('Редактировать:',g.text);if(newText){g.text=newText;save();renderGoals();}});
- document.querySelectorAll('[data-del-goal]').forEach(b=>b.onclick=()=>{const id=b.dataset.delGoal;if(confirm('Удалить?')){S.goals=S.goals.filter(x=>x.id!==id);save();renderGoals();}});
+ const goalList = document.getElementById('goalList');
+ goalList.innerHTML = S.goals.length ? S.goals.map(g=>{
+   const s=SECTORS.find(x=>x.id===g.sect);
+   return `<div class="item"><div class="item-head"><div style="width:28px;color:var(--ink-soft)">${icon(s?s.ic:'leaf')}</div><div class="item-grow"><div class="item-text">${g.text}</div><div class="item-meta">${s?s.n:''} · ${g.progress}% · до ${g.deadline||'—'}</div></div></div><div class="item-actions"><button class="item-btn" data-edit-goal="${g.id}">Редактировать</button><button class="item-btn" data-del-goal="${g.id}" style="color:#7a6b8a">Удалить</button></div></div>`;
+ }).join('') : '<div class="card empty"><h3>Нет целей</h3><p>Оформите желания в цели</p></div>';
+
+ // Делегирование событий для целей
+ goalList.onclick = (e) => {
+   const editBtn = e.target.closest('[data-edit-goal]');
+   const delBtn = e.target.closest('[data-del-goal]');
+   if(editBtn){
+     const id = editBtn.dataset.editGoal;
+     const g = S.goals.find(x => x.id === id);
+     if(!g) return;
+     const newText = prompt('Редактировать:', g.text);
+     if(newText !== null){ g.text = newText; save(); renderGoals(); }
+   }
+   if(delBtn){
+     const id = delBtn.dataset.delGoal;
+     if(confirm('Удалить?')){ S.goals = S.goals.filter(x => x.id !== id); save(); renderGoals(); }
+   }
+ };
 }
 document.getElementById('addGoalBtn').onclick=()=>{const t=document.getElementById('goalText').value.trim();if(!t)return;S.goals.push({id:'g'+Date.now(),text:t,sect:document.getElementById('goalSect').value,deadline:document.getElementById('goalDeadline').value,criterion:document.getElementById('goalCriterion').value,progress:0});document.getElementById('goalText').value='';document.getElementById('goalDeadline').value='';document.getElementById('goalCriterion').value='';save();renderGoals();};
 
@@ -1906,17 +1925,50 @@ function renderReflectionDiary(){
     document.getElementById('dText').value=''; document.getElementById('dReward').value=''; save(); renderReflectionDiary();
   };
 
-  // Обработчики дневника через делегирование
-  container.querySelectorAll('[data-edit-diary]').forEach(b=>b.onclick=()=>{
-    const date=parseInt(b.dataset.editDiary);
-    const d=S.diary.find(x=>x.date===date);
-    if(!d) return;
-    const newText=prompt('Редактировать запись:',d.text);
-    if(newText!==null){d.text=newText;save();renderReflectionDiary();}
-  });
-  container.querySelectorAll('[data-del-diary]').forEach(b=>b.onclick=()=>{
-    const date=parseInt(b.dataset.delDiary);
-    if(confirm('Удалить запись?')){S.diary=S.diary.filter(x=>x.date!==date);save();renderReflectionDiary();}
+  // Делегирование событий для дневника
+  container.addEventListener('click', (e) => {
+    const editDiary = e.target.closest('[data-edit-diary]');
+    const delDiary = e.target.closest('[data-del-diary]');
+    const editSummary = e.target.closest('[data-edit-summary]');
+    const delSummary = e.target.closest('[data-del-summary]');
+    const editReward = e.target.closest('[data-edit-reward]');
+    const delReward = e.target.closest('[data-del-reward]');
+
+    if(editDiary){
+      const date = parseInt(editDiary.dataset.editDiary);
+      const d = S.diary.find(x => x.date === date);
+      if(!d) return;
+      const newText = prompt('Редактировать запись:', d.text);
+      if(newText !== null){ d.text = newText; save(); renderReflectionDiary(); }
+    }
+    if(delDiary){
+      const date = parseInt(delDiary.dataset.delDiary);
+      if(confirm('Удалить запись?')){ S.diary = S.diary.filter(x => x.date !== date); save(); renderReflectionDiary(); }
+    }
+    if(editSummary){
+      const key = editSummary.dataset.editSummary;
+      const [date,period] = key.split('-');
+      const s = S.summaries.find(x => x.date === date && x.period === period);
+      if(!s) return;
+      const newText = prompt('Редактировать итог:', s.text);
+      if(newText !== null){ s.text = newText; save(); renderReflectionDiary(); }
+    }
+    if(delSummary){
+      const key = delSummary.dataset.delSummary;
+      const [date,period] = key.split('-');
+      if(confirm('Удалить итог?')){ S.summaries = S.summaries.filter(x => !(x.date === date && x.period === period)); save(); renderReflectionDiary(); }
+    }
+    if(editReward){
+      const date = parseInt(editReward.dataset.editReward);
+      const r = S.rewards.find(x => x.date === date);
+      if(!r) return;
+      const newText = prompt('Редактировать награду:', r.text);
+      if(newText !== null){ r.text = newText; save(); renderReflectionDiary(); }
+    }
+    if(delReward){
+      const date = parseInt(delReward.dataset.delReward);
+      if(confirm('Удалить награду?')){ S.rewards = S.rewards.filter(x => x.date !== date); save(); renderReflectionDiary(); }
+    }
   });
 
   // Итоги
@@ -1935,20 +1987,6 @@ function renderReflectionDiary(){
     document.getElementById('sText').value=''; save(); renderReflectionDiary();
   };
 
-  container.querySelectorAll('[data-edit-summary]').forEach(b=>b.onclick=()=>{
-    const key=b.dataset.editSummary;
-    const [date,period]=key.split('-');
-    const s=S.summaries.find(x=>x.date===date&&x.period===period);
-    if(!s) return;
-    const newText=prompt('Редактировать итог:',s.text);
-    if(newText!==null){s.text=newText;save();renderReflectionDiary();}
-  });
-  container.querySelectorAll('[data-del-summary]').forEach(b=>b.onclick=()=>{
-    const key=b.dataset.delSummary;
-    const [date,period]=key.split('-');
-    if(confirm('Удалить итог?')){S.summaries=S.summaries.filter(x=>!(x.date===date&&x.period===period));save();renderReflectionDiary();}
-  });
-
   // Награды
   document.getElementById('rList').innerHTML = S.rewards.length ? S.rewards.slice().reverse().map(r=>`<div class="reward-item">
     <div class="r-text">${r.text}</div>
@@ -1963,18 +2001,6 @@ function renderReflectionDiary(){
     const t = document.getElementById('rText').value.trim(); if(!t) return;
     S.rewards.push({date:Date.now(), text:t}); document.getElementById('rText').value=''; save(); renderReflectionDiary();
   };
-
-  container.querySelectorAll('[data-edit-reward]').forEach(b=>b.onclick=()=>{
-    const date=parseInt(b.dataset.editReward);
-    const r=S.rewards.find(x=>x.date===date);
-    if(!r) return;
-    const newText=prompt('Редактировать награду:',r.text);
-    if(newText!==null){r.text=newText;save();renderReflectionDiary();}
-  });
-  container.querySelectorAll('[data-del-reward]').forEach(b=>b.onclick=()=>{
-    const date=parseInt(b.dataset.delReward);
-    if(confirm('Удалить награду?')){S.rewards=S.rewards.filter(x=>x.date!==date);save();renderReflectionDiary();}
-  });
 }
 
 function renderDiag() {

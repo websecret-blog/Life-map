@@ -85,6 +85,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);paddin
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn.sm{padding:8px 12px;font-size:12px;width:auto}
 .btn.pro{background:linear-gradient(135deg,#d4a843,#b8902a);font-weight:600}
+.btn.circle{width:48px;height:48px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:22px;flex-shrink:0}
 .tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 0 calc(8px + var(--safe-bottom));z-index:10}
 .tab{flex:1;text-align:center;cursor:pointer;padding:4px}
 .tab .ic{margin-bottom:2px;color:var(--ink-light);display:grid;place-items:center}
@@ -111,6 +112,8 @@ textarea{min-height:70px;resize:vertical}
 .chip:hover{background:var(--bg)}
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .chip .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.chip .ic{width:14px;height:14px;display:grid;place-items:center}
+.chip .ic svg{width:12px;height:12px;stroke-width:1.5}
 .radar-legend{display:flex;gap:14px;justify-content:center;margin-top:10px;font-size:11px;color:var(--ink-soft);flex-wrap:wrap}
 .radar-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:middle}
 .sect-list-item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:6px;cursor:pointer;transition:.15s}
@@ -137,9 +140,6 @@ textarea{min-height:70px;resize:vertical}
 .diary-item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
 .diary-item .d-date{font-size:10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
 .diary-item .d-text{font-size:13px;line-height:1.5}
-.heatmap{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;margin-top:10px}
-.heatmap .cell{aspect-ratio:1;border-radius:3px;background:var(--bg)}
-.heatmap .cell.d1{background:#e0d5c0}.heatmap .cell.d2{background:#c9b896}.heatmap .cell.d3{background:var(--accent)}
 .reward-item{background:linear-gradient(135deg,#fff6e9,#fdeede);border:1px solid #ecd9b8;border-radius:14px;padding:12px 14px;margin-bottom:8px}
 .reward-item .r-text{font-size:13px;font-weight:500}
 .reward-item .r-date{font-size:10px;color:var(--ink-soft);margin-top:4px;text-transform:uppercase;letter-spacing:.08em}
@@ -193,9 +193,7 @@ textarea{min-height:70px;resize:vertical}
 .star-map-legend{display:flex;justify-content:space-around;margin-top:12px;font-size:11px;color:#a89f95;flex-wrap:wrap;gap:8px}
 .star-map-legend span{display:inline-flex;align-items:center;gap:4px}
 .star-map-legend .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
-/* Сводка карты желаний — две строки */
 .wish-summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-.wish-summary-row{display:contents}
 .wish-stat{background:var(--bg);border-radius:10px;padding:12px;text-align:center}
 .wish-stat .num{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;line-height:1}
 .wish-stat .lbl{font-size:10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
@@ -254,7 +252,6 @@ textarea{min-height:70px;resize:vertical}
 .module-info{flex:1}
 .module-title{font-weight:600;font-size:14px;margin-bottom:2px}
 .module-desc{font-size:12px;color:var(--ink-soft);line-height:1.4}
-/* Дневник-рефлексия: секции */
 .reflection-section{margin-bottom:18px}
 .reflection-section:last-child{margin-bottom:0}
 .reflection-section h4{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:600;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
@@ -263,6 +260,85 @@ textarea{min-height:70px;resize:vertical}
 .summary-item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:6px}
 .summary-item .s-period{font-size:10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
 .summary-item .s-text{font-size:13px;line-height:1.5}
+/* === ТРЕКЕР: РИТМ (по скриншотам) === */
+.rhythm-today{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:10px;position:relative}
+.rhythm-date{font-size:12px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.1em;font-weight:500}
+.rhythm-circle-wrap{display:grid;place-items:center;margin:16px 0}
+.rhythm-circle{transform:rotate(-90deg)}
+.rhythm-circle-bg{fill:none;stroke:#e4ddd3;stroke-width:6}
+.rhythm-circle-fill{fill:none;stroke:var(--energy);stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .6s ease, stroke .4s}
+.rhythm-circle-fill.complete{stroke:#6b7f6b}
+.rhythm-circle-text{position:absolute;inset:0;display:grid;place-items:center}
+.rhythm-circle-num{font-family:'Cormorant Garamond',serif;font-size:48px;font-weight:700;color:var(--ink);line-height:1}
+.rhythm-habit-list{margin-top:16px}
+.rhythm-habit{display:flex;align-items:center;gap:14px;padding:14px 4px;border-bottom:1px solid var(--line);cursor:pointer;transition:.15s;user-select:none}
+.rhythm-habit:last-child{border-bottom:0}
+.rhythm-habit:active{opacity:.7}
+.rh-check{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex-shrink:0;transition:.2s;background:var(--card)}
+.rhythm-habit.done .rh-check{background:var(--energy);border-color:var(--energy)}
+.rh-check svg{width:16px;height:16px;stroke:#fff;stroke-width:3;opacity:0;transition:.2s}
+.rhythm-habit.done .rh-check svg{opacity:1}
+.rh-body{flex:1;min-width:0}
+.rh-text{font-size:15px;font-weight:500;line-height:1.3;color:var(--ink)}
+.rhythm-habit.done .rh-text{color:var(--ink-soft)}
+.rh-sect{font-size:11px;color:var(--ink-soft);margin-top:2px}
+.rh-streak{display:inline-flex;align-items:center;gap:4px;color:var(--energy);font-weight:600;font-size:13px;flex-shrink:0}
+.rh-streak svg{width:16px;height:16px}
+.rhythm-mark-all{margin-top:14px;width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:14px;border-radius:12px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:.15s}
+.rhythm-mark-all:active{transform:translateY(1px)}
+.rhythm-perfect{background:linear-gradient(135deg,#fdf6e9,#fdeede);border:1px solid #ecd9b8;border-radius:20px;padding:18px;margin-bottom:10px;display:flex;align-items:center;gap:16px}
+.rhythm-perfect .rp-icon{width:52px;height:52px;border-radius:50%;background:var(--energy);color:#fff;display:grid;place-items:center;flex-shrink:0}
+.rhythm-perfect .rp-icon svg{width:26px;height:26px;stroke-width:1.5}
+.rhythm-perfect .rp-text{flex:1}
+.rhythm-perfect .rp-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;margin-bottom:2px}
+.rhythm-perfect .rp-sub{font-size:12px;color:var(--ink-soft);line-height:1.4}
+.rhythm-add{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:10px}
+.rhythm-add h4{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;margin-bottom:12px}
+.rhythm-add-row{display:flex;gap:8px;align-items:stretch}
+.rhythm-add-row input{flex:1;margin:0;min-width:0}
+.rhythm-add-row select{width:auto;min-width:110px;margin:0}
+.rhythm-week{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:10px}
+.rhythm-week-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.rhythm-week-head h4{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600}
+.rhythm-week-head .hint{font-size:11px;color:var(--ink-soft)}
+.week-grid{display:grid;gap:8px}
+.week-row{display:grid;grid-template-columns:110px repeat(7,1fr);align-items:center;gap:6px}
+.week-row .wh{font-size:11px;color:var(--ink-soft);text-align:center;font-weight:500}
+.week-row .wh.today{color:var(--accent);font-weight:600}
+.week-row .wh-name{font-size:12px;color:var(--ink-soft);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.week-dot{width:22px;height:22px;border-radius:50%;margin:0 auto;background:#e4ddd3;transition:.2s;cursor:pointer}
+.week-dot.done{background:var(--energy)}
+.week-dot.today{box-shadow:0 0 0 2px var(--accent)}
+.week-dot.frozen{background:#c8b8d8}
+.rhythm-streaks{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:10px}
+.rhythm-streaks h4{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;margin-bottom:14px}
+.streak-item{margin-bottom:14px}
+.streak-item:last-child{margin-bottom:0}
+.streak-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.streak-name{font-size:15px;font-weight:500}
+.streak-num{font-size:14px;font-weight:600;color:var(--accent);font-family:'Cormorant Garamond',serif}
+.streak-bar{height:6px;background:#e4ddd3;border-radius:99px;overflow:hidden}
+.streak-bar-fill{height:100%;background:var(--energy);border-radius:99px;transition:width .4s}
+/* Календарь по месяцам */
+.rhythm-calendar{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:10px}
+.rhythm-calendar h4{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;margin-bottom:12px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.cal-head .cal-title{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600}
+.cal-nav{display:flex;gap:6px}
+.cal-nav button{width:32px;height:32px;border-radius:50%;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;color:var(--ink-soft);font-size:16px;font-family:inherit}
+.cal-nav button:active{background:var(--line)}
+.cal-weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px}
+.cal-weekdays div{font-size:10px;color:var(--ink-soft);text-align:center;font-weight:500;text-transform:uppercase}
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-day{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:500;color:var(--ink);cursor:pointer;position:relative;transition:.15s}
+.cal-day:active{transform:scale(.95)}
+.cal-day.empty{background:transparent;cursor:default}
+.cal-day.today{box-shadow:0 0 0 2px var(--accent)}
+.cal-day.future{opacity:.4}
+.cal-day .cal-pct{position:absolute;bottom:2px;font-size:8px;color:var(--ink-soft);opacity:.7}
+.cal-legend{display:flex;gap:10px;justify-content:center;margin-top:12px;font-size:10px;color:var(--ink-soft);flex-wrap:wrap}
+.cal-legend span{display:inline-flex;align-items:center;gap:4px}
+.cal-legend .cdot{width:10px;height:10px;border-radius:3px;display:inline-block}
 </style>
 </head>
 <body>
@@ -310,7 +386,6 @@ textarea{min-height:70px;resize:vertical}
           <div class="star-map-legend" id="starMapLegend"></div>
         </div>
       </div>
-      <!-- Фильтр под картой (как в Колесе) -->
       <div class="card">
         <div class="filter-row" id="wishMapFilter"></div>
       </div>
@@ -318,12 +393,7 @@ textarea{min-height:70px;resize:vertical}
       <div class="card" id="wMapList"></div>
     </div>
     <div class="sub" data-s="tracker">
-      <div class="card" style="position:relative">
-        <button class="help-btn" onclick="showOnb('tracker')" title="Как читать трекер">?</button>
-        <div class="hint" style="margin-bottom:10px">Последние 14 дней · привычки</div>
-        <div class="heatmap" id="heatmap"></div>
-      </div>
-      <div class="sec"><div class="sec-head"><h2>Статистика</h2></div><div class="card" id="trackerStats"></div></div>
+      <div id="rhythmContent"></div>
     </div>
   </section>
   <section class="panel" data-p="plan">
@@ -335,7 +405,7 @@ textarea{min-height:70px;resize:vertical}
     </div>
     <div class="sub on" data-s="actions">
       <div class="card" style="position:relative">
-        <button class="help-btn" onclick="showOnb('actions')" title="Как работать с действиями">?</button>
+        <button class="help-btn" onclick="showOnb('actions')">?</button>
         <input id="actionText" placeholder="Новое действие…" style="margin-bottom:8px">
         <select id="actionSect" style="margin-bottom:8px"></select>
         <div class="hint" style="margin-bottom:6px">Приятное / Неприятное</div>
@@ -359,7 +429,7 @@ textarea{min-height:70px;resize:vertical}
     </div>
     <div class="sub" data-s="habits">
       <div class="card" style="position:relative">
-        <button class="help-btn" onclick="showOnb('habits')" title="Как работать с привычками">?</button>
+        <button class="help-btn" onclick="showOnb('habits')">?</button>
         <input id="habitText" placeholder="Новая привычка…" style="margin-bottom:8px">
         <select id="habitSect" style="margin-bottom:8px"></select>
         <button class="btn" id="addHabitBtn">Добавить привычку</button>
@@ -368,7 +438,7 @@ textarea{min-height:70px;resize:vertical}
     </div>
     <div class="sub" data-s="goals">
       <div class="card" style="position:relative">
-        <button class="help-btn" onclick="showOnb('goals')" title="Как работать с целями">?</button>
+        <button class="help-btn" onclick="showOnb('goals')">?</button>
         <input id="goalText" placeholder="Новая цель…" style="margin-bottom:8px">
         <select id="goalSect" style="margin-bottom:8px"></select>
         <input id="goalDeadline" type="date" style="margin-bottom:8px">
@@ -379,7 +449,7 @@ textarea{min-height:70px;resize:vertical}
     </div>
     <div class="sub" data-s="wishes">
       <div class="card" style="position:relative">
-        <button class="help-btn" onclick="showOnb('wishes')" title="Как работать с желаниями">?</button>
+        <button class="help-btn" onclick="showOnb('wishes')">?</button>
         <input id="wishText" placeholder="Новое желание…" style="margin-bottom:8px">
         <select id="wishSect" style="margin-bottom:8px"></select>
         <button class="btn" id="addWishBtn">Добавить желание</button>
@@ -428,7 +498,7 @@ textarea{min-height:70px;resize:vertical}
         <div class="profile-link" onclick="openPasswordModal()">Сменить пароль <span class="arrow">›</span></div>
         <div class="profile-link danger" onclick="openDeleteModal()">Удалить аккаунт <span class="arrow">›</span></div>
         <div class="profile-link" onclick="doLogout()">Выйти из аккаунта <span class="arrow">›</span></div>
-        <div class="app-footer">v1.4 · Карта жизни</div>
+        <div class="app-footer">v1.6 · Карта жизни</div>
       </div>
     </div>
   </section>
@@ -509,9 +579,11 @@ const ICONS={
   flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
 };
 function icon(n){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor">${ICONS[n]||''}</svg>`;}
+// Элегантная иконка серии (пламя)
+const STREAK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>';
 const FUEL_LABELS={endorphin:'Эндорфин',dopamine:'Дофамин',oxytocin:'Окситоцин',cortisol:'Кортизол',adrenaline:'Адреналин'};
 const FUEL_COLORS={endorphin:'#6b7f6b',dopamine:'#4a9a8a',oxytocin:'#7a9ab8',cortisol:'#c47a5a',adrenaline:'#8a5a5a'};
-const KEY='space_v55';
+const KEY='space_v57';
 let activeFilter='all';
 let onbStep=0;
 let currentOnbKey='wheel';
@@ -522,12 +594,11 @@ let saveDebounce = null;
 let appReady = false;
 let wishFilter = 'all';
 let wishMapFilter = 'all';
+let calendarMonth = new Date();
 
-// === АДМИН ===
 const ADMIN_UID = 'Ky8RVPWU6RcnvMN8awqFuWxskvr1';
 function isAdmin() { return userId === ADMIN_UID; }
 
-// === PAYWALL ===
 const PLAN_ACCESS = {
   free:    ['wheel','wmap','tracker','actions','habits','goals','wishes','diary','summary','rewards'],
   pro:     ['wheel','wmap','tracker','actions','habits','goals','wishes','diary','summary','rewards','diag','base','mentor'],
@@ -658,9 +729,10 @@ const ONBOARDS = {
     {tag:'Слепые зоны',title:'Где нет желаний',text:'Пустые секторы — сферы, где ты не мечтала. Начни с них: запиши хотя бы одно желание в каждую пустую сферу. Это первый шаг к наполнению жизни.'},
   ],
   tracker: [
-    {tag:'Трекер',title:'14 дней привычек',text:'Сетка показывает последние 14 дней. Тёмная клетка — день выполнен, светлая — пропущен. Чем темнее — тем выше процент выполнения.'},
-    {tag:'Серия',title:'Streak и статистика',text:'Серия (streak) растёт с каждым днём подряд выполнения привычки. Пропуск обнуляет счётчик. Средний процент показывает стабильность — цель выше 70%.'},
-    {tag:'Автоматика',title:'Как отмечается',text:'Привычка отмечается автоматически, когда ты выполняешь связанное действие. Не нужно ставить галочки вручную — всё считается само.'},
+    {tag:'Ритм',title:'Твой ежедневный ритм',text:'Круг вверху — сколько из привычек выполнено сегодня. Тап по привычке — отметить выполнение. Тап по точке в сетке недели — отметить за любой день.'},
+    {tag:'Серии',title:'Мягкий подход',text:'Пропустил день — серия не обнуляется сразу, а «замораживается» на день. Пропустил два дня подряд — тогда сброс. Никакого чувства вины.'},
+    {tag:'Идеальный день',title:'Когда всё сделано',text:'Выполнил все привычки за день — круг становится зелёным, а в разделе Награды появляется запись «Идеальный день».'},
+    {tag:'Календарь',title:'Месяц в цвете',text:'Внизу — календарь текущего месяца. Цвет дня показывает, насколько он был продуктивным. Золотой — идеальный, серый — пропущенный.'},
   ],
   actions: [
     {tag:'Действие',title:'Что такое действие',text:'Действие — регулярная активность в одной из 12 сфер. Например, «Бегать 3 раза в неделю» в сфере Здоровье. Каждое действие влияет на баланс сферы.'},
@@ -711,7 +783,11 @@ function fresh(){
    {id:'a7',text:'Ссоры с начальником',sect:'work',pleasant:false,active:true,social:true},
    {id:'a8',text:'Чтение перед сном',sect:'pleasure',pleasant:true,active:false,social:false},
   ],
-  habits:[{id:'h1',text:'Зарядка 5 мин',sect:'health',streak:12,lastDone:new Date().toDateString()},{id:'h2',text:'Учить 5 слов',sect:'learn',streak:7,lastDone:new Date().toDateString()}],
+  habits:[
+    {id:'h1',text:'Зарядка 5 мин',sect:'health',streak:12,lastDone:new Date().toDateString(),completedDates:[],bestStreak:12},
+    {id:'h2',text:'Учить 5 слов',sect:'learn',streak:7,lastDone:new Date().toDateString(),completedDates:[],bestStreak:7},
+    {id:'h3',text:'Выпить горячую воду утром',sect:'health',streak:5,lastDone:new Date().toDateString(),completedDates:[],bestStreak:5}
+  ],
   goals:[{id:'g1',text:'Английский до B1',sect:'learn',deadline:'2026-09-01',criterion:'Сдать тест на B1',progress:33}],
   wishes:[
     {id:'w1',text:'Хочу на море',sect:'pleasure',status:'active',createdAt:Date.now()-864e5*30,note:''},
@@ -719,6 +795,19 @@ function fresh(){
     {id:'w3',text:'Хочу выучить итальянский',sect:'learn',status:'fulfilled',createdAt:Date.now()-864e5*120,note:'Записалась на курсы!'}
   ],
   diary:[],summaries:[],rewards:[],history:{},today:new Date().toDateString(),onbDone:{}};
+}
+
+function migrateHabits(){
+  if(!S.habits) S.habits = [];
+  S.habits.forEach(h => {
+    if(!h.completedDates) h.completedDates = [];
+    if(!h.bestStreak) h.bestStreak = h.streak || 0;
+    if(!h.frozen) h.frozen = false;
+    if(!h.frozenUntil) h.frozenUntil = null;
+    if(h.lastDone && !h.completedDates.includes(h.lastDone)){
+      h.completedDates.push(h.lastDone);
+    }
+  });
 }
 
 function migrateWishes(){
@@ -747,6 +836,7 @@ function showApp(){
   document.getElementById('mainTabs').style.display = 'flex';
   appReady = true;
   migrateWishes();
+  migrateHabits();
   updateTabLocks();
   show();
 }
@@ -767,7 +857,33 @@ function updateTabLocks() {
 }
 
 function todayStr(){return new Date().toDateString();}
-function rollDay(){if(S.today!==todayStr()){const done=S.habits.filter(x=>x.lastDone===new Date(Date.now()-864e5).toDateString()).length;const total=S.habits.length||1;S.history[S.today]={done,total};S.today=todayStr();save();}}
+function dateKey(d){ return d.toISOString().split('T')[0]; }
+function rollDay(){
+  if(S.today!==todayStr()){
+    const yesterday = new Date(Date.now()-864e5).toDateString();
+    S.habits.forEach(h => {
+      if(h.frozen && h.frozenUntil && h.frozenUntil < todayStr()){
+        h.streak = 0;
+        h.frozen = false;
+        h.frozenUntil = null;
+      } else if(!h.completedDates.includes(yesterday) && h.streak > 0){
+        if(!h.frozen){
+          h.frozen = true;
+          h.frozenUntil = todayStr();
+        } else {
+          h.streak = 0;
+          h.frozen = false;
+          h.frozenUntil = null;
+        }
+      }
+    });
+    const done=S.habits.filter(x=>x.completedDates.includes(yesterday)).length;
+    const total=S.habits.length||1;
+    S.history[S.today]={done,total};
+    S.today=todayStr();
+    save();
+  }
+}
 
 function determineFuel(action){
   if(action.pleasant&&action.social)return 'oxytocin';
@@ -818,6 +934,7 @@ document.querySelectorAll('.seg').forEach(seg=>{
   if(g==='programs' && b.dataset.s==='modules') renderModules();
   if(g==='programs' && b.dataset.s==='diary') renderReflectionDiary();
   if(g==='state' && b.dataset.s==='wmap') renderWishMap();
+  if(g==='state' && b.dataset.s==='tracker') renderTracker();
  });
 });
 
@@ -942,13 +1059,11 @@ function openSectorModal(sectId){
 }
 function closeSectorModal(){document.getElementById('sectorModal').classList.remove('on');}
 
-// === ЗВЁЗДНАЯ КАРТА ЖЕЛАНИЙ (фильтр под картой, сводка понятнее) ===
 function renderWishMap(){
   migrateWishes();
   const by = {};
   SECTORS.forEach(s => by[s.id] = S.wishes.filter(w => w.sect === s.id));
 
-  // Фильтр под картой (как в Колесе баланса)
   const mapFilters = [
     {id:'all', label:'Все', icon:'<circle cx="12" cy="12" r="10"/>'},
     {id:'active', label:'Мечта', icon:'<circle cx="12" cy="12" r="4"/>'},
@@ -1047,7 +1162,6 @@ function renderWishMap(){
     <span><span class="dot" style="background:#8a7a5a"></span>Сфера</span>
   `;
 
-  // Сводка: две строки по 2 карточки, с подпояснениями
   document.getElementById('wMapDetail').innerHTML = `
     <div class="wish-summary">
       <div class="wish-stat">
@@ -1180,7 +1294,6 @@ function showWishModal(wishId){
   if(!w) return;
   const s = SECTORS.find(x => x.id === w.sect);
   const m = document.getElementById('modalContent');
-
   const statusLabels = { active:'Мечта', goal:'В цели', fulfilled:'Исполнено' };
   const daysAlive = w.createdAt ? Math.floor((Date.now() - w.createdAt) / 864e5) : 0;
   const ageText = daysAlive < 1 ? 'сегодня' : daysAlive === 1 ? '1 день' : daysAlive + ' дн.';
@@ -1284,11 +1397,378 @@ window.deleteWish = (wishId) => {
   renderWishMap();
 };
 
+// === ТРЕКЕР: РИТМ (по скриншотам) ===
+function getTodayKey(){ return dateKey(new Date()); }
+function getDayKey(offset){ const d = new Date(); d.setDate(d.getDate()+offset); return dateKey(d); }
+
+function toggleHabitToday(habitId){
+  const h = S.habits.find(x => x.id === habitId);
+  if(!h) return;
+  const today = getTodayKey();
+  const idx = h.completedDates.indexOf(today);
+  if(idx >= 0){
+    h.completedDates.splice(idx, 1);
+  } else {
+    h.completedDates.push(today);
+    if(h.frozen){ h.frozen = false; h.frozenUntil = null; }
+  }
+  recalcStreak(h);
+  checkPerfectDay();
+  save();
+  renderTracker();
+}
+
+function toggleHabitOnDate(habitId, dayKey){
+  const h = S.habits.find(x => x.id === habitId);
+  if(!h) return;
+  const idx = h.completedDates.indexOf(dayKey);
+  if(idx >= 0){
+    h.completedDates.splice(idx, 1);
+  } else {
+    h.completedDates.push(dayKey);
+  }
+  recalcStreak(h);
+  save();
+  renderTracker();
+}
+
+function recalcStreak(h){
+  let streak = 0;
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  let d = new Date(today);
+  const todayKey = dateKey(d);
+  if(!h.completedDates.includes(todayKey)){
+    d.setDate(d.getDate()-1);
+  }
+  while(true){
+    const dk = dateKey(d);
+    if(h.completedDates.includes(dk)){
+      streak++;
+      d.setDate(d.getDate()-1);
+    } else {
+      break;
+    }
+    if(streak > 1000) break;
+  }
+  h.streak = streak;
+  if(streak > (h.bestStreak || 0)) h.bestStreak = streak;
+}
+
+function checkPerfectDay(){
+  const today = getTodayKey();
+  if(S.habits.length === 0) return;
+  const allDone = S.habits.every(h => h.completedDates.includes(today));
+  if(!allDone) return;
+  const alreadyRecorded = S.rewards.some(r => r.perfectDay === today);
+  if(alreadyRecorded) return;
+  S.rewards.push({
+    id: 'r' + Date.now(),
+    date: Date.now(),
+    text: '✦ Идеальный день — все привычки выполнены',
+    perfectDay: today
+  });
+}
+
+function getTodayProgress(){
+  const today = getTodayKey();
+  const done = S.habits.filter(h => h.completedDates.includes(today)).length;
+  const total = S.habits.length;
+  return { done, total, pct: total ? Math.round(done/total*100) : 0 };
+}
+
+function getWeekGrid(){
+  const days = [];
+  const dayNames = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+  for(let i=6;i>=0;i--){
+    const d = new Date();
+    d.setDate(d.getDate()-i);
+    days.push({
+      key: dateKey(d),
+      label: dayNames[d.getDay()],
+      isToday: i === 0
+    });
+  }
+  return days;
+}
+
+function getPerfectDaysCount(){
+  let count = 0;
+  for(let i=0;i<30;i++){
+    const dk = getDayKey(-i);
+    if(S.habits.length > 0 && S.habits.every(h => h.completedDates.includes(dk))){
+      count++;
+    }
+  }
+  return count;
+}
+
+function getDayCompletion(dayKey){
+  if(S.habits.length === 0) return 0;
+  const done = S.habits.filter(h => h.completedDates.includes(dayKey)).length;
+  return Math.round(done / S.habits.length * 100);
+}
+
+function getDayColor(pct){
+  if(pct === 0) return '#e4ddd3';
+  if(pct < 50) return '#e8dcc8';
+  if(pct < 80) return '#c9b896';
+  if(pct < 100) return '#b8a88a';
+  return '#d4a843';
+}
+
 function renderTracker(){
- let hm='';for(let i=13;i>=0;i--){const dt=new Date();dt.setDate(dt.getDate()-i);const ds=dt.toDateString();const h=S.history[ds];let cls='cell';if(h){const r=h.done/h.total;if(r>=.8)cls+=' d3';else if(r>=.5)cls+=' d2';else if(r>=.25)cls+=' d1';}hm+=`<div class="${cls}" title="${ds}: ${h?h.done+'/'+h.total:'—'}"></div>`;}
- document.getElementById('heatmap').innerHTML=hm;
- const days=Object.keys(S.history).length;const avg=days?Object.values(S.history).reduce((a,h)=>a+h.done/h.total,0)/days:0;
- document.getElementById('trackerStats').innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div style="background:var(--bg);border-radius:10px;padding:12px"><div style="font-size:10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">Дней tracked</div><div style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:var(--accent)">${days}</div></div><div style="background:var(--bg);border-radius:10px;padding:12px"><div style="font-size:10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">Среднее</div><div style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:var(--accent)">${Math.round(avg*100)}%</div></div></div>`;
+  const container = document.getElementById('rhythmContent');
+  if(!container) return;
+
+  const today = getTodayKey();
+  const progress = getTodayProgress();
+  const weekDays = getWeekGrid();
+  const perfectDays = getPerfectDaysCount();
+
+  // Круговой прогресс
+  const radius = 62;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference - (progress.pct / 100) * circumference;
+  const isComplete = progress.pct === 100 && progress.total > 0;
+  const circleClass = isComplete ? 'rhythm-circle-fill complete' : 'rhythm-circle-fill';
+
+  const todayDate = new Date();
+  const dateStr = todayDate.toLocaleDateString('ru-RU', { weekday:'short', day:'numeric', month:'short' }).toUpperCase().replace('.','');
+
+  let html = `
+    <div class="rhythm-today">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="rhythm-date">${dateStr}</div>
+        <button class="help-btn" onclick="showOnb('tracker')" style="position:static">?</button>
+      </div>
+      <div class="rhythm-circle-wrap" style="position:relative">
+        <svg class="rhythm-circle" width="160" height="160" viewBox="0 0 160 160">
+          <circle class="rhythm-circle-bg" cx="80" cy="80" r="${radius}"/>
+          <circle class="${circleClass}" cx="80" cy="80" r="${radius}"
+            stroke-dasharray="${circumference}"
+            stroke-dashoffset="${offset}"/>
+        </svg>
+        <div class="rhythm-circle-text">
+          <div class="rhythm-circle-num">${progress.pct}%</div>
+        </div>
+      </div>
+      <div class="rhythm-habit-list">
+        ${S.habits.length ? S.habits.map(h => {
+          const done = h.completedDates.includes(today);
+          const s = SECTORS.find(x => x.id === h.sect);
+          const streakHtml = h.streak >= 1 ? `<span class="rh-streak">${STREAK_ICON} ${h.streak}</span>` : '';
+          return `
+            <div class="rhythm-habit ${done?'done':''}" data-habit="${h.id}">
+              <div class="rh-check">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17l-5-5"/></svg>
+              </div>
+              <div class="rh-body">
+                <div class="rh-text">${h.text}</div>
+                <div class="rh-sect">${s?s.n:''}</div>
+              </div>
+              ${streakHtml}
+            </div>
+          `;
+        }).join('') : '<div class="rhythm-empty" style="padding:20px;text-align:center;color:var(--ink-soft)">Нет привычек. Добавь во вкладке «План → Привычки» или ниже.</div>'}
+      </div>
+      ${progress.total > 0 && progress.done < progress.total ?
+        `<button class="rhythm-mark-all" id="markAllBtn">Отметить всё выполнено</button>` : ''}
+    </div>
+  `;
+
+  // Блок идеальных дней
+  if(perfectDays > 0){
+    html += `
+      <div class="rhythm-perfect">
+        <div class="rp-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
+        </div>
+        <div class="rp-text">
+          <div class="rp-title">${perfectDays} идеальных ${perfectDays===1?'день':perfectDays<5?'дня':'дней'} за месяц</div>
+          <div class="rp-sub">Когда все привычки выполнены — день считается идеальным</div>
+        </div>
+      </div>
+    `;
+  }
+
+  // Форма добавления привычки
+  html += `
+    <div class="rhythm-add">
+      <h4>Добавить привычку</h4>
+      <div class="rhythm-add-row">
+        <input id="rhythmHabitText" placeholder="Название привычки">
+        <select id="rhythmHabitSect">
+          ${SECTORS.map(s => `<option value="${s.id}">${s.n}</option>`).join('')}
+        </select>
+        <button class="btn circle" id="rhythmHabitAdd">+</button>
+      </div>
+    </div>
+  `;
+
+  // Сетка недели
+  html += `
+    <div class="rhythm-week">
+      <div class="rhythm-week-head">
+        <h4>Неделя</h4>
+        <span class="hint">тап по точке — отметить</span>
+      </div>
+      <div class="week-grid">
+        <div class="week-row">
+          <div></div>
+          ${weekDays.map(d => `<div class="wh ${d.isToday?'today':''}">${d.label}</div>`).join('')}
+        </div>
+        ${S.habits.map(h => `
+          <div class="week-row">
+            <div class="wh-name" title="${h.text}">${h.text}</div>
+            ${weekDays.map(d => {
+              const done = h.completedDates.includes(d.key);
+              const classes = ['week-dot'];
+              if(done) classes.push('done');
+              if(d.isToday) classes.push('today');
+              if(h.frozen && d.key === getDayKey(-1) && !done) classes.push('frozen');
+              return `<div class="${classes.join(' ')}" data-habit="${h.id}" data-day="${d.key}"></div>`;
+            }).join('')}
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  // Серии
+  const sortedHabits = [...S.habits].sort((a,b) => (b.streak||0) - (a.streak||0));
+  const maxStreak = Math.max(1, ...S.habits.map(h => h.bestStreak || h.streak || 0));
+  html += `
+    <div class="rhythm-streaks">
+      <h4>Серии</h4>
+      ${sortedHabits.length ? sortedHabits.map(h => {
+        const pct = maxStreak > 0 ? Math.min(100, (h.streak / maxStreak) * 100) : 0;
+        return `
+          <div class="streak-item">
+            <div class="streak-head">
+              <div class="streak-name">${h.text}${h.frozen ? ' <span style="font-size:11px;color:#7a6b8a;font-weight:400">· заморожена</span>' : ''}</div>
+              <div class="streak-num">${h.streak} дн.</div>
+            </div>
+            <div class="streak-bar"><div class="streak-bar-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join('') : '<div class="rhythm-empty">Нет привычек</div>'}
+    </div>
+  `;
+
+  // Календарь по месяцам
+  html += renderMonthCalendar();
+
+  container.innerHTML = html;
+
+  // Обработчики
+  container.querySelectorAll('.rhythm-habit').forEach(el => {
+    el.addEventListener('click', () => toggleHabitToday(el.dataset.habit));
+  });
+  container.querySelectorAll('.week-dot').forEach(el => {
+    el.addEventListener('click', () => {
+      toggleHabitOnDate(el.dataset.habit, el.dataset.day);
+    });
+  });
+  const markAllBtn = document.getElementById('markAllBtn');
+  if(markAllBtn){
+    markAllBtn.addEventListener('click', () => {
+      S.habits.forEach(h => {
+        if(!h.completedDates.includes(today)){
+          h.completedDates.push(today);
+          if(h.frozen){ h.frozen = false; h.frozenUntil = null; }
+          recalcStreak(h);
+        }
+      });
+      checkPerfectDay();
+      save();
+      renderTracker();
+    });
+  }
+  const addBtn = document.getElementById('rhythmHabitAdd');
+  if(addBtn){
+    addBtn.addEventListener('click', () => {
+      const text = document.getElementById('rhythmHabitText').value.trim();
+      const sect = document.getElementById('rhythmHabitSect').value;
+      if(!text) return;
+      S.habits.push({id:'h'+Date.now(), text, sect, streak:0, lastDone:'', completedDates:[], bestStreak:0});
+      save();
+      renderTracker();
+    });
+  }
+  // Навигация календаря
+  container.querySelectorAll('.cal-nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const dir = parseInt(btn.dataset.dir);
+      calendarMonth.setMonth(calendarMonth.getMonth() + dir);
+      renderTracker();
+    });
+  });
+}
+
+function renderMonthCalendar(){
+  const year = calendarMonth.getFullYear();
+  const month = calendarMonth.getMonth();
+  const monthNames = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+  const firstDay = new Date(year, month, 1);
+  const lastDay = new Date(year, month + 1, 0);
+  const daysInMonth = lastDay.getDate();
+  // Пн=0 ... Вс=6
+  let startWeekday = firstDay.getDay() - 1;
+  if(startWeekday < 0) startWeekday = 6;
+
+  const today = new Date();
+  const todayKey = dateKey(today);
+  const isCurrentMonth = today.getFullYear() === year && today.getMonth() === month;
+
+  let daysHtml = '';
+  // Пустые ячейки до первого дня
+  for(let i=0;i<startWeekday;i++){
+    daysHtml += '<div class="cal-day empty"></div>';
+  }
+  // Дни месяца
+  for(let d=1;d<=daysInMonth;d++){
+    const date = new Date(year, month, d);
+    const dk = dateKey(date);
+    const isToday = dk === todayKey;
+    const isFuture = date > today;
+    const pct = isFuture ? 0 : getDayCompletion(dk);
+    const color = isFuture ? 'transparent' : getDayColor(pct);
+    const classes = ['cal-day'];
+    if(isToday) classes.push('today');
+    if(isFuture) classes.push('future');
+    daysHtml += `<div class="${classes.join(' ')}" style="background:${color}" data-day="${dk}" title="${dk}: ${pct}%">
+      ${d}
+      ${!isFuture && pct > 0 ? `<span class="cal-pct">${pct}%</span>` : ''}
+    </div>`;
+  }
+
+  return `
+    <div class="rhythm-calendar">
+      <div class="cal-head">
+        <div class="cal-nav">
+          <button class="cal-nav-btn" data-dir="-1">‹</button>
+        </div>
+        <div class="cal-title">${monthNames[month]} ${year}</div>
+        <div class="cal-nav">
+          <button class="cal-nav-btn" data-dir="1">›</button>
+        </div>
+      </div>
+      <div class="cal-weekdays">
+        <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
+      </div>
+      <div class="cal-days">
+        ${daysHtml}
+      </div>
+      <div class="cal-legend">
+        <span><span class="cdot" style="background:#e4ddd3"></span>0%</span>
+        <span><span class="cdot" style="background:#e8dcc8"></span>&lt;50%</span>
+        <span><span class="cdot" style="background:#c9b896"></span>50–80%</span>
+        <span><span class="cdot" style="background:#b8a88a"></span>80–99%</span>
+        <span><span class="cdot" style="background:#d4a843"></span>100%</span>
+      </div>
+    </div>
+  `;
 }
 
 function renderPlan(){renderActions();renderHabits();renderGoals();renderWishes();}
@@ -1372,7 +1852,7 @@ function renderHabits(){
  document.getElementById('habitList').innerHTML=S.habits.length?S.habits.map(h=>{const s=SECTORS.find(x=>x.id===h.sect);return `<div class="item"><div class="item-head"><div style="width:28px;color:var(--ink-soft)">${icon(s?s.ic:'leaf')}</div><div class="item-grow"><div class="item-text">${h.text}</div><div class="item-meta">${s?s.n:''} · 🔥 ${h.streak} дней</div></div></div><div class="item-actions"><button class="item-btn" data-del-habit="${h.id}" style="color:#7a6b8a">Удалить</button></div></div>`;}).join(''):'<div class="card empty"><h3>Нет привычек</h3><p>Добавьте повторяющиеся действия</p></div>';
  document.querySelectorAll('[data-del-habit]').forEach(b=>b.onclick=()=>{const id=b.dataset.delHabit;if(confirm('Удалить?')){S.habits=S.habits.filter(x=>x.id!==id);save();renderHabits();}});
 }
-document.getElementById('addHabitBtn').onclick=()=>{const t=document.getElementById('habitText').value.trim();if(!t)return;S.habits.push({id:'h'+Date.now(),text:t,sect:document.getElementById('habitSect').value,streak:0,lastDone:''});document.getElementById('habitText').value='';save();renderHabits();};
+document.getElementById('addHabitBtn').onclick=()=>{const t=document.getElementById('habitText').value.trim();if(!t)return;S.habits.push({id:'h'+Date.now(),text:t,sect:document.getElementById('habitSect').value,streak:0,lastDone:'',completedDates:[],bestStreak:0});document.getElementById('habitText').value='';save();renderHabits();};
 
 function renderGoals(){
  document.getElementById('goalSect').innerHTML=SECTORS.map(s=>`<option value="${s.id}">${s.n}</option>`).join('');
@@ -1391,7 +1871,6 @@ function renderWishes(){
 }
 document.getElementById('addWishBtn').onclick=()=>{const t=document.getElementById('wishText').value.trim();if(!t)return;S.wishes.push({id:'w'+Date.now(),text:t,sect:document.getElementById('wishSect').value,status:'active',createdAt:Date.now(),note:''});document.getElementById('wishText').value='';save();renderWishes();renderWishMap();};
 
-// === ПРОГРАММЫ: Модули + Дневник (рефлексия) ===
 function renderPrograms(){
   if(curSub.programs === 'modules') renderModules();
   if(curSub.programs === 'diary') renderReflectionDiary();
@@ -1430,12 +1909,10 @@ function renderModules() {
   `;
 }
 
-// Дневник-рефлексия: Записи + Итоги + Награды в одном подразделе
 function renderReflectionDiary(){
   const container = document.getElementById('progDiary');
   let html = '';
 
-  // Секция 1: Записи дневника
   html += `<div class="reflection-section">
     <h4>
       <span class="r-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></span>
@@ -1449,7 +1926,6 @@ function renderReflectionDiary(){
     <div id="dList"></div>
   </div>`;
 
-  // Секция 2: Итоги
   html += `<div class="reflection-section">
     <h4>
       <span class="r-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
@@ -1463,7 +1939,6 @@ function renderReflectionDiary(){
     <div id="sList"></div>
   </div>`;
 
-  // Секция 3: Награды
   html += `<div class="reflection-section">
     <h4>
       <span class="r-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="7"/><path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12"/></svg></span>
@@ -1478,9 +1953,7 @@ function renderReflectionDiary(){
 
   container.innerHTML = html;
 
-  // Привязываем обработчики
   document.getElementById('dSect').innerHTML = SECTORS.map(s=>`<option value="${s.id}">${s.n}</option>`).join('');
-  document.getElementById('dCount') && (document.getElementById('dCount').textContent = S.diary.length);
   document.getElementById('dList').innerHTML = S.diary.length ? S.diary.slice().reverse().map(d=>{
     const s=SECTORS.find(x=>x.id===d.s);
     return `<div class="diary-item"><div class="d-date">${new Date(d.date).toLocaleDateString('ru-RU')} · ${s?s.n:''}</div><div class="d-text">${d.text}</div>${d.reward?`<div style="font-size:11px;color:var(--accent);margin-top:6px;font-weight:500">Награда: ${d.reward}</div>`:''}</div>`;
@@ -1516,7 +1989,6 @@ function renderReflectionDiary(){
   };
 }
 
-// === ДИАГНОСТИКА ===
 function renderDiag() {
   const sub = curSub.diag || 'tests';
   if(!hasAccess('diag')) {
@@ -1606,14 +2078,11 @@ function updatePlanInfo() {
   const planNames = { free: 'Free', pro: 'PRO', premium: 'Premium' };
   const planName = planNames[userPlan] || 'Free';
   const planClass = userPlan || 'free';
-
-  // Маркетинговые подписи по тарифу
   const taglines = {
     free: 'Начало пути. Все инструменты для первого шага — колесо, карта желаний, трекер, план и рефлексия уже твои.',
     pro: 'Осознанная глубина. Диагностика, гайды по 12 сферам и советы наставника — для тех, кто идёт дальше первого шага.',
     premium: 'Полное сопровождение. Всё из PRO плюс 7-модульная программа трансформации с обратной связью от наставника.'
   };
-
   planInfo.innerHTML = `
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
       <span class="profile-plan-badge ${planClass}">${planName}${isAdmin() ? ' · Админ' : ''}</span>

@@ -30,12 +30,14 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
 .badge.free{background:#e4ddd3;color:#7a7068}
 .badge.pro{background:#d4a843;color:#fff}
 .badge.premium{background:#7a6b8a;color:#fff}
+.badge.expired{background:#fbeee9;color:#c47a5a;border:1px solid #c47a5a}
 .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px}
 .stat{background:#fdfbf7;border:1px solid #e4ddd3;border-radius:12px;padding:16px;text-align:center}
 .stat-num{font-size:28px;font-weight:700;color:#8a7a5a}
 .stat-label{font-size:11px;color:#7a7068;margin-top:4px;text-transform:uppercase;letter-spacing:.04em}
 .hidden{display:none}
 .header-info{font-size:12px;color:#7a7068;margin-bottom:16px}
+.header-info b{color:#2a2520;font-weight:600;letter-spacing:.02em}
 .status{font-size:12px;margin-top:10px;padding:10px;border-radius:8px;line-height:1.5;word-break:break-word}
 .status.info{background:#eef2f5;color:#4a6070}
 .status.error{background:#fbeee9;color:#c47a5a}
@@ -72,17 +74,30 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
 .history-item{position:relative;margin-bottom:14px;padding-bottom:2px}
 .history-item::before{content:'';position:absolute;left:-18px;top:5px;width:10px;height:10px;border-radius:50%;background:#8a7a5a;border:2px solid #fdfbf7;box-shadow:0 0 0 1px #e4ddd3}
 .history-item.first::before{background:#d4a843}
+.history-item.system::before{background:#c47a5a}
 .history-date{font-size:11px;color:#a89f95;margin-bottom:3px;font-family:monospace}
 .history-change{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}
 .history-change .arrow{color:#a89f95;font-size:12px}
 .history-note{font-size:12px;color:#7a7068;margin-top:4px;font-style:italic}
+.history-exp{font-size:11px;color:#8a7a5a;margin-top:3px}
+.history-exp.expired{color:#c47a5a;font-weight:500}
 .history-by{font-size:10px;color:#a89f95;margin-top:2px}
 .history-empty{text-align:center;padding:20px;color:#a89f95;font-size:13px;font-style:italic}
+
+/* === МОДАЛКА СРОКА ТАРИФА === */
+#planModalOverlay{z-index:110}
+.duration-options{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.duration-opt{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid #e4ddd3;border-radius:10px;cursor:pointer;font-size:14px;transition:.15s;background:#fff}
+.duration-opt:hover{border-color:#8a7a5a}
+.duration-opt input{width:auto;margin:0;accent-color:#8a7a5a}
+.duration-opt.sel{border-color:#8a7a5a;background:#f7f3ec;font-weight:500}
+#customDateWrap{margin-bottom:10px}
+#customDateWrap input{margin:0}
 </style>
 </head>
 <body>
 <h1>🔐 Админ-панель</h1>
-<div class="header-info">Управление тарифами пользователей Карта жизни</div>
+<div class="header-info">Приложение <b>«КАРТА ЖИЗНИ»</b> — управление тарифами пользователей</div>
 
 <div id="bootStatus" class="status info">Загрузка Firebase…</div>
 
@@ -119,12 +134,38 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
   <button id="logoutBtn" class="ghost">Выйти</button>
 </div>
 
-<!-- Модалка деталей -->
+<!-- Модалка деталей пользователя -->
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal" id="modalContent">
     <div class="modal-handle"></div>
     <button class="modal-close" onclick="closeModal()">✕</button>
     <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- Модалка смены тарифа со сроком -->
+<div class="modal-overlay" id="planModalOverlay">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closePlanModal()">✕</button>
+    <h3 id="planModalTitle">Смена тарифа</h3>
+    <div class="section-title">Срок действия</div>
+    <div class="duration-options" id="durationOptions">
+      <label class="duration-opt sel"><input type="radio" name="duration" value="forever" checked><span>Бессрочно</span></label>
+      <label class="duration-opt"><input type="radio" name="duration" value="1d"><span>1 день</span></label>
+      <label class="duration-opt"><input type="radio" name="duration" value="3m"><span>3 месяца</span></label>
+      <label class="duration-opt"><input type="radio" name="duration" value="1y"><span>1 год</span></label>
+      <label class="duration-opt"><input type="radio" name="duration" value="custom"><span>Свой срок (дата и время)</span></label>
+    </div>
+    <div id="customDateWrap" class="hidden">
+      <input type="datetime-local" id="customDateInput">
+    </div>
+    <div class="section-title">Комментарий</div>
+    <textarea id="planNoteInput" placeholder="Например: оплата через Telegram, доступ на 24 часа"></textarea>
+    <div class="modal-actions">
+      <button class="ghost" onclick="closePlanModal()">Отмена</button>
+      <button onclick="applyPlanChange()">Применить</button>
+    </div>
   </div>
 </div>
 
@@ -167,17 +208,14 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
     let allUsers = [];
     let currentFilter = 'all';
     let currentSearch = '';
-    let adminEmail = '';
+    let pendingPlan = null;
 
     function showLogin(){ loginSection.classList.remove('hidden'); adminSection.classList.add('hidden'); }
     function showAdmin(){ loginSection.classList.add('hidden'); adminSection.classList.remove('hidden'); loadUsers(); }
     function showErr(t){ errEl.textContent = t; errEl.classList.remove('hidden'); }
 
     onAuthStateChanged(auth, (user) => {
-      if(user && user.uid === ADMIN_UID){
-        adminEmail = user.email || 'admin';
-        showAdmin();
-      }
+      if(user && user.uid === ADMIN_UID){ showAdmin(); }
       else if(user){ showLogin(); showErr('Вы вошли как ' + user.email + ', но это не админский аккаунт.'); }
       else { showLogin(); }
     });
@@ -217,6 +255,20 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
       });
     });
 
+    // === ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ===
+    function isExpired(expiresAt) {
+      if (!expiresAt) return false;
+      const t = new Date(expiresAt).getTime();
+      return !isNaN(t) && t < Date.now();
+    }
+    function fmtExpires(expiresAt) {
+      if (!expiresAt) return 'Бессрочно';
+      const d = new Date(expiresAt);
+      if (isNaN(d.getTime())) return '—';
+      const expired = d.getTime() < Date.now();
+      return (expired ? 'Истёк ' : 'До ') + d.toLocaleString('ru-RU');
+    }
+
     async function loadUsers(){
       const list = document.getElementById('userList');
       list.innerHTML = '<p class="empty">Загрузка…</p>';
@@ -230,6 +282,7 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
             email: x.email || '—',
             plan: x.plan || 'free',
             planHistory: x.planHistory || [],
+            planExpiresAt: x.planExpiresAt || null,
             updatedAt: x.updatedAt || 0,
             createdAt: x.createdAt || x.updatedAt || 0,
             data: x.data || {}
@@ -269,6 +322,7 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
             <div class="user-email">${u.email}</div>
             <div class="user-uid">${u.id.substring(0,12)}…</div>
             <span class="badge ${u.plan}">${u.plan.toUpperCase()}</span>
+            ${isExpired(u.planExpiresAt) ? '<span class="badge expired">ИСТЁК</span>' : ''}
           </div>
           <div style="display:flex;gap:6px" onclick="event.stopPropagation()">
             <button class="small ${u.plan==='free'?'active':''}" data-id="${u.id}" data-plan="free">Free</button>
@@ -282,7 +336,7 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
         item.addEventListener('click', () => openUserDetails(item.dataset.id));
       });
       list.querySelectorAll('button.small[data-plan]').forEach(b => {
-        b.addEventListener('click', () => changePlanWithHistory(b.dataset.id, b.dataset.plan));
+        b.addEventListener('click', () => openPlanChangeModal(b.dataset.id, b.dataset.plan));
       });
     }
 
@@ -307,16 +361,26 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
         : `<div class="history-timeline">${history.slice().reverse().map((h, i) => {
             const dateStr = h.date ? new Date(h.date).toLocaleString('ru-RU') : '—';
             const isFirst = i === history.length - 1;
+            const isSystem = h.changedBy === 'system';
+            let expHtml = '';
+            if (h.expiresAt) {
+              const d = new Date(h.expiresAt);
+              const expired = d.getTime() < Date.now();
+              expHtml = `<div class="history-exp ${expired ? 'expired' : ''}">${expired ? 'Истёк' : 'Действует до'}: ${d.toLocaleString('ru-RU')}</div>`;
+            } else {
+              expHtml = `<div class="history-exp">Бессрочно</div>`;
+            }
             return `
-              <div class="history-item ${isFirst ? 'first' : ''}">
+              <div class="history-item ${isFirst ? 'first' : ''} ${isSystem ? 'system' : ''}">
                 <div class="history-date">${dateStr}</div>
                 <div class="history-change">
                   <span class="badge ${h.from}">${(h.from||'—').toUpperCase()}</span>
                   <span class="arrow">→</span>
                   <span class="badge ${h.to}">${(h.to||'—').toUpperCase()}</span>
                 </div>
+                ${expHtml}
                 ${h.note ? `<div class="history-note">«${h.note}»</div>` : ''}
-                <div class="history-by">Изменил: ${h.changedBy || '—'}</div>
+                <div class="history-by">Изменил: ${h.changedBy || 'admin'}</div>
               </div>`;
           }).join('')}</div>`;
 
@@ -324,6 +388,7 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
       body.innerHTML = `
         <h3>${u.email}</h3>
         <span class="badge ${u.plan}">${u.plan.toUpperCase()}</span>
+        ${isExpired(u.planExpiresAt) ? '<span class="badge expired">ИСТЁК</span>' : ''}
 
         <div class="section-title">Аккаунт</div>
         <div class="detail-row">
@@ -338,6 +403,13 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
           <span class="detail-label">Последняя активность</span>
           <span class="detail-value">${updatedStr}</span>
         </div>
+        <div class="detail-row">
+          <span class="detail-label">Срок тарифа</span>
+          <span class="detail-value" style="color:${isExpired(u.planExpiresAt) ? '#c47a5a' : '#6b7f6b'}">${fmtExpires(u.planExpiresAt)}</span>
+        </div>
+
+        <div class="section-title">История тарифов</div>
+        ${historyHtml}
 
         <div class="section-title">Активность</div>
         <div class="mini-stats">
@@ -349,14 +421,11 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
           <div class="mini-stat"><div class="n">${rewardsCount}</div><div class="l">Наград</div></div>
         </div>
 
-        <div class="section-title">История тарифов</div>
-        ${historyHtml}
-
         <div class="section-title">Сменить тариф</div>
         <div class="modal-actions" style="margin-top:0">
-          <button class="ghost" onclick="changePlanFromModal('${u.id}','free')">Free</button>
-          <button class="ghost" onclick="changePlanFromModal('${u.id}','pro')">PRO</button>
-          <button class="ghost" onclick="changePlanFromModal('${u.id}','premium')">Premium</button>
+          <button class="ghost" onclick="openPlanChangeModal('${u.id}','free')">Free</button>
+          <button class="ghost" onclick="openPlanChangeModal('${u.id}','pro')">PRO</button>
+          <button class="ghost" onclick="openPlanChangeModal('${u.id}','premium')">Premium</button>
         </div>
 
         <div class="section-title">Опасно</div>
@@ -366,15 +435,62 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
       document.getElementById('modalOverlay').classList.add('on');
     }
 
+    // === МОДАЛКА СМЕНЫ ТАРИФА СО СРОКОМ ===
+    window.openPlanChangeModal = (userId, newPlan) => {
+      pendingPlan = { userId, newPlan };
+      document.getElementById('planModalTitle').textContent = 'Смена тарифа → ' + newPlan.toUpperCase();
+      document.querySelector('input[name="duration"][value="forever"]').checked = true;
+      document.querySelectorAll('.duration-opt').forEach(o => o.classList.remove('sel'));
+      document.querySelector('input[name="duration"][value="forever"]').closest('.duration-opt').classList.add('sel');
+      document.getElementById('customDateWrap').classList.add('hidden');
+      document.getElementById('planNoteInput').value = '';
+      document.getElementById('planModalOverlay').classList.add('on');
+    };
+
+    document.querySelectorAll('input[name="duration"]').forEach(r => {
+      r.addEventListener('change', () => {
+        const sel = document.querySelector('input[name="duration"]:checked');
+        document.querySelectorAll('.duration-opt').forEach(o => o.classList.remove('sel'));
+        if (sel) sel.closest('.duration-opt').classList.add('sel');
+        document.getElementById('customDateWrap').classList.toggle('hidden', !sel || sel.value !== 'custom');
+      });
+    });
+
+    window.closePlanModal = () => {
+      document.getElementById('planModalOverlay').classList.remove('on');
+      pendingPlan = null;
+    };
+    document.getElementById('planModalOverlay').addEventListener('click', (e) => {
+      if(e.target.id === 'planModalOverlay') closePlanModal();
+    });
+
+    window.applyPlanChange = async () => {
+      if (!pendingPlan) return;
+      const { userId, newPlan } = pendingPlan;
+      const sel = document.querySelector('input[name="duration"]:checked');
+      const dur = sel ? sel.value : 'forever';
+      const note = document.getElementById('planNoteInput').value.trim();
+      const now = Date.now();
+      let expiresAt = null;
+      if (dur === '1d') expiresAt = now + 24*3600*1000;
+      else if (dur === '3m') { const d = new Date(now); d.setMonth(d.getMonth()+3); expiresAt = d.getTime(); }
+      else if (dur === '1y') { const d = new Date(now); d.setFullYear(d.getFullYear()+1); expiresAt = d.getTime(); }
+      else if (dur === 'custom') {
+        const v = document.getElementById('customDateInput').value;
+        if (!v) { alert('Укажите дату и время истечения'); return; }
+        expiresAt = new Date(v).getTime();
+        if (isNaN(expiresAt)) { alert('Некорректная дата'); return; }
+      }
+      await changePlanWithHistory(userId, newPlan, note, expiresAt);
+      closePlanModal();
+    };
+
     // === СМЕНА ТАРИФА С ЗАПИСЬЮ В ИСТОРИЮ ===
-    async function changePlanWithHistory(userId, newPlan, note = '') {
+    async function changePlanWithHistory(userId, newPlan, note = '', expiresAt = null) {
       const userRef = doc(db, 'users', userId);
       try {
         const snap = await getDoc(userRef);
-        if (!snap.exists()) {
-          alert('Пользователь не найден');
-          return;
-        }
+        if (!snap.exists()) { alert('Пользователь не найден'); return; }
         const userData = snap.data();
         const oldPlan = userData.plan || 'free';
 
@@ -383,16 +499,13 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
           return;
         }
 
-        if (!note) {
-          note = prompt(`Смена тарифа: ${oldPlan.toUpperCase()} → ${newPlan.toUpperCase()}\n\nКомментарий (необязательно):`, '') || '';
-        }
-
         const historyEntry = {
           from: oldPlan,
           to: newPlan,
           date: new Date().toISOString(),
-          changedBy: adminEmail || 'admin',
-          note: note.trim()
+          changedBy: 'admin',
+          note: note,
+          expiresAt: expiresAt ? new Date(expiresAt).toISOString() : null
         };
 
         const planHistory = userData.planHistory || [];
@@ -401,14 +514,15 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
         await updateDoc(userRef, {
           plan: newPlan,
           planHistory: planHistory,
+          planExpiresAt: expiresAt ? new Date(expiresAt).toISOString() : null,
           updatedAt: Date.now()
         });
 
-        // Обновляем локальный кэш
         const u = allUsers.find(x => x.id === userId);
         if (u) {
           u.plan = newPlan;
           u.planHistory = planHistory;
+          u.planExpiresAt = expiresAt ? new Date(expiresAt).toISOString() : null;
           u.updatedAt = Date.now();
         }
 
@@ -419,15 +533,6 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
       } catch(err) {
         alert('Ошибка: ' + err.message);
       }
-    }
-
-    window.changePlanFromModal = (userId, newPlan) => {
-      changePlanWithHistory(userId, newPlan);
-    };
-
-    // Старая функция оставлена для совместимости, но теперь тоже пишет в историю
-    async function changePlan(userId, newPlan) {
-      await changePlanWithHistory(userId, newPlan, 'Быстрая смена из списка');
     }
 
     window.deleteUserData = async (userId, email) => {

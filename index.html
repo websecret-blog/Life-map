@@ -29,18 +29,10 @@
 :root{
   --bg:#f4efe8;--card:#fdfbf7;--ink:#2a2520;--ink-soft:#7a7068;--ink-light:#a89f95;
   --line:#e4ddd3;
-  --accent:#8a9a7b;
-  --accent-soft:#5a6b4f;
-  --accent-light:#b5c4a8;
-  --accent-pale:#dce3d5;
-  --accent-deep:#2d4a3e;
-  --energy:#d4a843;
-  --energy-soft:#b89860;
-  --energy-pale:#e8dcc0;
-  --energy-cream:#f5f0e3;
+  --accent:#8a9a7b;--accent-soft:#5a6b4f;--accent-light:#b5c4a8;--accent-pale:#dce3d5;--accent-deep:#2d4a3e;
+  --energy:#d4a843;--energy-soft:#b89860;--energy-pale:#e8dcc0;--energy-cream:#f5f0e3;
   --drain:#7a6b8a;
-  --safe-top:env(safe-area-inset-top,0px);
-  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
   --font-display:48px;--font-metric:40px;--font-title:24px;--font-heading:20px;
   --font-subhead:18px;--font-label-title:16px;--font-body:14px;--font-body-sm:13px;
   --font-caption:12px;--font-caption-sm:11px;--font-tiny:10px;--font-micro:9px;
@@ -282,11 +274,16 @@ textarea{min-height:70px;resize:vertical}
 .tariff-card ul li.no{color:var(--ink-light)}
 .tariff-contact{text-align:center;font-size:var(--font-caption);color:var(--ink-soft);margin-top:14px;line-height:1.6}
 .tariff-contact a{color:var(--accent-soft);text-decoration:none;font-weight:500}
-.module-item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:8px;display:flex;align-items:center;gap:12px}
+.module-item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;position:relative;transition:.15s;cursor:pointer}
+.module-item:hover{border-color:var(--accent-light)}
+.module-item.locked{opacity:.92}
 .module-num{width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-family:'Cormorant Garamond',serif;font-size:var(--font-label-title);font-weight:700;flex-shrink:0}
 .module-info{flex:1}
 .module-title{font-weight:600;font-size:var(--font-body);margin-bottom:2px}
 .module-desc{font-size:var(--font-caption);color:var(--ink-soft);line-height:1.4}
+.module-badge{font-size:var(--font-tiny);font-weight:600;letter-spacing:.06em;padding:3px 8px;border-radius:6px;flex-shrink:0}
+.module-badge.free{background:var(--accent-pale);color:var(--accent-soft)}
+.module-badge.pro{background:var(--energy-pale);color:#8a6a1a}
 .reflection-section{margin-bottom:18px}
 .reflection-section:last-child{margin-bottom:0}
 .reflection-section h4{font-family:'Cormorant Garamond',serif;font-size:var(--font-subhead);font-weight:600;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;color:var(--accent-soft)}
@@ -369,6 +366,108 @@ textarea{min-height:70px;resize:vertical}
 .cal-legend{display:flex;gap:10px;justify-content:center;margin-top:12px;font-size:var(--font-tiny);color:var(--ink-soft);flex-wrap:wrap}
 .cal-legend span{display:inline-flex;align-items:center;gap:4px}
 .cal-legend .cdot{width:10px;height:10px;border-radius:3px;display:inline-block}
+/* === HERO + ФИЛЬТРЫ СФЕР === */
+.tips-hero{background:linear-gradient(135deg,var(--accent-soft),var(--accent-deep));color:#fff;border-radius:20px;padding:22px;margin-bottom:14px;display:flex;align-items:center;gap:16px;position:relative}
+.tips-hero .th-icon{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.15);display:grid;place-items:center;flex-shrink:0}
+.tips-hero .th-icon svg{width:26px;height:26px;stroke:#fff;stroke-width:1.5}
+.tips-hero h3{font-family:'Cormorant Garamond',serif;font-size:var(--font-subhead);font-weight:600;margin-bottom:2px}
+.tips-hero p{font-size:var(--font-caption);opacity:.8}
+.tips-filters{display:flex;gap:6px;overflow-x:auto;padding-bottom:12px;margin-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tips-filters::-webkit-scrollbar{display:none}
+.tip-filter{padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:var(--font-caption);font-weight:500;color:var(--ink-soft);cursor:pointer;white-space:nowrap;font-family:inherit;transition:.15s;flex-shrink:0}
+.tip-filter.on{color:#fff;border-color:transparent}
+.tip-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:8px;transition:.15s}
+.tip-card.locked{opacity:.85}
+.tip-head{display:flex;align-items:flex-start;gap:12px;cursor:pointer}
+.tip-ic{width:40px;height:40px;border-radius:10px;background:var(--energy-cream);border:1px solid var(--energy-pale);display:grid;place-items:center;flex-shrink:0}
+.tip-ic svg{width:20px;height:20px;stroke:var(--energy-soft);stroke-width:1.5}
+.tip-meta{flex:1;min-width:0}
+.tip-cat{display:inline-block;font-size:var(--font-tiny);font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:6px;margin-bottom:5px}
+.tip-title{font-size:var(--font-body);font-weight:600;line-height:1.3;color:var(--ink)}
+.tip-arrow{color:var(--ink-light);flex-shrink:0;transition:transform .2s;margin-top:4px}
+.tip-arrow svg{width:18px;height:18px;stroke:currentColor;stroke-width:2}
+.tip-card.open .tip-arrow{transform:rotate(180deg)}
+.tip-body{max-height:0;overflow:hidden;transition:max-height .3s ease}
+.tip-card.open .tip-body{max-height:400px}
+.tip-text{font-size:var(--font-body-sm);color:var(--ink-soft);line-height:1.6;padding:12px 0;border-top:1px solid var(--line);margin-top:12px}
+.tip-add{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--accent-light);color:var(--accent-soft);padding:8px 14px;border-radius:10px;font-size:var(--font-caption);font-weight:500;cursor:pointer;font-family:inherit;transition:.15s}
+.tip-add:hover{background:var(--accent-pale)}
+.tip-add svg{width:14px;height:14px;stroke:currentColor;stroke-width:2}
+.tip-sphere{display:flex;align-items:center;gap:6px;font-size:var(--font-caption-sm);color:var(--ink-soft);margin-top:12px}
+.tip-sphere .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.tip-lock{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0 2px;margin-top:12px;border-top:1px solid var(--line)}
+.tip-lock span{font-size:var(--font-caption);color:var(--ink-soft)}
+.tip-lock button{background:linear-gradient(135deg,var(--energy),var(--energy-soft));color:#fff;border:0;padding:8px 14px;border-radius:10px;font-size:var(--font-caption);font-weight:600;cursor:pointer;font-family:inherit}
+/* === ГАЙДЫ (список) === */
+.guide-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:8px;display:flex;align-items:flex-start;gap:14px;cursor:pointer;transition:.15s}
+.guide-card:hover{border-color:var(--accent-light)}
+.guide-card.locked{opacity:.92}
+.guide-card-ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex-shrink:0}
+.guide-card-ic svg{width:22px;height:22px;stroke-width:1.5}
+.guide-card-meta{flex:1;min-width:0}
+.guide-card-cat{font-size:var(--font-tiny);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
+.guide-card-title{font-size:var(--font-body);font-weight:600;line-height:1.3;color:var(--ink);margin-bottom:3px}
+.guide-card-desc{font-size:var(--font-caption);color:var(--ink-soft);line-height:1.5}
+.guide-card-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+.guide-card-time{font-size:var(--font-tiny);color:var(--ink-light);white-space:nowrap}
+.guide-card-arrow{color:var(--ink-light);font-size:20px;line-height:1}
+.guide-lock-badge{font-size:var(--font-tiny);font-weight:600;letter-spacing:.06em;padding:3px 8px;border-radius:6px;background:var(--energy-pale);color:#8a6a1a}
+/* === ПОЛНОЭКРАННЫЙ (гайд/квест/модуль) === */
+.guide-overlay{position:fixed;inset:0;background:var(--bg);z-index:250;display:none;flex-direction:column;overflow-y:auto;padding-top:var(--safe-top);padding-bottom:calc(24px + var(--safe-bottom))}
+.guide-overlay.on{display:flex}
+.guide-topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;position:sticky;top:0;background:var(--bg);z-index:2}
+.guide-back{width:34px;height:34px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;color:var(--ink);font-size:22px;line-height:1;font-family:inherit}
+.guide-topbar-title{font-family:'Cormorant Garamond',serif;font-size:var(--font-subhead);font-weight:600}
+.guide-topbar-spacer{width:34px}
+.guide-inner{max-width:560px;margin:0 auto;padding:0 16px;width:100%}
+.guide-hero{background:linear-gradient(135deg,var(--accent-soft),var(--accent-deep));color:#fff;border-radius:20px;padding:22px;margin-bottom:18px}
+.guide-hero-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.guide-hero-cat{font-size:var(--font-tiny);font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:rgba(255,255,255,.18);padding:4px 10px;border-radius:999px}
+.guide-hero-time{font-size:var(--font-caption);opacity:.85;display:inline-flex;align-items:center;gap:4px}
+.guide-hero-time svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.5}
+.guide-hero-ic{width:40px;height:40px;margin-bottom:10px}
+.guide-hero-ic svg{width:40px;height:40px;stroke:#fff;stroke-width:1.5}
+.guide-hero h2{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;line-height:1.2;margin-bottom:10px}
+.guide-hero p{font-size:var(--font-body-sm);line-height:1.6;opacity:.92}
+.guide-section-title{font-family:'Cormorant Garamond',serif;font-size:var(--font-heading);font-weight:600;color:var(--accent-soft);margin:18px 0 12px}
+.guide-step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:10px;display:flex;gap:14px}
+.guide-step-num{width:32px;height:32px;border-radius:50%;background:var(--energy-soft);color:#fff;display:grid;place-items:center;font-family:'Cormorant Garamond',serif;font-size:var(--font-body);font-weight:700;flex-shrink:0}
+.guide-step-body{flex:1;min-width:0}
+.guide-step-title{font-size:var(--font-body);font-weight:600;line-height:1.3;color:var(--ink);margin-bottom:6px}
+.guide-step-text{font-size:var(--font-body-sm);color:var(--ink-soft);line-height:1.6;margin-bottom:10px}
+.guide-example{background:var(--energy-cream);border:1px solid var(--energy-pale);border-radius:10px;padding:10px 12px}
+.guide-example-label{font-size:var(--font-tiny);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--energy-soft);margin-bottom:4px}
+.guide-example-text{font-size:var(--font-body-sm);color:var(--ink);line-height:1.5}
+.guide-check{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.guide-check-title{font-family:'Cormorant Garamond',serif;font-size:var(--font-subhead);font-weight:600;color:var(--accent-soft);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.guide-check-title svg{width:18px;height:18px;stroke:var(--accent);stroke-width:1.5}
+.guide-check-item{display:flex;align-items:flex-start;gap:10px;font-size:var(--font-body-sm);color:var(--ink);line-height:1.5;margin-bottom:8px}
+.guide-check-item:last-child{margin-bottom:0}
+.guide-check-item .ck{width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;flex-shrink:0;margin-top:1px}
+.guide-check-item .ck svg{width:12px;height:12px;stroke:#fff;stroke-width:3}
+.guide-cta{display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,var(--energy),var(--energy-soft));color:#fff;border:0;padding:16px;border-radius:14px;font-size:var(--font-body);font-weight:600;cursor:pointer;font-family:inherit;width:100%;letter-spacing:.02em}
+.guide-cta svg{width:18px;height:18px;stroke:#fff;stroke-width:2}
+.reg-box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.reg-box-title{font-family:'Cormorant Garamond',serif;font-size:var(--font-subhead);font-weight:600;color:var(--accent-soft);margin-bottom:10px}
+.reg-step{display:flex;gap:10px;font-size:var(--font-body-sm);color:var(--ink);line-height:1.5;margin-bottom:8px}
+.reg-step:last-child{margin-bottom:0}
+.reg-step .rn{width:22px;height:22px;border-radius:50%;background:var(--accent-pale);color:var(--accent-soft);display:grid;place-items:center;font-size:var(--font-tiny);font-weight:700;flex-shrink:0;margin-top:1px}
+/* === КВЕСТЫ === */
+.quest-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:10px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:.15s;position:relative;overflow:hidden}
+.quest-card:hover{border-color:var(--accent-light)}
+.quest-card.locked{opacity:.92}
+.quest-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent)}
+.quest-card.locked::before{background:var(--energy-soft)}
+.quest-ic{width:46px;height:46px;border-radius:14px;background:var(--accent-pale);display:grid;place-items:center;flex-shrink:0}
+.quest-ic svg{width:24px;height:24px;stroke:var(--accent-soft);stroke-width:1.5}
+.quest-meta{flex:1;min-width:0}
+.quest-title{font-family:'Cormorant Garamond',serif;font-size:var(--font-subhead);font-weight:600;line-height:1.25;color:var(--ink);margin-bottom:3px}
+.quest-desc{font-size:var(--font-caption);color:var(--ink-soft);line-height:1.4}
+.quest-steps-count{font-size:var(--font-tiny);color:var(--ink-light);margin-top:5px;display:inline-flex;align-items:center;gap:4px}
+.quest-steps-count svg{width:12px;height:12px;stroke:currentColor;stroke-width:2}
+.quest-badge{font-size:var(--font-tiny);font-weight:600;letter-spacing:.06em;padding:4px 9px;border-radius:999px;flex-shrink:0}
+.quest-badge.free{background:var(--accent-pale);color:var(--accent-soft)}
+.quest-badge.pro{background:var(--energy-pale);color:#8a6a1a}
 </style>
 </head>
 <body>
@@ -493,10 +592,12 @@ textarea{min-height:70px;resize:vertical}
   </section>
   <section class="panel" data-p="programs">
     <div class="seg" data-group="programs">
-      <button class="on" data-s="modules">Модули</button>
+      <button class="on" data-s="quests">Квесты</button>
+      <button data-s="modules">Модули</button>
       <button data-s="diary">Дневник</button>
     </div>
-    <div class="sub on" data-s="modules" id="progModules"></div>
+    <div class="sub on" data-s="quests" id="progQuests"></div>
+    <div class="sub" data-s="modules" id="progModules"></div>
     <div class="sub" data-s="diary" id="progDiary"></div>
   </section>
   <section class="panel" data-p="base">
@@ -524,7 +625,7 @@ textarea{min-height:70px;resize:vertical}
         <div class="profile-link" onclick="openPasswordModal()">Сменить пароль <span class="arrow">›</span></div>
         <div class="profile-link danger" onclick="openDeleteModal()">Удалить аккаунт <span class="arrow">›</span></div>
         <div class="profile-link" onclick="doLogout()">Выйти из аккаунта <span class="arrow">›</span></div>
-        <div class="app-footer">v2.9 · Карта жизни</div>
+        <div class="app-footer">v3.3 · Карта жизни</div>
       </div>
     </div>
   </section>
@@ -548,6 +649,7 @@ textarea{min-height:70px;resize:vertical}
 </div>
 <div class="modal-overlay" id="sectorModal"><div class="modal" id="sectorModalContent"><div class="modal-handle"></div><button class="modal-close" onclick="closeSectorModal()">✕</button><div id="sectorModalBody"></div></div></div>
 <div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()"><div class="modal" id="modalContent"></div></div>
+<div class="guide-overlay" id="guideOverlay"><div class="guide-topbar"><button class="guide-back" onclick="closeGuide()">‹</button><div class="guide-topbar-title" id="guideTopTitle">Гайд</div><div class="guide-topbar-spacer"></div></div><div class="guide-inner" id="guideBody"></div></div>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
@@ -607,9 +709,317 @@ const ICONS={
 function icon(n){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor">${ICONS[n]||''}</svg>`;}
 const STREAK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>';
 const STAR_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>';
+const BULB_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>';
+const ROUTE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M9 19h6a4 4 0 0 0 0-8H9a4 4 0 0 1 0-8h3"/></svg>';
 const FUEL_LABELS={endorphin:'Эндорфин',dopamine:'Дофамин',oxytocin:'Окситоцин',cortisol:'Кортизол',adrenaline:'Адреналин'};
 const FUEL_COLORS={endorphin:'#6b7f6b',dopamine:'#4a9a8a',oxytocin:'#7a9ab8',cortisol:'#c47a5a',adrenaline:'#8a5a5a'};
-const KEY='space_v70';
+
+const SECTOR_COLORS = {
+  work:'#5a6b4f', cre:'#c9a8b8', learn:'#7a9ab8', grow:'#8a9a7b',
+  image:'#b89860', health:'#6bb89a', money:'#d4a843', pleasure:'#c49a6b',
+  love:'#c98b8b', family:'#a8b898', friends:'#7a6b8a', sex:'#b87a8a'
+};
+
+/* ============ СОВЕТЫ (24, по 2 на сферу) ============ */
+const TIPS = [
+  {id:'t1',sector:'work',cat:'Продуктивность',title:'Правило двух минут',habit:'Делать задачи <2 минут сразу',isFree:true,text:'Если задача занимает меньше двух минут — сделай сразу, не записывая. Это разгружает голову и убирает гору мелких «надо», которые давят фоном.'},
+  {id:'t2',sector:'work',cat:'Рост',title:'Один навык в месяц',habit:'Учить 1 новый навык',isFree:false,text:'Выбери один конкретный навык и дай ему по 15 минут в день. За год это 12 новых умений вместо одного заброшенного курса.'},
+  {id:'t3',sector:'cre',cat:'Практика',title:'Поток 15 минут',habit:'Творить 15 минут в день',isFree:true,text:'Поставь таймер на 15 минут и занимайся творчеством без оценки результата. Критик включается после — не во время.'},
+  {id:'t4',sector:'cre',cat:'Процесс',title:'Черновик без критики',habit:'Делать черновик без правок',isFree:false,text:'Разреши себе плохой первый вариант. Черновик снимает страх чистого листа и запускает процесс, который потом можно улучшить.'},
+  {id:'t5',sector:'learn',cat:'Знания',title:'Чтение 15 минут',habit:'Читать 15 минут в день',isFree:true,text:'Лучше 15 минут каждый день, чем 3 часа раз в месяц. Поставь книгу на видное место и привяжи к существующей привычке — например, к утреннему кофе.'},
+  {id:'t6',sector:'learn',cat:'Память',title:'Метод интервалов',habit:'Повторять через интервалы',isFree:false,text:'Повторяй материал через 1 день, 3 дня, неделю. Мозг укрепляет то, к чему возвращается, а не то, что увидел один раз.'},
+  {id:'t7',sector:'grow',cat:'Mindset',title:'Дневник благодарности',habit:'Записывать 3 благодарности',isFree:true,text:'Каждый вечер записывай 3 вещи, за которые благодарна сегодня. За 3–4 недели мозг сам начинает сканировать день на хорошее вместо проблем.'},
+  {id:'t8',sector:'grow',cat:'Продуктивность',title:'Метод пяти минут',habit:'Начинать дело на 5 минут',isFree:false,text:'Не можешь начать? Скажи себе: «позанимаюсь всего 5 минут». Сопротивление ломается на старте — дальше обычно втягиваешься.'},
+  {id:'t9',sector:'image',cat:'Стиль',title:'Капсула гардероба',habit:'Обновить капсулу гардероба',isFree:true,text:'Собери 10–15 вещей, которые сочетаются между собой. Меньше выбора утром — больше энергии на важное.'},
+  {id:'t10',sector:'image',cat:'Самопрезентация',title:'Фото дня',habit:'Делать фото дня',isFree:false,text:'Одно фото в день показывает, как ты меняешься и что тебе идёт. Через месяц увидишь свой реальный стиль, а не тот, что кажется в зеркале.'},
+  {id:'t11',sector:'health',cat:'Питание',title:'Стакан воды утром',habit:'Стакан воды утром',isFree:true,text:'Поставь стакан воды на тумбочку с вечера. Первый глоток запускает метаболизм после сна лучше, чем кофе. Простое действие, которое даёт ощутимый прилив уже через неделю.'},
+  {id:'t12',sector:'health',cat:'Восстановление',title:'Сон 7–9 часов',habit:'Ложиться до 23:00',isFree:false,text:'Ложись в одно время даже в выходные. За час до сна убери экраны и приглуши свет. Это не про дисциплину, а про то, чтобы утром не собирать себя по частям.'},
+  {id:'t13',sector:'money',cat:'Инвестиции',title:'Плати себе первой',habit:'Автоперевод 10% дохода',isFree:true,text:'Настрой автоперевод 10–20% дохода в день зарплаты на отдельный счёт. Богатство — это не про силу воли, а про систему, которая работает без тебя.'},
+  {id:'t14',sector:'money',cat:'Бюджет',title:'Правило 50/30/20',habit:'Вести бюджет по 50/30/20',isFree:false,text:'50% — необходимость, 30% — желания, 20% — накопления. Не догма, а отправная точка: адаптируй под свою жизнь и пересматривай раз в квартал.'},
+  {id:'t15',sector:'pleasure',cat:'Отдых',title:'Офлайн-хобби',habit:'Заняться офлайн-хобби',isFree:true,text:'Найди хобби, не связанное с экраном: рисование, гончарство, сборка моделей, игра на инструменте. Руки, занятые творчеством, успокаивают разум лучше любого сериала.'},
+  {id:'t16',sector:'pleasure',cat:'Радость',title:'Одно удовольствие в день',habit:'Одно удовольствие в день',isFree:false,text:'Каждый день выбирай одно маленькое удовольствие осознанно — не по остаточному принципу. Радость, которую ты планируешь, возвращается ресурсом.'},
+  {id:'t17',sector:'love',cat:'Отношения',title:'Слова благодарности',habit:'Сказать спасибо близкому',isFree:true,text:'Раз в день скажи близкому конкретное спасибо — не «ты молодец», а «ты сварил кофе, мне было приятно». Детали превращают дежурную фразу в настоящий контакт.'},
+  {id:'t18',sector:'love',cat:'Коммуникация',title:'Активное слушание',habit:'Спрашивать «расскажи подробнее»',isFree:false,text:'В разговоре задавай уточняющие вопросы вместо того, чтобы сразу давать советы. Люди ценят, когда их слышат. Фраза «расскажи подробнее» — твой инструмент.'},
+  {id:'t19',sector:'family',cat:'Связь',title:'Ритуал дня',habit:'Вечерний ритуал с близкими',isFree:true,text:'Общий якорь — утренний кофе вместе или вечерний «как прошёл день». Ритуалы держат отношения крепче громких жестов.'},
+  {id:'t20',sector:'family',cat:'Общение',title:'Качественное время',habit:'20 минут без телефонов',isFree:false,text:'20 минут в день без телефонов — не про количество часов вместе, а про полное присутствие. Поставь напоминание и держи его как встречу с собой.'},
+  {id:'t21',sector:'friends',cat:'Отношения',title:'Один звонок в неделю',habit:'Позвонить другу раз в неделю',isFree:true,text:'Позвони тому, с кем давно не общалась. Не переписка, а голос — он создаёт ощущение близости, которого не даёт текст. Начни с одного человека.'},
+  {id:'t22',sector:'friends',cat:'Границы',title:'Умение говорить «нет»',habit:'Отказывать без чувства вины',isFree:false,text:'«Нет» другим — это «да» себе. Отказ без оправданий сохраняет ресурс. Начни с одной мелкой просьбы, которую обычно выполняешь через силу.'},
+  {id:'t23',sector:'sex',cat:'Осознанность',title:'Тело и дыхание',habit:'Дыхательная практика 5 минут',isFree:true,text:'Свяжись с телом через дыхание: вдох на 4 счёта, выдох на 6. Это возвращает в ощущения и снимает зажимы, которые мешают близости.'},
+  {id:'t24',sector:'sex',cat:'Близость',title:'Разговор о желаниях',habit:'Обсудить желания с партнёром',isFree:false,text:'Говорить о желаниях — не про инструкции, а про доверие. Начни с одного вопроса партнёру о том, что ему нравится. Слушание здесь важнее ответа.'}
+];
+let tipFilter = 'all';
+let tipOpen = null;
+
+/* ============ ГАЙДЫ (24, по 2 на сферу; флагман g1 — полный) ============ */
+const GUIDES = [
+  {id:'g1',sector:'grow',cat:'Цели',title:'Как правильно сформулировать цель',description:'Превратите общее желание в понятный результат, к которому можно двигаться шаг за шагом.',duration:'5 минут',isFree:true,
+   intro:'Хорошая цель отвечает на три вопроса: чего именно я хочу, как пойму, что достиг результата, и к какому сроку это сделаю.',
+   steps:[
+     {num:1,title:'Начните с желания',text:'Запишите, чего вы хотите, простыми словами. Пока не пытайтесь сделать формулировку идеальной.',example:'Хочу больше двигаться.'},
+     {num:2,title:'Опишите конкретный результат',text:'Замените размытые слова наблюдаемым действием или результатом. Другой человек должен однозначно понять вашу цель.',example:'Хочу регулярно бегать.'},
+     {num:3,title:'Добавьте критерий успеха',text:'Укажите число, частоту или другой признак, по которому можно честно проверить выполнение.',example:'Бегать по 30 минут три раза в неделю.'},
+     {num:4,title:'Определите срок',text:'Выберите реалистичную дату результата. Срок помогает расставлять приоритеты и не откладывать старт.',example:'Поддерживать этот режим в течение следующих трёх месяцев.'},
+     {num:5,title:'Проверьте, зачем вам это',text:'Сформулируйте личную причину. Цель, связанная с вашими ценностями, устойчивее внешнего «надо».',example:'Чтобы чувствовать больше энергии и легче справляться с нагрузкой.'},
+     {num:6,title:'Наметьте первый шаг',text:'Первое действие должно занимать не больше 15–30 минут и быть выполнимым в ближайшие сутки.',example:'Сегодня выбрать маршрут и поставить первую пробежку в календарь.'}
+   ],
+   checklist:['Результат сформулирован конкретно','Есть измеримый критерий успеха','Указан реалистичный срок','Понятно, зачем цель важна лично вам','Определён первый небольшой шаг'],
+   cta:{text:'Создать новую цель',action:"closeGuide();go('plan');document.querySelector('[data-s=goals]').click()"}},
+  {id:'g2',sector:'grow',cat:'Привычки',title:'Как закрепить новую привычку',description:'Три опоры, которые превращают разовое усилие в автоматизм.',duration:'4 минуты',isFree:false,
+   intro:'Привычка держится не на мотивации, а на привязке к времени, месту и маленькому вознаграждению.',
+   steps:[
+     {num:1,title:'Привяжите к якорю',text:'Выберите существующую привычку и «приклейте» новую сразу после неё.',example:'После того как налью кофе — сделаю 5 приседаний.'},
+     {num:2,title:'Уменьшите до смешного',text:'Сделайте первый шаг крошечным, чтобы не было сопротивления.',example:'Не «тренировка», а «надеть кроссовки».'},
+     {num:3,title:'Отмечайте серию',text:'Визуальный счётчик дней усиливает желание не прерывать цепочку.',example:'Галочка в трекере каждый день.'}
+   ],
+   checklist:['Есть якорь-привычка','Первый шаг минимальный','Серия отмечается']},
+  {id:'g3',sector:'work',cat:'Продуктивность',title:'Как перестать откладывать',description:'Система, которая снимает сопротивление перед большими задачами.',duration:'5 минут',isFree:true,
+   intro:'Прокрастинация — это не лень, а страх перед объёмом. Задача разбивается, и сопротивление падает.',
+   steps:[
+     {num:1,title:'Разбейте на микро-шаг',text:'Найдите первое действие меньше 10 минут. Начните только с него.',example:'Не «написать отчёт», а «открыть файл и написать заголовок».'},
+     {num:2,title:'Уберите решения',text:'Подготовьте всё заранее, чтобы утром не тратить силу воли на выбор.',example:'Вечером положить ноутбук и заметки на стол.'},
+     {num:3,title:'Договоритесь с собой',text:'Разрешите остановиться через 10 минут. Обычно втягиваешься и идёшь дальше.',example:'«Я поработаю 10 минут, потом могу бросить».'}
+   ],
+   checklist:['Задача разбита на шаг до 10 минут','Первый шаг запланирован','Есть разрешение остановиться']},
+  {id:'g4',sector:'work',cat:'Границы',title:'Как говорить «нет» на работе',description:'Отказ без вины, который сохраняет ресурс и отношения.',duration:'4 минуты',isFree:false,
+   intro:'Каждое чужое «да», сказанное в ущерб себе, — это «нет» своим делам и отдыху.',
+   steps:[
+     {num:1,title:'Назовите причину один раз',text:'Короткое объяснение без длинных оправданий.',example:'«Сейчас не могу взять это, у меня дедлайн».'},
+     {num:2,title:'Предложите альтернативу',text:'Покажите, что вы не отказываетесь от человека, а от задачи.',example:'«Могу подключиться на следующей неделе».'},
+     {num:3,title:'Не торгуйтесь',text:'Не смягчайтесь под давлением. Твёрдое «нет» уважается больше.',example:'«Решение окончательное».'}
+   ],
+   checklist:['Причина названа один раз','Есть альтернатива','Вы не отступили']},
+  {id:'g5',sector:'health',cat:'Энергия',title:'Фундамент энергии: сон, вода, движение',description:'Три базовые привычки, которые держат ресурс тела.',duration:'6 минут',isFree:true,
+   intro:'Энергия — не про силу воли. Это про три якоря, которые возвращают тело в баланс.',
+   steps:[
+     {num:1,title:'Верните сон',text:'Ложитесь и вставайте в одно время. Это стабилизирует гормоны и даёт ровные силы днём.',example:'Отбой 23:00, подъём 7:00 — 7 дней подряд.'},
+     {num:2,title:'Начните день с воды',text:'Стакан воды до кофе запускает обменные процессы после сна.',example:'Стакан воды сразу после пробуждения.'},
+     {num:3,title:'Двигайтесь понемногу',text:'Не тренировка, а движение. 10–15 минут в день лучше часа раз в неделю.',example:'Прогулка 15 минут после обеда.'}
+   ],
+   checklist:['Время сна стабильно','Вода утром автоматична','Есть ежедневное движение']},
+  {id:'g6',sector:'health',cat:'Стресс',title:'Как снять напряжение за 5 минут',description:'Быстрые практики, которые возвращают в тело и снижают кортизол.',duration:'4 минуты',isFree:false,
+   intro:'Стресс живёт в теле. Поэтому и успокаивать себя эффективнее через тело, а не через мысли.',
+   steps:[
+     {num:1,title:'Удлинённый выдох',text:'Вдох на 4 счёта, выдох на 6. Повторите 6 раз. Это включает режим покоя.',example:'4-6-4-6-4-6…'},
+     {num:2,title:'Заземление 5-4-3-2-1',text:'Назовите 5 вещей, которые видите, 4 слышите, 3 чувствуете. Возвращает в момент.',example:'Стол, шум, ткань…'},
+     {num:3,title:'Расслабьте челюсть и плечи',text:'Стресс копится в зажимах. Осознанно отпустите их.',example:'Опустите плечи, разомкните зубы.'}
+   ],
+   checklist:['Выдох длиннее вдоха','Есть заземление','Зажимы отпущены']},
+  {id:'g7',sector:'money',cat:'Финансы',title:'Первые шаги к подушке безопасности',description:'Как начать откладывать без «идеальной зарплаты».',duration:'6 минут',isFree:true,
+   intro:'Подушка — это не про деньги, это про право говорить «нет» и спать спокойно.',
+   steps:[
+     {num:1,title:'Платите себе первой',text:'Откладывайте в день получения дохода, автоматически.',example:'Автоперевод 10% в день зарплаты.'},
+     {num:2,title:'Отделите подушку',text:'Заведите отдельный счёт, который не тратится.',example:'Накопительный счёт без карты.'},
+     {num:3,title:'Посчитайте цель',text:'3 ваших месячных расхода — это и есть подушка.',example:'Расход 80 000 → цель 240 000.'}
+   ],
+   checklist:['Есть отдельный счёт','Автоперевод настроен','Цель посчитана']},
+  {id:'g8',sector:'money',cat:'Привычки',title:'Как перестать тратить импульсивно',description:'Пауза между желанием и покупкой, которая экономит бюджет.',duration:'4 минуты',isFree:false,
+   intro:'Импульсная покупка — это эмоция, а не потребность. Задача — вернуть себе паузу.',
+   steps:[
+     {num:1,title:'Правило 24 часов',text:'Отложите незапланированную покупку на сутки. Часто желание проходит.',example:'«Куплю завтра, если всё ещё хочу».'},
+     {num:2,title:'Назовите эмоцию',text:'Спросите, что вы хотите купить на самом деле — уют, статус, отдых.',example:'«Я хочу не сумку, а чувство новизны».'},
+     {num:3,title:'Замените дешевле',text:'Найдите способ дать себе ту же эмоцию без траты.',example:'Прогулка вместо шопинга.'}
+   ],
+   checklist:['Взята пауза','Названа эмоция','Есть замена']},
+  {id:'g9',sector:'learn',cat:'Учёба',title:'Как учиться, чтобы знания оставались',description:'Методы, превращающие прочитанное в то, что вы помните и применяете.',duration:'6 минут',isFree:true,
+   intro:'Мозг забывает то, к чему не возвращается. Интервалы и воспроизведение делают знания прочными.',
+   steps:[
+     {num:1,title:'Проверяйте себя',text:'Закройте текст и вспомните своими словами. Это сильнее перечитывания.',example:'После главы — 3 мысли по памяти.'},
+     {num:2,title:'Возвращайтесь по интервалам',text:'Повторяйте через день, три дня, неделю.',example:'Повтор на 1, 3, 7 день.'},
+     {num:3,title:'Привязывайте к жизни',text:'Спросите «где я это применю?». Знание без контекста испаряется.',example:'«Этот приём я использую завтра».'}
+   ],
+   checklist:['Есть самопроверка','Повторы по интервалам','Знание привязано к действию']},
+  {id:'g10',sector:'learn',cat:'Фокус',title:'Как удерживать концентрацию',description:'Защита внимания от переключений и многозадачности.',duration:'4 минуты',isFree:false,
+   intro:'Внимание — это ресурс, который тратится на каждое переключение. Задача — вернуть себе цель.',
+   steps:[
+     {num:1,title:'Один фокус за раз',text:'Уберите все задачи, кроме одной. Многозадачность — иллюзия.',example:'Только отчёт, телефон в другую комнату.'},
+     {num:2,title:'Блок 25 минут',text:'Работайте отрезками с коротким перерывом. Мозг держит фокус так лучше.',example:'25 минут работы, 5 минут отдыха.'},
+     {num:3,title:'Записывайте отвлечения',text:'Вспомнили что-то — запишите на полях и вернитесь к задаче.',example:'«Позвонить маме» — и дальше работать.'}
+   ],
+   checklist:['Одна задача','Есть таймер','Отвлечения записаны']},
+  {id:'g11',sector:'cre',cat:'Творчество',title:'Как вернуть творчество без перфекционизма',description:'Практика, снимающая страх чистого листа.',duration:'5 минут',isFree:true,
+   intro:'Перфекционизм убивает творчество на старте. Разрешение делать «плохо» возвращает процесс.',
+   steps:[
+     {num:1,title:'Снизьте планку',text:'Поставьте цель «сделать плохо, но сейчас». Черновик снимает давление.',example:'«Я напишу 3 плохих абзаца».'},
+     {num:2,title:'Ограничьте время',text:'Таймер на 15 минут. Короткий срок обостряет и снимает страх вечности.',example:'«15 минут рисования, потом стоп».'},
+     {num:3,title:'Не оценивайте в процессе',text:'Критик — на потом. Сейчас только создавайте.',example:'Закрыть внутреннего редактора.'}
+   ],
+   checklist:['Есть разрешение на «плохо»','Работа ограничена по времени','Нет оценки в процессе']},
+  {id:'g12',sector:'cre',cat:'Идеи',title:'Как генерировать идеи, когда пусто',description:'Приёмы, которые запускают мышление вместо ожидания вдохновения.',duration:'4 минуты',isFree:false,
+   intro:'Идея — это связка уже известного. Задача — дать мозгу материал для связок.',
+   steps:[
+     {num:1,title:'Пишите количество',text:'10 идей за 10 минут, даже плохих. Первые — банальные, дальше — интересные.',example:'«10 способов разнообразить утро».'},
+     {num:2,title:'Соединяйте несоединимое',text:'Возьмите два разных понятия и найдите связь.',example:'«Бег + музыка = ?»'},
+     {num:3,title:'Меняйте масштаб',text:'Спросите «а если в 10 раз больше/меньше?». Это сдвигает рамку.',example:'«А если бы бюджет был x10?»'}
+   ],
+   checklist:['Есть поток идей','Есть связки','Есть смена масштаба']},
+  {id:'g13',sector:'image',cat:'Стиль',title:'Стиль как способ заботы о себе',description:'Как одежда становится ресурсом, а не источником тревоги.',duration:'5 минут',isFree:true,
+   intro:'Стиль — не про моду. Это про то, чтобы утром не тратить энергию и чувствовать себя собой.',
+   steps:[
+     {num:1,title:'Соберите капсулу',text:'10–15 сочетающихся вещей. Меньше выбора — больше спокойствия.',example:'База из нейтральных + 2 акцента.'},
+     {num:2,title:'Отслеживайте рабочие вещи',text:'Замечайте, в чём вам хорошо. Это ваш реальный стиль.',example:'Записать, что надели 5 раз за месяц.'},
+     {num:3,title:'Уберите лишнее',text:'То, что не носится, забирает энергию каждый раз у шкафа.',example:'Отдать то, что не надевали год.'}
+   ],
+   checklist:['Есть капсула','Знаете рабочие вещи','Шкаф разгружен']},
+  {id:'g14',sector:'image',cat:'Самоощущение',title:'Как перестать сравнивать себя с другими',description:'Возвращение фокуса с чужой картинки на своё состояние.',duration:'4 минуты',isFree:false,
+   intro:'Сравнение — это боль от разницы между чужой витриной и своим закулисьем.',
+   steps:[
+     {num:1,title:'Сравните с собой вчера',text:'Единственная честная точка отсчёта — вы в прошлом.',example:'«Что я умею сегодня, чего не умела месяц назад?»'},
+     {num:2,title:'Ограничьте ленту',text:'Отпишитесь от того, что вызывает зависть. Это гигиена внимания.',example:'Убрать 5 аккаунтов, которые «колют».'},
+     {num:3,title:'Назовите свою ценность',text:'Вспомните, что для вас важно, кроме чужих стандартов.',example:'«Для меня важнее спокойствие, чем витрина».'}
+   ],
+   checklist:['Сравнение с собой','Лента очищена','Ценность названа']},
+  {id:'g15',sector:'pleasure',cat:'Отдых',title:'Как разрешить себе отдых',description:'Почему отдых без вины — это часть ресурса.',duration:'5 минут',isFree:true,
+   intro:'Отдых, за который вы себя ругаете, не восстанавливает. Настоящий отдых — тот, который вы разрешили.',
+   steps:[
+     {num:1,title:'Планируйте отдых',text:'Ставьте отдых в календарь как встречу. Тогда он не «остаток» от дел.',example:'Суббота 12:00–14:00 — только для себя.'},
+     {num:2,title:'Отдыхайте без экрана',text:'Листание ленты не даёт покоя. Нужен отдых, где разум переключается.',example:'Прогулка, ванна, хобби без телефона.'},
+     {num:3,title:'Снимите вину',text:'Отдых не нужно заслуживать. Это потребность, а не награда.',example:'«Я отдыхаю, потому что мне это нужно».'}
+   ],
+   checklist:['Отдых запланирован','Есть офлайн-отдых','Нет чувства вины']},
+  {id:'g16',sector:'pleasure',cat:'Радость',title:'Как замечать маленькие удовольствия',description:'Тренировка внимания на то, что уже даёт радость.',duration:'4 минуты',isFree:false,
+   intro:'Радость не в новых событиях, а в способности их замечать. Это навык, который тренируется.',
+   steps:[
+     {num:1,title:'Одна деталь в день',text:'Выбирайте одну мелочь, которая была приятна, и фиксируйте.',example:'«Сегодня вкусный кофе утром».'},
+     {num:2,title:'Замедляйтесь на 1 минуту',text:'Полностью погрузитесь в одно приятное действие без телефона.',example:'Пить чай, чувствуя вкус.'},
+     {num:3,title:'Записывайте',text:'Дневник удовольствий показывает, что источник радости уже рядом.',example:'Список из 5 мелочей в неделю.'}
+   ],
+   checklist:['Есть деталь дня','Есть замедление','Есть запись']},
+  {id:'g17',sector:'love',cat:'Отношения',title:'Как говорить о чувствах без конфликтов',description:'Формула, заменяющая упрёки разговором, где слышат обоих.',duration:'5 минут',isFree:true,
+   intro:'Конфликт часто начинается с «ты всегда…». Формула «я-сообщения» переводит разговор в сторону чувств.',
+   steps:[
+     {num:1,title:'Опишите факт',text:'Назовите ситуацию без оценки и обобщений.',example:'«Когда ты пришёл поздно и не предупредил…»'},
+     {num:2,title:'Назовите чувство',text:'Не «ты меня бесишь», а «я тревожилась».',example:'«…я волновалась и чувствовала себя ненужной».'},
+     {num:3,title:'Попросите конкретно',text:'Закончите просьбой, которую можно выполнить.',example:'«Пожалуйста, напиши, если задерживаешься».'}
+   ],
+   checklist:['Нет слов «всегда/никогда»','Названо своё чувство','Есть конкретная просьба']},
+  {id:'g18',sector:'love',cat:'Близость',title:'Как поддерживать интерес друг к другу',description:'Маленькие ритуалы, которые кормят близость в долгих отношениях.',duration:'4 минуты',isFree:false,
+   intro:'Интерес угасает не от отсутствия любви, а от привычки. Новизна — это про внимание.',
+   steps:[
+     {num:1,title:'Новый совместный опыт',text:'Раз в месяц делайте то, чего не делали вместе.',example:'Новый маршрут, блюдо, занятие.'},
+     {num:2,title:'Вопрос вместо догадки',text:'Спрашивайте о партнёре заново, даже если «всё знаете».',example:'«О чём ты сейчас мечтаешь?»'},
+     {num:3,title:'Ритуал благодарности',text:'Ежедневное конкретное спасибо держит контакт.',example:'«Спасибо, что встретил меня».'}
+   ],
+   checklist:['Есть новый опыт','Есть вопрос','Есть благодарность']},
+  {id:'g19',sector:'family',cat:'Границы',title:'Границы с близкими без чувства вины',description:'Как сказать «нет» семье, сохранив и отношения, и себя.',duration:'6 минут',isFree:true,
+   intro:'Границы — это не стена. Это дверь, которую вы открываете сами, когда хотите и можете.',
+   steps:[
+     {num:1,title:'Назовите своё «нет»',text:'Отказ без оправданий. «Я не смогу» — это полное предложение.',example:'«Я не смогу приехать в эти выходные».'},
+     {num:2,title:'Предложите альтернативу',text:'Покажите, что вы рядом, но по-своему.',example:'«Давай созвонимся в воскресенье».'},
+     {num:3,title:'Выдержите реакцию',text:'Не оправдывайтесь и не меняйте решение.',example:'«Я понимаю, что ты расстроен(а)».'}
+   ],
+   checklist:['Сказано без длинных оправданий','Есть свой вариант','Решение не отменено из вины']},
+  {id:'g20',sector:'family',cat:'Связь',title:'Как наладить контакт с детьми/родителями',description:'Простые практики, возвращающие тёплый контакт в семье.',duration:'5 минут',isFree:false,
+   intro:'Контакт строится не на воспитании, а на совместном времени и слушании без оценок.',
+   steps:[
+     {num:1,title:'Время без телефона',text:'Короткий, но полностью ваш отрезок каждый день.',example:'20 минут вечером без экранов.'},
+     {num:2,title:'Слушайте, не оценивая',text:'Сначала выслушайте до конца, потом — своё мнение.',example:'«Расскажи, как ты это видишь».'},
+     {num:3,title:'Общий ритуал',text:'Повторяющееся действие создаёт ощущение «мы вместе».',example:'Совместный завтрак по субботам.'}
+   ],
+   checklist:['Есть время без телефона','Есть слушание','Есть ритуал']},
+  {id:'g21',sector:'friends',cat:'Дружба',title:'Как поддерживать дружбу во взрослой жизни',description:'Минимум усилий, сохраняющий тёплые связи в плотном графике.',duration:'4 минуты',isFree:true,
+   intro:'Взрослая дружба живёт не на встречах каждый день, а на регулярных сигналах: «я помню о тебе».',
+   steps:[
+     {num:1,title:'Ритуал связи',text:'Назначьте ритм: один звонок или сообщение в неделю близкому.',example:'Каждое воскресенье — позвонить подруге.'},
+     {num:2,title:'Памятные мелочи',text:'Отмечайте важное для друга: экзамен, переезд, праздник.',example:'Записать дату в календарь.'},
+     {num:3,title:'Качество важнее частоты',text:'Не вините себя за редкость. Одна глубокая встреча лучше десяти.',example:'Раз в месяц — честный разговор.'}
+   ],
+   checklist:['Есть ритм связи','Даты записаны','Нет вины за паузы']},
+  {id:'g22',sector:'friends',cat:'Круг',title:'Как выстроить свой круг общения',description:'Осознанный выбор людей, которые дают ресурс, а не забирают.',duration:'5 минут',isFree:false,
+   intro:'Окружение — это ресурс или расход. Задача — честно посмотреть, кто вас наполняет.',
+   steps:[
+     {num:1,title:'Составьте карту',text:'Выпишите людей и отметьте: после общения с кем вы в ресурсе, а с кем — нет.',example:'Список + знак +/−.'},
+     {num:2,title:'Освободите место',text:'Сократите время с «расходующими», не разрывая резко.',example:'Меньше встреч, больше границ.'},
+     {num:3,title:'Инвестируйте в своих',text:'Вкладывайтесь в тех, кто даёт тепло и поддержку.',example:'Первый шаг к тем, кто наполняет.'}
+   ],
+   checklist:['Карта составлена','Есть границы','Есть инвестиции в своих']},
+  {id:'g23',sector:'sex',cat:'Близость',title:'Близость и контакт с телом',description:'Как вернуть ощущение тела и близости через внимание и диалог.',duration:'6 минут',isFree:true,
+   intro:'Близость начинается не с действия, а с контакта с собой и способности говорить о желаниях без стыда.',
+   steps:[
+     {num:1,title:'Вернитесь в тело',text:'Дыхание и внимание к ощущениям возвращают из головы в тело.',example:'5 минут дыхания, сканирование.'},
+     {num:2,title:'Говорите о желаниях',text:'Вопросы партнёру важнее инструкций. Любопытство создаёт доверие.',example:'«Что тебе нравится? Что хочешь попробовать?»'},
+     {num:3,title:'Снимите оценку',text:'Уберите «правильно/неправильно». Близость — про контакт.',example:'Договориться не оценивать друг друга.'}
+   ],
+   checklist:['Есть контакт с телом','Есть разговор','Нет оценок']},
+  {id:'g24',sector:'sex',cat:'Доверие',title:'Как говорить о границах в близости',description:'Диалог о согласии и комфорте, который укрепляет связь.',duration:'5 минут',isFree:false,
+   intro:'Границы в близости — это не стена, а карта безопасности. О них говорят заранее и спокойно.',
+   steps:[
+     {num:1,title:'Назовите свои границы',text:'Чётко и без извинений: что вам подходит, что нет.',example:'«Мне комфортно, когда мы обсуждаем заранее».'},
+     {num:2,title:'Спросите о границах партнёра',text:'Любопытство и уважение к чужому «нет».',example:'«Что важно для тебя?»'},
+     {num:3,title:'Договоритесь о стоп-сигнале',text:'Простое слово или жест, останавливающий без объяснений.',example:'«Красный» — стоп.'}
+   ],
+   checklist:['Границы названы','Есть вопрос партнёру','Есть стоп-сигнал']}
+];
+let guideFilter = 'all';
+
+/* ============ КВЕСТЫ ============ */
+const QUESTS = [
+  {id:'q1',title:'Вводный квест: карта ресурсов',description:'Знакомство с приложением и первое сканирование своего состояния. 7 шагов, которые запускают изменения.',isFree:true,
+   steps:[
+     {num:1,title:'Заполни колесо баланса',task:'Открой «Состояние → Колесо баланса» и добавь по одному действию в 2–3 сферы. Посмотри, как меняются сектора.'},
+     {num:2,title:'Пройди тест на выгорание',task:'В разделе «Диагностика» пройди вводный тест и зафиксируй свой уровень энергии.'},
+     {num:3,title:'Заполни карту желаний',task:'Добавь хотя бы по одному желанию в каждую пустую сферу на карте желаний.'},
+     {num:4,title:'Выбери базовую привычку',task:'Включи в трекер одну привычку из фундамента: сон, вода или движение.'},
+     {num:5,title:'Разбери свои действия',task:'В разделе «План → Действия» отметь, какие действия дают энергию, а какие забирают.'},
+     {num:6,title:'Преврати желание в цель',task:'Одно желание оформи как SMART-цель с дедлайном и критерием.'},
+     {num:7,title:'Веди дневник неделю',task:'Каждый день записывай один инсайт, а в конце недели подведи итог.'}
+   ]},
+  {id:'q2',title:'30 дней ритма',description:'Ежедневные микро-задачи, которые выстраивают устойчивый ритм за месяц.',isFree:false,
+   steps:[
+     {num:1,title:'Неделя 1: тело',task:'5 минут движения + стакан воды утром, 7 дней подряд.'},
+     {num:2,title:'Неделя 2: внимание',task:'Один офлайн-отдых в день, 7 дней.'},
+     {num:3,title:'Неделя 3: связь',task:'Одно сообщение или звонок близкому каждый день.'},
+     {num:4,title:'Неделя 4: смысл',task:'Вечером записывать 3 благодарности и 1 инсайт.'}
+   ]},
+  {id:'q3',title:'Неделя без выгорания',description:'Интенсив на 7 дней для восстановления ресурса.',isFree:false,
+   steps:[
+     {num:1,title:'День 1: аудит энергии',task:'Посчитай, что даёт и забирает энергию за день.'},
+     {num:2,title:'День 2: пауза',task:'Введи 2 паузы по 5 минут с удлинённым выдохом.'},
+     {num:3,title:'День 3: граница',task:'Скажи «нет» одной просьбе, которая в тягость.'},
+     {num:4,title:'День 4: радость',task:'Запланируй одно удовольствие на вечер.'},
+     {num:5,title:'День 5: сон',task:'Ляг на 30 минут раньше обычного.'},
+     {num:6,title:'День 6: природа',task:'Проведи 20 минут на улице без телефона.'},
+     {num:7,title:'День 7: итог',task:'Запиши, что изменилось и что оставишь.'}
+   ]}
+];
+
+/* ============ МОДУЛИ (темы программы; 4–15 = 12 сфер) ============ */
+const INTRO_LINK = 'https://wiki.yandex.ru/homepage/kursy-nekuxonnojj-psixologii/godovojj-kurs-iz-6-marafonov/marafon-resursy-zhenshhiny/urok-vvodnyjj-besplatnyjj-dostup/';
+const MODULES = [
+  {n:1,t:'Вводная тема. Ресурсы (источники энергии)',d:'Бесплатный доступ. Почему из пустого сосуда не напитаешь и как устроены источники энергии.',link:INTRO_LINK,isFree:true,
+   text:'Вводная тема программы. Разбираем, что такое ресурсы и откуда берётся энергия: дофамин, серотонин, эндорфин, окситоцин. Открывается после регистрации на платформе наставника.'},
+  {n:2,t:'Практическая работа с ресурсами',d:'Инвентаризация энергетического поля: где источники, где утечки и дыры.',link:'',isFree:false,
+   text:'Находим сферы, приносящие и отнимающие энергию. Работаем с двумя списками: приятные и неприятные действия, и привязываем каждое к сфере.'},
+  {n:3,t:'Стресс и энергетическая яма',d:'Почему избегание боли не даёт счастья и как учиться адаптации.',link:'',isFree:false,
+   text:'Разбираем природу стресса и «анальгетики», которыми мы его глушим. Учимся пошаговому проживанию вместо избегания.'},
+  {n:4,t:'Ресурс Здоровья',d:'Из чего состоит сфера Здоровья и как её прокачивать.',link:'',isFree:false,
+   text:'Сфера Здоровья состоит из: 1) физическая активность, 2) здоровое питание, 3) режим дня и сон, 4) душевное здоровье, 5) уход за телом. Без этого фундамента остальные ресурсы проседают.'},
+  {n:5,t:'Ресурс Имиджа',d:'Привлекательный образ себя как ключевой ресурс.',link:'',isFree:false,
+   text:'Ресурс — это источник энергии, который появляется, когда ты активно проявляешься в сфере и получаешь результаты. Ключевые ресурсы: Имидж, Работа, Любовь, Семья. Если не нравится себе в зеркале — энергии от этого ресурса не будет.'},
+  {n:6,t:'Ресурс Работы',d:'Призвание, карьера, бизнес, фриланс.',link:'',isFree:false,
+   text:'Сфера Работы состоит из: 1) поиск своего призвания, 2) реализация призвания — карьера наёмного работника, свой бизнес, фриланс. Прокачиваем ресурс действиями и результатами в этой сфере.'},
+  {n:7,t:'Ресурс Любви',d:'Внешние и внутренние ресурсы близости.',link:'',isFree:false,
+   text:'Ресурсы бывают внешние (достались от кого-то) и внутренние (создал сам). Внутренние надёжнее: ты сам хозяин. Прокачка ресурса — это твои навыки: сначала работаешь на ресурс, потом ресурс работает на тебя.'},
+  {n:8,t:'Ресурс Творчества',d:'Способности, труд, инкубация, вдохновение.',link:'',isFree:false,
+   text:'Сфера Творчества состоит из: 1) способности (талант), 2) труд, 3) инкубация (работа бессознательного), 4) вдохновение. По Маслоу творчество врождено и доступно каждому — творить можно в любой сфере.'},
+  {n:9,t:'Ресурс Учёбы',d:'Новые знания и навыки как источник энергии.',link:'',isFree:false,
+   text:'Разбираем сферу Учёбы: из чего состоит её ресурс и как прокачивать его действиями, чтобы знания превращались в энергию и уверенность.'},
+  {n:10,t:'Ресурс Саморазвития',d:'Рост, смысл и опора на себя.',link:'',isFree:false,
+   text:'Разбираем сферу Саморазвития: как внутренние практики и работа над собой становятся стабильным источником ресурса.'},
+  {n:11,t:'Ресурс Богатства',d:'Деньги как энергия и свобода выбора.',link:'',isFree:false,
+   text:'Разбираем сферу Богатства: как финансовая система даёт спокойствие и право говорить «нет», и как прокачивать этот ресурс.'},
+  {n:12,t:'Ресурс Удовольствий',d:'Радость, отдых и кайф как часть баланса.',link:'',isFree:false,
+   text:'Разбираем сферу Удовольствий: как осознанный отдых и маленькие радости возвращают энергию и не дают выгореть.'},
+  {n:13,t:'Ресурс Семьи',d:'Близкие как опора и источник сил.',link:'',isFree:false,
+   text:'Разбираем сферу Семьи: как тёплый контакт и ритуалы становятся ресурсом, а не долгом.'},
+  {n:14,t:'Ресурс Дружбы',d:'Круг людей, который наполняет.',link:'',isFree:false,
+   text:'Разбираем сферу Дружбы: как осознанно выбирать окружение и поддерживать связи, которые дают ресурс.'},
+  {n:15,t:'Ресурс Секса',d:'Тело, желания и близость.',link:'',isFree:false,
+   text:'Разбираем сферу Секса: как контакт с телом и честный диалог о желаниях становятся источником энергии.'},
+  {n:0,t:'Библиотека материалов',d:'Приложения, карты, шаблоны и дополнительные материалы к темам.',link:'',isFree:false,
+   text:'Здесь собраны все приложения к темам: карты жизненного пространства, шаблоны и материалы.'}
+];
+
+const KEY='space_v74';
 let activeFilter='all';
 let onbStep=0;
 let currentOnbKey='wheel';
@@ -627,24 +1037,38 @@ const ADMIN_UID = 'Ky8RVPWU6RcnvMN8awqFuWxskvr1';
 function isAdmin() { return userId === ADMIN_UID; }
 
 const PLAN_ACCESS = {
-  free:    ['wheel','wmap','tracker','actions','habits','goals','wishes','diary','summary','rewards'],
-  pro:     ['wheel','wmap','tracker','actions','habits','goals','wishes','diary','summary','rewards','diag','base','mentor'],
-  premium: ['wheel','wmap','tracker','actions','habits','goals','wishes','diary','summary','rewards','diag','base','mentor','modules','program']
+  free:    ['wheel','wmap','tracker','actions','habits','goals','wishes'],
+  pro:     ['wheel','wmap','tracker','actions','habits','goals','wishes','diag','base','mentor'],
+  premium: ['wheel','wmap','tracker','actions','habits','goals','wishes','diag','base','mentor','modules','program','diary']
 };
-
 function hasAccess(feature) {
   if(isAdmin()) return true;
   return (PLAN_ACCESS[userPlan] || PLAN_ACCESS.free).includes(feature);
 }
+/* PRO и Premium (и админ) — доступ к платному в базе/квестах */
+function canView(item) {
+  if(isAdmin()) return true;
+  if(item.isFree) return true;
+  return userPlan === 'pro' || userPlan === 'premium';
+}
+/* Дневник и модули (кроме вводного) — только Premium */
+function isPremium() { return isAdmin() || userPlan === 'premium'; }
+function canViewPremium(item) {
+  if(isAdmin()) return true;
+  if(item.isFree) return true;
+  return userPlan === 'premium';
+}
 
 function showPaywallModal(feature) {
-  const titles = { diag:'Диагностика', base:'База знаний', program:'Программы', modules:'Модули курса' };
+  const titles = { diag:'Диагностика', base:'База знаний', program:'Программы', modules:'Модули', diary:'Дневник рефлексии' };
   const descriptions = {
     diag: 'Тесты, отчёты и инструменты для глубокой работы с собой.',
     base: 'Гайды по 12 сферам жизни и персональные советы наставника.',
-    program: 'Дневник, итоги, награды и 7-модульная программа трансформации.',
-    modules: '7 модулей программы наставника с домашними заданиями.'
+    program: 'Квесты и дневник рефлексии от наставника.',
+    modules: 'Модули программы наставника с материалами и практиками.',
+    diary: 'Дневник, итоги и награды — личный раздел для глубокой рефлексии.'
   };
+  const isPrem = (feature === 'modules' || feature === 'diary');
   const m = document.getElementById('modalContent');
   m.innerHTML = `
     <div class="modal-handle"></div>
@@ -654,7 +1078,7 @@ function showPaywallModal(feature) {
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
       </div>
       <h3>${titles[feature] || 'Платный раздел'}</h3>
-      <p class="hint" style="margin-bottom:16px">${descriptions[feature] || 'Этот раздел доступен на платном тарифе.'}</p>
+      <p class="hint" style="margin-bottom:16px">${descriptions[feature] || 'Этот материал доступен в платном тарифе.'}</p>
     </div>
     <div style="background:var(--bg);border-radius:12px;padding:14px;margin-bottom:14px">
       <p style="font-size:13px;color:var(--ink);line-height:1.6;margin:0">
@@ -662,14 +1086,13 @@ function showPaywallModal(feature) {
         Telegram: <a href="https://t.me/romanistkasecret_bot" target="_blank" style="color:var(--accent-soft);font-weight:500">@romanistkasecret_bot</a><br>
         Почта: <a href="mailto:romanistka.secret@yandex.ru" style="color:var(--accent-soft);font-weight:500">romanistka.secret@yandex.ru</a>
       </p>
-      <p class="hint" style="margin:8px 0 0">С темой: «Хочу Карту жизни. Тариф такой-то»</p>
+      <p class="hint" style="margin:8px 0 0">С темой: «Хочу Карту жизни. Тариф ${isPrem ? 'Premium' : 'такой-то'}»</p>
     </div>
     <button class="btn" onclick="showTariffComparison()" style="margin-bottom:8px">Тарифы</button>
     <button class="btn ghost" onclick="closeModal()">Понятно</button>
   `;
   document.getElementById('modalOverlay').classList.add('on');
 }
-
 function showUpgradeModal() {
   const m = document.getElementById('modalContent');
   m.innerHTML = `
@@ -687,7 +1110,6 @@ function showUpgradeModal() {
   `;
   document.getElementById('modalOverlay').classList.add('on');
 }
-
 function showTariffComparison() {
   const m = document.getElementById('modalContent');
   m.innerHTML = `
@@ -703,10 +1125,11 @@ function showTariffComparison() {
           <li>Колесо баланса и карта желаний</li>
           <li>Трекер привычек</li>
           <li>Действия, цели, желания</li>
-          <li>Дневник, итоги, награды</li>
+          <li>12 бесплатных гайдов и советов</li>
+          <li>Вводный квест и вводный модуль</li>
+          <li class="no">Полная база знаний</li>
           <li class="no">Диагностика и тесты</li>
-          <li class="no">База знаний и советы</li>
-          <li class="no">Программа наставника</li>
+          <li class="no">Модули и дневник</li>
         </ul>
       </div>
       <div class="tariff-card featured">
@@ -714,11 +1137,11 @@ function showTariffComparison() {
         <div class="tariff-desc">Осознанная работа с собой</div>
         <ul>
           <li>Всё из Free</li>
+          <li>Все гайды и советы</li>
           <li>Диагностика и тесты</li>
           <li>Инструменты (SMART, HARD…)</li>
-          <li>База знаний: гайды и советы</li>
           <li>Совет наставника</li>
-          <li class="no">Программа наставника (7 модулей)</li>
+          <li class="no">Модули и дневник (Premium)</li>
         </ul>
       </div>
       <div class="tariff-card premium-card">
@@ -726,9 +1149,10 @@ function showTariffComparison() {
         <div class="tariff-desc">Полное сопровождение</div>
         <ul>
           <li>Всё из PRO</li>
-          <li>Программа наставника (7 модулей)</li>
-          <li>Домашние задания и обратная связь</li>
-          <li>Приоритетная поддержка</li>
+          <li>Все квесты</li>
+          <li>Модули программы (15 тем + Библиотека)</li>
+          <li>Дневник рефлексии, итоги и награды</li>
+          <li>Практики и обратная связь</li>
         </ul>
       </div>
     </div>
@@ -787,15 +1211,44 @@ const ONBOARDS = {
     {tag:'Дневник',title:'Что записывать',text:'Инсайты, наблюдения, чувства. Не обязательно красиво — главное честно. Даже одно предложение в день имеет значение. Дневник — разговор с собой.'},
     {tag:'Итоги',title:'Неделя и месяц',text:'Раз в неделю или месяц оглянись назад: что изменилось, что получилось, какие инсайты. Итоги — взгляд сверху на свою жизнь.'},
     {tag:'Награды',title:'Чем себя порадовала',text:'Записывай всё, чем себя порадовала: от чашки кофе до отпуска. Список наград — напоминание, что ты достойна хорошего, и антидот против обесценивания.'},
+    {tag:'Доступ',title:'Только Premium',text:'Дневник, итоги и награды — личный раздел для глубокой рефлексии. Доступен в тарифе Premium.'},
+  ],
+  quests: [
+    {tag:'Квест',title:'Что такое квест',text:'Квест — это маршрут из коротких шагов-задач. Ты идёшь по порядку и за каждый шаг закрепляешь навык. Это игра, а не зубрёжка.'},
+    {tag:'Как проходить',title:'Тап → список шагов',text:'Тапни квест — откроется список шагов. Иди по ним в своём темпе, не торопись.'},
+    {tag:'Доступ',title:'Бесплатно и PRO',text:'Вводный квест доступен всем. Остальные квесты — в тарифах PRO и Premium.'},
   ],
   modules: [
-    {tag:'Программа',title:'7 модулей трансформации',text:'Пошаговая программа от наставника: от диагностики текущего состояния до устойчивых изменений. Каждый модуль — тема, практика и домашнее задание.'},
-    {tag:'Как проходить',title:'Порядок и темп',text:'Модули идут последовательно. Не спеши — каждый модуль рассчитан на 1–2 недели. Возвращайся к пройденному, когда нужно.'},
-    {tag:'Доступ',title:'Тариф Premium',text:'Программа доступна на тарифе Premium. Чтобы подключить — напиши в Telegram @romanistkasecret_bot или на romanistka.secret@yandex.ru.'},
+    {tag:'Модуль',title:'Что такое модули',text:'Модули — это большие темы программы наставника. Полные тексты и материалы, которые раскрывают сферу глубоко.'},
+    {tag:'Как открыть',title:'Ссылка на платформу',text:'Тапни модуль — откроется экран темы с кнопкой «Открыть на платформе». Материал живёт на wiki-платформе наставника.'},
+    {tag:'Регистрация',title:'Сначала регистрация',text:'Модули открываются после регистрации на онлайн-платформе. Инструкция — на экране модуля.'},
+    {tag:'Доступ',title:'Вводный — всем',text:'Вводная тема доступна всем после регистрации. Остальные модули и Библиотека — в тарифе Premium.'},
+  ],
+  guides: [
+    {tag:'Гайд',title:'Что такое гайды',text:'Гайды — короткие пошаговые инструкции по каждой сфере жизни. Читаешь за 5 минут и сразу применяешь.'},
+    {tag:'Фильтр',title:'Выбери сферу',text:'Вверху — фильтр по 12 сферам. Выбери свою — увидишь гайды именно по ней.'},
+    {tag:'Структура',title:'Шаги и примеры',text:'У каждого гайда: план по шагам, примеры и чек-лист «проверь себя». В конце — кнопка действия.'},
+    {tag:'Доступ',title:'Бесплатно и PRO',text:'В каждой сфере один гайд бесплатный, остальные — в тарифах PRO и Premium.'},
+  ],
+  tips: [
+    {tag:'Совет',title:'Что такое советы',text:'Советы — это короткие рабочие практики по каждой сфере. Читаешь, понимаешь и сразу пробуешь.'},
+    {tag:'Фильтр',title:'Выбери сферу',text:'Фильтр сверху — по 12 сферам. Активный цвет совпадает с цветом сферы на колесе.'},
+    {tag:'В привычки',title:'Одна кнопка',text:'У бесплатного совета есть кнопка «В привычки» — она добавит практику прямо в трекер с нужной сферой.'},
+    {tag:'Доступ',title:'Бесплатно и PRO',text:'В каждой сфере один совет бесплатный, остальные — в тарифах PRO и Premium.'},
+  ],
+  tests: [
+    {tag:'Тесты',title:'Зачем тесты',text:'Тесты показывают твоё состояние честно: уровень выгорания, доминирующий гормон, запас ресурса.'},
+    {tag:'Как проходить',title:'Честно и быстро',text:'Отвечай первым, что приходит в голову. Это не экзамен — это зеркало.'},
+    {tag:'Доступ',title:'Бесплатно и PRO',text:'Вводный тест доступен всем. Полная диагностика — в тарифах PRO и Premium.'},
+  ],
+  tools: [
+    {tag:'Инструменты',title:'Что это',text:'Инструменты — рабочие техники постановки целей и анализа: SMART, HARD, Квадрат Декарта и другие.'},
+    {tag:'Как пользоваться',title:'Заполняй поля',text:'Выбери инструмент, заполни поля — получишь готовую цель или разбор.'},
+    {tag:'Доступ',title:'Бесплатно и PRO',text:'Один инструмент доступен бесплатно, остальные — в тарифах PRO и Premium.'},
   ],
 };
 
-let S=fresh(),curTab='state',curSub={state:'wheel',plan:'actions',diag:'tests',programs:'modules',base:'guides'};
+let S=fresh(),curTab='state',curSub={state:'wheel',plan:'actions',diag:'tests',programs:'quests',base:'guides'};
 
 function fresh(){
  const sec={};SECTORS.forEach(s=>sec[s.id]={sign:'empty',score:0,dominantFuel:null});
@@ -823,7 +1276,6 @@ function fresh(){
   ],
   diary:[],summaries:[],rewards:[],history:{},today:new Date().toDateString(),onbDone:{}};
 }
-
 function migrateHabits(){
   if(!S.habits) S.habits = [];
   S.habits.forEach(h => {
@@ -831,12 +1283,9 @@ function migrateHabits(){
     if(!h.bestStreak) h.bestStreak = h.streak || 0;
     if(!h.frozen) h.frozen = false;
     if(!h.frozenUntil) h.frozenUntil = null;
-    if(h.lastDone && !h.completedDates.includes(h.lastDone)){
-      h.completedDates.push(h.lastDone);
-    }
+    if(h.lastDone && !h.completedDates.includes(h.lastDone)){ h.completedDates.push(h.lastDone); }
   });
 }
-
 function migrateWishes(){
   if(!S.wishes) S.wishes = [];
   S.wishes.forEach(w => {
@@ -845,7 +1294,6 @@ function migrateWishes(){
     if(!w.note) w.note = '';
   });
 }
-
 function save(){
   localStorage.setItem(KEY,JSON.stringify(S));
   if(userId && window.firebaseDb){
@@ -856,7 +1304,6 @@ function save(){
     }, 1000);
   }
 }
-
 function showApp(){
   document.getElementById('authOverlay').classList.remove('on');
   document.getElementById('mainWrap').style.display = 'block';
@@ -873,25 +1320,18 @@ function hideApp(){
   document.getElementById('mainTabs').style.display = 'none';
   appReady = false;
 }
-
 function updateTabLocks() {
   const diagTab = document.getElementById('tabDiag');
-  const baseTab = document.getElementById('tabBase');
-  const progTab = document.getElementById('tabPrograms');
   if(diagTab) diagTab.classList.toggle('locked', !hasAccess('diag'));
-  if(baseTab) baseTab.classList.toggle('locked', !hasAccess('base'));
-  if(progTab) progTab.classList.toggle('locked', !hasAccess('modules'));
 }
-
 function todayStr(){return new Date().toDateString();}
 function dateKey(d){ return d.toISOString().split('T')[0]; }
 function rollDay(){
   if(S.today!==todayStr()){
     const yesterday = new Date(Date.now()-864e5).toDateString();
     S.habits.forEach(h => {
-      if(h.frozen && h.frozenUntil && h.frozenUntil < todayStr()){
-        h.streak = 0; h.frozen = false; h.frozenUntil = null;
-      } else if(!h.completedDates.includes(yesterday) && h.streak > 0){
+      if(h.frozen && h.frozenUntil && h.frozenUntil < todayStr()){ h.streak = 0; h.frozen = false; h.frozenUntil = null; }
+      else if(!h.completedDates.includes(yesterday) && h.streak > 0){
         if(!h.frozen){ h.frozen = true; h.frozenUntil = todayStr(); }
         else { h.streak = 0; h.frozen = false; h.frozenUntil = null; }
       }
@@ -903,7 +1343,6 @@ function rollDay(){
     save();
   }
 }
-
 function determineFuel(action){
   if(action.pleasant&&action.social)return 'oxytocin';
   if(action.pleasant&&action.active)return 'endorphin';
@@ -911,7 +1350,6 @@ function determineFuel(action){
   if(!action.pleasant&&action.active)return 'adrenaline';
   return 'cortisol';
 }
-
 function getVerdict(score){
   if(score<=-5)return{label:'Энергетический дефицит',cls:'verdict-drain'};
   if(score<0)return{label:'Отрицательный баланс',cls:'verdict-negative'};
@@ -919,16 +1357,11 @@ function getVerdict(score){
   if(score<=5)return{label:'Положительный баланс',cls:'verdict-positive'};
   return{label:'Высокий баланс энергии',cls:'verdict-high'};
 }
-
-const TITLES={state:'Состояние',plan:'План',diag:'Диагностика',programs:'Программы',base:'База',me:'Профиль'};
-
+const TITLES={state:'Состояние',plan:'План',diag:'Диагностика',programs:'Программы',base:'База знаний',me:'Профиль'};
 function go(t){
   if(t === 'diag' && !hasAccess('diag')) { showPaywallModal('diag'); return; }
-  if(t === 'base' && !hasAccess('base')) { showPaywallModal('base'); return; }
-  if(t === 'programs' && !hasAccess('modules')) { showPaywallModal('program'); return; }
   curTab=t;show();
 }
-
 function show(){
  if(!appReady) return;
  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.dataset.p===curTab));
@@ -941,22 +1374,19 @@ function show(){
  if(curTab==='base')renderBase();
  if(curTab==='me')renderMe();
 }
-
 document.querySelectorAll('.seg').forEach(seg=>{
  seg.querySelectorAll('button').forEach(b=>b.onclick=()=>{
   const g=seg.dataset.group;curSub[g]=b.dataset.s;
   seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
   const panel=document.querySelector(`.panel[data-p="${g}"]`);
   panel.querySelectorAll('.sub').forEach(s=>s.classList.toggle('on',s.dataset.s===b.dataset.s));
-  if(g==='base') renderBase();
+  if(g==='base'){ tipOpen=null; renderBase(); }
   if(g==='diag') renderDiag();
-  if(g==='programs' && b.dataset.s==='modules') renderModules();
-  if(g==='programs' && b.dataset.s==='diary') renderReflectionDiary();
+  if(g==='programs'){ if(b.dataset.s==='quests') renderQuests(); if(b.dataset.s==='modules') renderModules(); if(b.dataset.s==='diary') renderReflectionDiary(); }
   if(g==='state' && b.dataset.s==='wmap') renderWishMap();
   if(g==='state' && b.dataset.s==='tracker') renderTracker();
  });
 });
-
 function computeFilteredScores(){
  const scores={};const fuels={};
  SECTORS.forEach(s=>{
@@ -972,13 +1402,11 @@ function computeFilteredScores(){
  });
  return {scores,fuels};
 }
-
 function renderState(){
  const {scores,fuels}=computeFilteredScores();
  SECTORS.forEach(s=>{S.sectors[s.id].score=scores[s.id];S.sectors[s.id].dominantFuel=fuels[s.id];});
  renderBalance();renderRadar();renderSectList();renderWishMap();renderTracker();renderFilters();
 }
-
 function renderFilters(){
  const filters=[
   {id:'all',label:'Всё',color:null},
@@ -999,7 +1427,6 @@ function renderFilters(){
  else if(activeFilter==='drain'){legend.innerHTML=`<span><i style="background:#7a6b8a"></i>Энергетическая дыра</span>`;}
  else{legend.innerHTML=`<span><i style="background:${FUEL_COLORS[activeFilter]}"></i>${FUEL_LABELS[activeFilter]}</span>`;}
 }
-
 function renderBalance(){
   const totalScore = SECTORS.reduce((sum,s) => sum + S.sectors[s.id].score, 0);
   const MAX = 120;
@@ -1025,17 +1452,14 @@ function renderBalance(){
       <span class="metric-verdict ${verdict.cls}">${verdict.label}</span>
     </div>`;
 }
-
 function getFilterLabel(){
  if(activeFilter==='energy')return 'только приятные действия';
  if(activeFilter==='drain')return 'только неприятные действия';
  if(FUEL_LABELS[activeFilter])return FUEL_LABELS[activeFilter];
  return '';
 }
-
 function polar(cx,cy,r,a){const rad=(a-90)*Math.PI/180;return[cx+r*Math.cos(rad),cy+r*Math.sin(rad)];}
 function wedge(cx,cy,r0,r1,a0,a1){const[x0,y0]=polar(cx,cy,r1,a0),[x1,y1]=polar(cx,cy,r1,a1),[x2,y2]=polar(cx,cy,r0,a1),[x3,y3]=polar(cx,cy,r0,a0);return `M${x0} ${y0}A${r1} ${r1} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 0 0 ${x3} ${y3}Z`;}
-
 function renderRadar(){
  const cx=290,cy=290,R=170,angleStep=360/12,MAX_SCORE=10,GRID_RINGS=10;
  let out='';
@@ -1061,12 +1485,10 @@ function renderRadar(){
  SECTORS.forEach((s,i)=>{const midAngle=i*angleStep+angleStep/2;const midRad=(midAngle-90)*Math.PI/180;const absCos=Math.abs(Math.cos(midRad));const iconR=R+28;const textR=absCos>0.7?R+75:R+55;const[ix,iy]=polar(cx,cy,iconR,midAngle);out+=`<g transform="translate(${ix-9},${iy-9})" style="color:#5a6b4f"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${ICONS[s.ic]||''}</svg></g>`;const[tx,ty]=polar(cx,cy,textR,midAngle);const fontSize=s.n.length>8?8:10;out+=`<text x="${tx}" y="${ty+4}" text-anchor="middle" font-size="${fontSize}" fill="#4a4540" font-family="Inter" font-weight="500">${s.n}</text>`;});
  document.getElementById('radar').innerHTML=out;
 }
-
 function renderSectList(){
  const el=document.getElementById('sectList');
  el.innerHTML=SECTORS.map(s=>{const st=S.sectors[s.id];const score=st.score;const verdict=getVerdict(score);const centerPos=50;const fillWidth=(Math.abs(score)/10)*50;const fillLeft=score<0?(centerPos-fillWidth):centerPos;const fillColor=score>0?'var(--energy-soft)':score<0?'#7a6b8a':'#a89f95';const actionCount=S.actions.filter(a=>a.sect===s.id).length;return `<div class="sect-list-item" onclick="openSectorModal('${s.id}')"><div class="sect-list-head"><div class="sect-list-ic">${icon(s.ic)}</div><div class="sect-list-name">${s.n}</div><div class="sect-list-score" style="color:${fillColor}">${score>0?'+':''}${score}</div></div><div class="sect-list-bar"><div class="sect-list-bar-center"></div><div class="sect-list-bar-fill" style="left:${fillLeft}%;width:${Math.max(fillWidth,2)}%;background:${fillColor}"></div></div><div style="font-size:10px;color:var(--ink-soft);margin-top:4px">${verdict.label} · ${actionCount} действий</div></div>`;}).join('');
 }
-
 function openSectorModal(sectId){
  const s=SECTORS.find(x=>x.id===sectId);const st=S.sectors[sectId];const actions=S.actions.filter(a=>a.sect===sectId);const score=st.score;const verdict=getVerdict(score);const dominantFuel=st.dominantFuel;const fuelColor=dominantFuel?FUEL_COLORS[dominantFuel]:'#a89f95';const fuelLabel=dominantFuel?FUEL_LABELS[dominantFuel]:'—';
  let actionsHtml='';
@@ -1077,12 +1499,10 @@ function openSectorModal(sectId){
  document.getElementById('sectorModal').classList.add('on');
 }
 function closeSectorModal(){document.getElementById('sectorModal').classList.remove('on');}
-
 function renderWishMap(){
   migrateWishes();
   const by = {};
   SECTORS.forEach(s => by[s.id] = S.wishes.filter(w => w.sect === s.id));
-
   const mapFilters = [
     {id:'all', label:'Все', icon:'<circle cx="12" cy="12" r="10"/>'},
     {id:'active', label:'Мечта', icon:'<circle cx="12" cy="12" r="4"/>'},
@@ -1091,138 +1511,79 @@ function renderWishMap(){
   const filterRow = document.getElementById('wishMapFilter');
   filterRow.innerHTML = mapFilters.map(f =>
     `<button class="chip-dark ${wishMapFilter===f.id?'on':''}" data-wf="${f.id}">
-      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${f.icon}</svg></span>
-      ${f.label}
-    </button>`
-  ).join('');
-  filterRow.querySelectorAll('.chip-dark').forEach(c => {
-    c.onclick = () => { wishMapFilter = c.dataset.wf; renderWishMap(); };
-  });
-
-  const getVisibleWishes = (wishes) => {
-    if(wishMapFilter === 'all') return wishes;
-    return wishes.filter(w => w.status === wishMapFilter);
-  };
-
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${f.icon}</svg></span>${f.label}</button>`).join('');
+  filterRow.querySelectorAll('.chip-dark').forEach(c => { c.onclick = () => { wishMapFilter = c.dataset.wf; renderWishMap(); }; });
+  const getVisibleWishes = (wishes) => wishMapFilter === 'all' ? wishes : wishes.filter(w => w.status === wishMapFilter);
   const totalWishes = S.wishes.filter(w => w.status !== 'fulfilled').length;
   const fulfilledWishes = S.wishes.filter(w => w.status === 'fulfilled').length;
   const emptySectors = SECTORS.filter(s => getVisibleWishes(by[s.id]).length === 0);
   const brightSectors = SECTORS.filter(s => getVisibleWishes(by[s.id].filter(w=>w.status!=='fulfilled')).length >= 3);
-
-  const cx = 200, cy = 200, R = 140;
-  const angleStep = 360 / 12;
+  const cx = 200, cy = 200, R = 140, angleStep = 360 / 12;
   let svg = '';
-
   svg += `<circle cx="${cx}" cy="${cy}" r="${R+30}" fill="#1a1520"/>`;
   svg += `<circle cx="${cx}" cy="${cy}" r="${R+20}" fill="none" stroke="#2a2035" stroke-width="0.5" opacity="0.6"/>`;
   svg += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#2a2035" stroke-width="0.5" opacity="0.4"/>`;
   svg += `<circle cx="${cx}" cy="${cy}" r="${R*0.65}" fill="none" stroke="#2a2035" stroke-width="0.5" opacity="0.3"/>`;
-
-  for(let i=0;i<12;i++){
-    const angle = i*angleStep;
-    const [x1,y1] = polar(cx,cy,R,angle);
-    svg += `<line x1="${cx}" y1="${cy}" x2="${x1}" y2="${y1}" stroke="#2a2035" stroke-width="0.5" opacity="0.5"/>`;
-  }
-
+  for(let i=0;i<12;i++){const angle=i*angleStep;const[x1,y1]=polar(cx,cy,R,angle);svg+=`<line x1="${cx}" y1="${cy}" x2="${x1}" y2="${y1}" stroke="#2a2035" stroke-width="0.5" opacity="0.5"/>`;}
   SECTORS.forEach((s, i) => {
-    const angle = i * angleStep;
-    const midAngle = angle + angleStep / 2;
-    const wishes = by[s.id];
-    const visibleWishes = getVisibleWishes(wishes);
+    const angle = i * angleStep; const midAngle = angle + angleStep / 2;
+    const visibleWishes = getVisibleWishes(by[s.id]);
     const activeWishes = visibleWishes.filter(w => w.status !== 'fulfilled');
     const fulfilledInSector = visibleWishes.filter(w => w.status === 'fulfilled');
     const isEmpty = activeWishes.length === 0 && fulfilledInSector.length === 0;
-
-    const textR = R - 22;
-    const [tx,ty] = polar(cx, cy, textR, midAngle);
+    const textR = R - 22; const [tx,ty] = polar(cx, cy, textR, midAngle);
     const fontSize = s.n.length > 10 ? 6 : (s.n.length > 7 ? 7 : 8);
     svg += `<text x="${tx}" y="${ty+3}" text-anchor="middle" font-size="${fontSize}" fill="#c8bfb5" font-family="Inter" font-weight="500">${s.n}</text>`;
-
     if(isEmpty){
-      const iconR = R + 22;
-      const [ix,iy] = polar(cx, cy, iconR, midAngle);
+      const iconR = R + 22; const [ix,iy] = polar(cx, cy, iconR, midAngle);
       svg += `<g transform="translate(${ix-7},${iy-7})" style="opacity:0.35;color:#5a5068"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${ICONS[s.ic]||''}</svg></g>`;
     } else {
       activeWishes.forEach((w, j) => {
-        const starR = 50 + (j % 3) * 25;
-        const jitter = (j * 17) % 16 - 8;
-        const starAngle = midAngle + jitter;
-        const [sx, sy] = polar(cx, cy, starR, starAngle);
-        const size = 2.5 + (j % 2);
+        const starR = 50 + (j % 3) * 25; const jitter = (j * 17) % 16 - 8; const starAngle = midAngle + jitter;
+        const [sx, sy] = polar(cx, cy, starR, starAngle); const size = 2.5 + (j % 2);
         svg += `<circle cx="${sx}" cy="${sy}" r="${size*2}" fill="var(--energy-soft)" opacity="0.18"/>`;
         svg += `<circle cx="${sx}" cy="${sy}" r="${size}" fill="#e8d090" style="cursor:pointer" onclick="showWishModal('${w.id}')"/>`;
       });
       fulfilledInSector.forEach((w, j) => {
-        const starR = 50 + (j % 3) * 25;
-        const jitter = (j * 17) % 16 - 8;
-        const starAngle = midAngle + jitter + 5;
-        const [sx, sy] = polar(cx, cy, starR, starAngle);
-        const size = 2.5;
+        const starR = 50 + (j % 3) * 25; const jitter = (j * 17) % 16 - 8; const starAngle = midAngle + jitter + 5;
+        const [sx, sy] = polar(cx, cy, starR, starAngle); const size = 2.5;
         svg += `<circle cx="${sx}" cy="${sy}" r="${size*2}" fill="#8a9a7b" opacity="0.2"/>`;
         svg += `<circle cx="${sx}" cy="${sy}" r="${size}" fill="#a8b898" style="cursor:pointer" onclick="showWishModal('${w.id}')"/>`;
       });
-      const iconR = R + 22;
-      const [ix,iy] = polar(cx, cy, iconR, midAngle);
+      const iconR = R + 22; const [ix,iy] = polar(cx, cy, iconR, midAngle);
       svg += `<g transform="translate(${ix-7},${iy-7})" style="color:#8a9a7b"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${ICONS[s.ic]||''}</svg></g>`;
     }
   });
-
   svg += `<circle cx="${cx}" cy="${cy}" r="22" fill="#2a2035" stroke="#3a3045" stroke-width="1"/>`;
   svg += `<circle cx="${cx}" cy="${cy}" r="16" fill="none" stroke="#8a9a7b" stroke-width="0.5" opacity="0.5"/>`;
   svg += `<g transform="translate(${cx-10},${cy-10})" style="color:#8a9a7b"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></g>`;
-
   document.getElementById('starMap').innerHTML = svg;
-
-  const legend = document.getElementById('starMapLegend');
-  legend.innerHTML = `
+  document.getElementById('starMapLegend').innerHTML = `
     <span><span class="dot" style="background:var(--energy-soft)"></span>Активное желание</span>
     <span><span class="dot" style="background:#a8b898"></span>Исполненное желание</span>
     <span><span class="dot" style="background:#55505e"></span>Пустая сфера</span>
-    <span><span class="dot" style="background:#8a9a7b"></span>Активная сфера</span>
-  `;
-
+    <span><span class="dot" style="background:#8a9a7b"></span>Активная сфера</span>`;
   document.getElementById('wMapDetail').innerHTML = `
     <div class="wish-summary">
-      <div class="wish-stat">
-        <div class="num" style="color:var(--accent-soft)">${totalWishes}</div>
-        <div class="lbl">Активных желаний</div>
-      </div>
-      <div class="wish-stat">
-        <div class="num" style="color:#a8b898">${fulfilledWishes}</div>
-        <div class="lbl">Исполненных желаний</div>
-      </div>
-      <div class="wish-stat">
-        <div class="num" style="color:#7a6b8a">${emptySectors.length}</div>
-        <div class="lbl">Пустых сфер</div>
-      </div>
-      <div class="wish-stat">
-        <div class="num" style="color:var(--energy-soft)">${brightSectors.length}</div>
-        <div class="lbl">Ярких созвездий</div>
-      </div>
+      <div class="wish-stat"><div class="num" style="color:var(--accent-soft)">${totalWishes}</div><div class="lbl">Активных желаний</div></div>
+      <div class="wish-stat"><div class="num" style="color:#a8b898">${fulfilledWishes}</div><div class="lbl">Исполненных желаний</div></div>
+      <div class="wish-stat"><div class="num" style="color:#7a6b8a">${emptySectors.length}</div><div class="lbl">Пустых сфер</div></div>
+      <div class="wish-stat"><div class="num" style="color:var(--energy-soft)">${brightSectors.length}</div><div class="lbl">Ярких созвездий</div></div>
     </div>
-    ${emptySectors.length ? `<div class="hint" style="margin-top:10px">Слепые зоны: ${emptySectors.map(s=>s.n).join(', ')}</div>` : '<div class="hint" style="margin-top:10px;color:var(--accent-soft)">Все сферы наполнены желаниями</div>'}
-  `;
-
+    ${emptySectors.length ? `<div class="hint" style="margin-top:10px">Слепые зоны: ${emptySectors.map(s=>s.n).join(', ')}</div>` : '<div class="hint" style="margin-top:10px;color:var(--accent-soft)">Все сферы наполнены желаниями</div>'}`;
   renderWishListSection();
 }
-
 function renderWishListSection(){
   const container = document.getElementById('wMapList');
   const wishesBySect = {};
   SECTORS.forEach(s => wishesBySect[s.id] = S.wishes.filter(w => w.sect === s.id));
-
-  const filteredWishes = wishFilter === 'all'
-    ? S.wishes
-    : S.wishes.filter(w => w.sect === wishFilter);
-
+  const filteredWishes = wishFilter === 'all' ? S.wishes : S.wishes.filter(w => w.sect === wishFilter);
   const sortedWishes = [...filteredWishes].sort((a,b) => {
     if(a.status === 'fulfilled' && b.status !== 'fulfilled') return 1;
     if(a.status !== 'fulfilled' && b.status === 'fulfilled') return -1;
     return (b.createdAt || 0) - (a.createdAt || 0);
   });
-
   const statusLabels = { active:'Мечта', goal:'В цели', fulfilled:'Исполнено' };
-
   function ageText(ts){
     if(!ts) return '';
     const days = Math.floor((Date.now() - ts) / 864e5);
@@ -1234,76 +1595,43 @@ function renderWishListSection(){
     if(days < 365) return Math.floor(days/30) + ' мес.';
     return Math.floor(days/365) + ' г.';
   }
-
   container.innerHTML = `
     <div class="wish-list-section">
       <h4>Сферы</h4>
       <div class="wish-filter-row">
-        <button class="wish-filter-chip ${wishFilter==='all'?'on':''}" data-sect="all">
-          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/></svg></span>
-          Все (${S.wishes.length})
-        </button>
+        <button class="wish-filter-chip ${wishFilter==='all'?'on':''}" data-sect="all"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/></svg></span>Все (${S.wishes.length})</button>
         ${SECTORS.map(s => {
           const count = wishesBySect[s.id].length;
-          return `<button class="wish-filter-chip ${wishFilter===s.id?'on':''}" data-sect="${s.id}">
-            <span class="ic">${icon(s.ic)}</span>
-            ${s.n} (${count})
-          </button>`;
+          return `<button class="wish-filter-chip ${wishFilter===s.id?'on':''}" data-sect="${s.id}"><span class="ic">${icon(s.ic)}</span>${s.n} (${count})</button>`;
         }).join('')}
       </div>
-
       <h4>Желания</h4>
       ${sortedWishes.length ? sortedWishes.map(w => {
         const s = SECTORS.find(x => x.id === w.sect);
         return `<div class="wish-list-item ${w.status==='fulfilled'?'fulfilled':''}" data-wish="${w.id}">
-          <div class="w-icon ${w.status==='fulfilled'?'fulfilled':''}">
-            ${w.status==='fulfilled'
-              ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>'
-              : icon(s?s.ic:'leaf')}
-          </div>
-          <div style="flex:1;min-width:0">
-            <div class="w-text ${w.status==='fulfilled'?'fulfilled':''}">${w.text}</div>
-            <div class="w-age">${s?s.n:''} · ${ageText(w.createdAt)}${w.note ? ' · ' + w.note : ''}</div>
-          </div>
+          <div class="w-icon ${w.status==='fulfilled'?'fulfilled':''}">${w.status==='fulfilled' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>' : icon(s?s.ic:'leaf')}</div>
+          <div style="flex:1;min-width:0"><div class="w-text ${w.status==='fulfilled'?'fulfilled':''}">${w.text}</div><div class="w-age">${s?s.n:''} · ${ageText(w.createdAt)}${w.note ? ' · ' + w.note : ''}</div></div>
           <span class="w-status ${w.status}">${statusLabels[w.status] || w.status}</span>
         </div>`;
       }).join('') : '<p class="empty">Нет желаний' + (wishFilter !== 'all' ? ' в этой сфере' : '') + '</p>'}
-
       <h4 style="margin-top:16px">Добавить желание</h4>
       <div class="wish-add-row">
         <input id="wishQuickText" placeholder="Чего хочется?">
-        <select id="wishQuickSect" style="width:auto;min-width:120px">
-          ${SECTORS.map(s => `<option value="${s.id}">${s.n}</option>`).join('')}
-        </select>
+        <select id="wishQuickSect" style="width:auto;min-width:120px">${SECTORS.map(s => `<option value="${s.id}">${s.n}</option>`).join('')}</select>
         <button class="btn sm" id="wishQuickAdd">+</button>
       </div>
-    </div>
-  `;
-
-  container.querySelectorAll('.wish-filter-chip').forEach(btn => {
-    btn.addEventListener('click', () => {
-      wishFilter = btn.dataset.sect;
-      renderWishListSection();
-    });
-  });
-
-  container.querySelectorAll('.wish-list-item').forEach(item => {
-    item.addEventListener('click', () => openEditWishModal(item.dataset.wish));
-  });
-
+    </div>`;
+  container.querySelectorAll('.wish-filter-chip').forEach(btn => { btn.addEventListener('click', () => { wishFilter = btn.dataset.sect; renderWishListSection(); }); });
+  container.querySelectorAll('.wish-list-item').forEach(item => { item.addEventListener('click', () => openEditWishModal(item.dataset.wish)); });
   const quickAddBtn = document.getElementById('wishQuickAdd');
-  if(quickAddBtn){
-    quickAddBtn.addEventListener('click', () => {
-      const text = document.getElementById('wishQuickText').value.trim();
-      const sect = document.getElementById('wishQuickSect').value;
-      if(!text) return;
-      S.wishes.push({id:'w'+Date.now(), text, sect, status:'active', createdAt:Date.now(), note:''});
-      save();
-      renderWishMap();
-    });
-  }
+  if(quickAddBtn){ quickAddBtn.addEventListener('click', () => {
+    const text = document.getElementById('wishQuickText').value.trim();
+    const sect = document.getElementById('wishQuickSect').value;
+    if(!text) return;
+    S.wishes.push({id:'w'+Date.now(), text, sect, status:'active', createdAt:Date.now(), note:''});
+    save(); renderWishMap();
+  }); }
 }
-
 function showWishModal(wishId){
   const w = S.wishes.find(x => x.id === wishId);
   if(!w) return;
@@ -1312,14 +1640,11 @@ function showWishModal(wishId){
   const statusLabels = { active:'Мечта', goal:'В цели', fulfilled:'Исполнено' };
   const daysAlive = w.createdAt ? Math.floor((Date.now() - w.createdAt) / 864e5) : 0;
   const ageText = daysAlive < 1 ? 'сегодня' : daysAlive === 1 ? '1 день' : daysAlive + ' дн.';
-
   m.innerHTML = `
     <div class="modal-handle"></div>
     <button class="modal-close" onclick="closeModal()">✕</button>
     <div style="text-align:center;margin-bottom:16px">
-      <div style="width:48px;height:48px;border-radius:12px;background:${w.status==='fulfilled'?'var(--accent-deep)':'var(--bg)'};display:grid;place-items:center;margin:0 auto 12px;color:${w.status==='fulfilled'?'#fff':'var(--accent-soft)'}">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${ICONS[s?s.ic:'leaf']||''}</svg>
-      </div>
+      <div style="width:48px;height:48px;border-radius:12px;background:${w.status==='fulfilled'?'var(--accent-deep)':'var(--bg)'};display:grid;place-items:center;margin:0 auto 12px;color:${w.status==='fulfilled'?'#fff':'var(--accent-soft)'}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${ICONS[s?s.ic:'leaf']||''}</svg></div>
       <h3>${w.text}</h3>
       <div style="font-size:12px;color:var(--ink-soft)">${s?s.n:''} · ${statusLabels[w.status] || w.status} · живёт ${ageText}</div>
     </div>
@@ -1331,30 +1656,22 @@ function showWishModal(wishId){
     <div class="modal-actions">
       <button class="btn" onclick="openEditWishModal(\'${w.id}\');closeModal()">Редактировать</button>
       <button class="btn ghost" onclick="closeModal()">Закрыть</button>
-    </div>
-  `;
+    </div>`;
   document.getElementById('modalOverlay').classList.add('on');
 }
-
 window.changeWishStatus = (wishId, newStatus) => {
   const w = S.wishes.find(x => x.id === wishId);
   if(!w) return;
   if(newStatus === 'goal'){
     S.goals.push({id:'g'+Date.now(), text:w.text, sect:w.sect, deadline:'', criterion:'', progress:0});
     S.wishes = S.wishes.filter(x => x.id !== wishId);
-  } else {
-    w.status = newStatus;
-  }
-  save();
-  closeModal();
-  renderWishMap();
+  } else { w.status = newStatus; }
+  save(); closeModal(); renderWishMap();
 };
-
 function openEditWishModal(wishId){
   const w = S.wishes.find(x => x.id === wishId);
   if(!w) return;
   const m = document.getElementById('modalContent');
-
   m.innerHTML = `
     <div class="modal-handle"></div>
     <button class="modal-close" onclick="closeModal()">✕</button>
@@ -1362,9 +1679,7 @@ function openEditWishModal(wishId){
     <label class="hint">Текст желания</label>
     <input id="editWishText" value="${w.text.replace(/"/g,'&quot;')}" style="margin:6px 0 10px">
     <label class="hint">Сфера</label>
-    <select id="editWishSect" style="margin-bottom:10px">
-      ${SECTORS.map(s=>`<option value="${s.id}" ${s.id===w.sect?'selected':''}>${s.n}</option>`).join('')}
-    </select>
+    <select id="editWishSect" style="margin-bottom:10px">${SECTORS.map(s=>`<option value="${s.id}" ${s.id===w.sect?'selected':''}>${s.n}</option>`).join('')}</select>
     <label class="hint">Заметка (необязательно)</label>
     <textarea id="editWishNote" placeholder="Детали, почему это важно…" style="margin-bottom:10px">${w.note || ''}</textarea>
     <label class="hint">Статус</label>
@@ -1376,42 +1691,25 @@ function openEditWishModal(wishId){
     <div class="modal-actions">
       <button class="btn" onclick="saveEditWish('${w.id}')">Сохранить</button>
       <button class="btn ghost" onclick="deleteWish('${w.id}')">Удалить</button>
-    </div>
-  `;
+    </div>`;
   document.getElementById('modalOverlay').classList.add('on');
-  document.querySelectorAll('#editWishStatusToggle button').forEach(btn => {
-    btn.onclick = () => {
-      document.querySelectorAll('#editWishStatusToggle button').forEach(b => b.classList.remove('on'));
-      btn.classList.add('on');
-    };
-  });
+  document.querySelectorAll('#editWishStatusToggle button').forEach(btn => { btn.onclick = () => { document.querySelectorAll('#editWishStatusToggle button').forEach(b => b.classList.remove('on')); btn.classList.add('on'); }; });
 }
-
 window.saveEditWish = (wishId) => {
   const w = S.wishes.find(x => x.id === wishId);
   if(!w) return;
   const text = document.getElementById('editWishText').value.trim();
   if(!text){alert('Введи текст желания');return;}
-  w.text = text;
-  w.sect = document.getElementById('editWishSect').value;
-  w.note = document.getElementById('editWishNote').value.trim();
-  w.status = document.querySelector('#editWishStatusToggle button.on').dataset.val;
-  save();
-  closeModal();
-  renderWishMap();
+  w.text = text; w.sect = document.getElementById('editWishSect').value; w.note = document.getElementById('editWishNote').value.trim(); w.status = document.querySelector('#editWishStatusToggle button.on').dataset.val;
+  save(); closeModal(); renderWishMap();
 };
-
 window.deleteWish = (wishId) => {
   if(!confirm('Удалить это желание?')) return;
   S.wishes = S.wishes.filter(x => x.id !== wishId);
-  save();
-  closeModal();
-  renderWishMap();
+  save(); closeModal(); renderWishMap();
 };
-
 function getTodayKey(){ return dateKey(new Date()); }
 function getDayKey(offset){ const d = new Date(); d.setDate(d.getDate()+offset); return dateKey(d); }
-
 function toggleHabitToday(habitId){
   const h = S.habits.find(x => x.id === habitId);
   if(!h) return;
@@ -1419,294 +1717,108 @@ function toggleHabitToday(habitId){
   const idx = h.completedDates.indexOf(today);
   if(idx >= 0){ h.completedDates.splice(idx, 1); }
   else { h.completedDates.push(today); if(h.frozen){ h.frozen = false; h.frozenUntil = null; } }
-  recalcStreak(h);
-  checkPerfectDay();
-  save();
-  renderTracker();
+  recalcStreak(h); checkPerfectDay(); save(); renderTracker();
 }
-
 function toggleHabitOnDate(habitId, dayKey){
   const h = S.habits.find(x => x.id === habitId);
   if(!h) return;
   const idx = h.completedDates.indexOf(dayKey);
-  if(idx >= 0){ h.completedDates.splice(idx, 1); }
-  else { h.completedDates.push(dayKey); }
-  recalcStreak(h);
-  save();
-  renderTracker();
+  if(idx >= 0){ h.completedDates.splice(idx, 1); } else { h.completedDates.push(dayKey); }
+  recalcStreak(h); save(); renderTracker();
 }
-
 function recalcStreak(h){
   let streak = 0;
   const today = new Date(); today.setHours(0,0,0,0);
   let d = new Date(today);
-  const todayKey = dateKey(d);
-  if(!h.completedDates.includes(todayKey)){ d.setDate(d.getDate()-1); }
-  while(true){
-    const dk = dateKey(d);
-    if(h.completedDates.includes(dk)){ streak++; d.setDate(d.getDate()-1); }
-    else { break; }
-    if(streak > 1000) break;
-  }
+  if(!h.completedDates.includes(dateKey(d))){ d.setDate(d.getDate()-1); }
+  while(true){ const dk = dateKey(d); if(h.completedDates.includes(dk)){ streak++; d.setDate(d.getDate()-1); } else break; if(streak > 1000) break; }
   h.streak = streak;
   if(streak > (h.bestStreak || 0)) h.bestStreak = streak;
 }
-
 function checkPerfectDay(){
   const today = getTodayKey();
   if(S.habits.length === 0) return;
   const allDone = S.habits.every(h => h.completedDates.includes(today));
   if(!allDone) return;
-  const alreadyRecorded = S.rewards.some(r => r.perfectDay === today);
-  if(alreadyRecorded) return;
+  if(S.rewards.some(r => r.perfectDay === today)) return;
   S.rewards.push({ id: 'r' + Date.now(), date: Date.now(), text: 'Идеальный день — все привычки выполнены', perfectDay: today });
 }
-
-function getTodayProgress(){
-  const today = getTodayKey();
-  const done = S.habits.filter(h => h.completedDates.includes(today)).length;
-  const total = S.habits.length;
-  return { done, total, pct: total ? Math.round(done/total*100) : 0 };
-}
-
-function getWeekGrid(){
-  const days = [];
-  const dayNames = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
-  for(let i=6;i>=0;i--){
-    const d = new Date(); d.setDate(d.getDate()-i);
-    days.push({ key: dateKey(d), label: dayNames[d.getDay()], isToday: i === 0 });
-  }
-  return days;
-}
-
-function getPerfectDaysCount(){
-  let count = 0;
-  for(let i=0;i<30;i++){
-    const dk = getDayKey(-i);
-    if(S.habits.length > 0 && S.habits.every(h => h.completedDates.includes(dk))) count++;
-  }
-  return count;
-}
-
-function getDayCompletion(dayKey){
-  if(S.habits.length === 0) return 0;
-  const done = S.habits.filter(h => h.completedDates.includes(dayKey)).length;
-  return Math.round(done / S.habits.length * 100);
-}
-
-function getDayColor(pct){
-  if(pct === 0) return '#e4ddd3';
-  if(pct < 50) return '#dce3d5';
-  if(pct < 80) return '#b5c4a8';
-  if(pct < 100) return '#8a9a7b';
-  return '#5a6b4f';
-}
-
+function getTodayProgress(){ const today = getTodayKey(); const done = S.habits.filter(h => h.completedDates.includes(today)).length; const total = S.habits.length; return { done, total, pct: total ? Math.round(done/total*100) : 0 }; }
+function getWeekGrid(){ const days = []; const dayNames = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб']; for(let i=6;i>=0;i--){ const d = new Date(); d.setDate(d.getDate()-i); days.push({ key: dateKey(d), label: dayNames[d.getDay()], isToday: i === 0 }); } return days; }
+function getPerfectDaysCount(){ let count = 0; for(let i=0;i<30;i++){ const dk = getDayKey(-i); if(S.habits.length > 0 && S.habits.every(h => h.completedDates.includes(dk))) count++; } return count; }
+function getDayCompletion(dayKey){ if(S.habits.length === 0) return 0; const done = S.habits.filter(h => h.completedDates.includes(dayKey)).length; return Math.round(done / S.habits.length * 100); }
+function getDayColor(pct){ if(pct === 0) return '#e4ddd3'; if(pct < 50) return '#dce3d5'; if(pct < 80) return '#b5c4a8'; if(pct < 100) return '#8a9a7b'; return '#5a6b4f'; }
 function renderTracker(){
   const container = document.getElementById('rhythmContent');
   if(!container) return;
-
   const today = getTodayKey();
   const progress = getTodayProgress();
   const weekDays = getWeekGrid();
   const perfectDays = getPerfectDaysCount();
-
-  const radius = 62;
-  const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (progress.pct / 100) * circumference;
+  const radius = 62; const circumference = 2 * Math.PI * radius; const offset = circumference - (progress.pct / 100) * circumference;
   const isComplete = progress.pct === 100 && progress.total > 0;
   const circleClass = isComplete ? 'rhythm-circle-fill complete' : 'rhythm-circle-fill';
-
-  const todayDate = new Date();
-  const dateStr = todayDate.toLocaleDateString('ru-RU', { weekday:'short', day:'numeric', month:'short' }).toUpperCase().replace('.','');
-
+  const dateStr = new Date().toLocaleDateString('ru-RU', { weekday:'short', day:'numeric', month:'short' }).toUpperCase().replace('.','');
   let html = `
     <div class="rhythm-today">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div class="rhythm-date">${dateStr}</div>
-        <button class="help-btn" onclick="showOnb('tracker')" style="position:static">?</button>
-      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><div class="rhythm-date">${dateStr}</div><button class="help-btn" onclick="showOnb('tracker')" style="position:static">?</button></div>
       <div class="rhythm-circle-wrap">
-        <svg class="rhythm-circle" width="160" height="160" viewBox="0 0 160 160">
-          <circle class="rhythm-circle-bg" cx="80" cy="80" r="${radius}"/>
-          <circle class="${circleClass}" cx="80" cy="80" r="${radius}" stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"/>
-        </svg>
+        <svg class="rhythm-circle" width="160" height="160" viewBox="0 0 160 160"><circle class="rhythm-circle-bg" cx="80" cy="80" r="${radius}"/><circle class="${circleClass}" cx="80" cy="80" r="${radius}" stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"/></svg>
         <div class="rhythm-circle-text"><div class="rhythm-circle-num">${progress.pct}%</div></div>
       </div>
       <div class="rhythm-habit-list">
         ${S.habits.length ? S.habits.map(h => {
-          const done = h.completedDates.includes(today);
-          const s = SECTORS.find(x => x.id === h.sect);
+          const done = h.completedDates.includes(today); const s = SECTORS.find(x => x.id === h.sect);
           const streakHtml = h.streak >= 1 ? `<span class="rh-streak">${STREAK_ICON} ${h.streak}</span>` : '';
-          return `
-            <div class="rhythm-habit ${done?'done':''}" data-habit="${h.id}">
-              <div class="rh-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17l-5-5"/></svg></div>
-              <div class="rh-body"><div class="rh-text">${h.text}</div><div class="rh-sect">${s?s.n:''}</div></div>
-              ${streakHtml}
-            </div>`;
+          return `<div class="rhythm-habit ${done?'done':''}" data-habit="${h.id}"><div class="rh-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17l-5-5"/></svg></div><div class="rh-body"><div class="rh-text">${h.text}</div><div class="rh-sect">${s?s.n:''}</div></div>${streakHtml}</div>`;
         }).join('') : '<div style="padding:20px;text-align:center;color:var(--ink-soft)">Нет привычек. Добавь ниже.</div>'}
       </div>
       ${progress.total > 0 && progress.done < progress.total ? `<button class="rhythm-mark-all" id="markAllBtn">Отметить всё выполненное</button>` : ''}
-    </div>
-  `;
-
+    </div>`;
   if(perfectDays > 0){
-    html += `
-      <div class="rhythm-perfect">
-        <div class="rp-icon">${STAR_ICON}</div>
-        <div class="rp-text">
-          <div class="rp-title">${perfectDays} идеальных ${perfectDays===1?'день':perfectDays<5?'дня':'дней'} за месяц</div>
-          <div class="rp-sub">Когда все привычки выполнены — день считается идеальным</div>
-        </div>
-      </div>`;
+    html += `<div class="rhythm-perfect"><div class="rp-icon">${STAR_ICON}</div><div class="rp-text"><div class="rp-title">${perfectDays} идеальных ${perfectDays===1?'день':perfectDays<5?'дня':'дней'} за месяц</div><div class="rp-sub">Когда все привычки выполнены — день считается идеальным</div></div></div>`;
   }
-
-  html += `
-    <div class="rhythm-add">
-      <h4>Добавить привычку</h4>
-      <div class="rhythm-add-row">
-        <input id="rhythmHabitText" placeholder="Название привычки">
-        <select id="rhythmHabitSect">
-          ${SECTORS.map(s => `<option value="${s.id}">${s.n}</option>`).join('')}
-        </select>
-        <button class="btn circle" id="rhythmHabitAdd">+</button>
-      </div>
-    </div>
-  `;
-
-  html += `
-    <div class="rhythm-week">
-      <div class="rhythm-week-head">
-        <h4>Неделя</h4>
-        <span class="hint">тап по точке — отметить</span>
-      </div>
-      <div class="week-grid">
-        <div class="week-row">
-          <div></div>
-          ${weekDays.map(d => `<div class="wh ${d.isToday?'today':''}">${d.label}</div>`).join('')}
-        </div>
-        ${S.habits.map(h => `
-          <div class="week-row">
-            <div class="wh-name" title="${h.text}">${h.text}</div>
-            ${weekDays.map(d => {
-              const done = h.completedDates.includes(d.key);
-              const classes = ['week-dot'];
-              if(done) classes.push('done');
-              if(d.isToday) classes.push('today');
-              if(h.frozen && d.key === getDayKey(-1) && !done) classes.push('frozen');
-              return `<div class="${classes.join(' ')}" data-habit="${h.id}" data-day="${d.key}"></div>`;
-            }).join('')}
-          </div>`).join('')}
-      </div>
-    </div>
-  `;
-
+  html += `<div class="rhythm-add"><h4>Добавить привычку</h4><div class="rhythm-add-row"><input id="rhythmHabitText" placeholder="Название привычки"><select id="rhythmHabitSect">${SECTORS.map(s => `<option value="${s.id}">${s.n}</option>`).join('')}</select><button class="btn circle" id="rhythmHabitAdd">+</button></div></div>`;
+  html += `<div class="rhythm-week"><div class="rhythm-week-head"><h4>Неделя</h4><span class="hint">тап по точке — отметить</span></div><div class="week-grid"><div class="week-row"><div></div>${weekDays.map(d => `<div class="wh ${d.isToday?'today':''}">${d.label}</div>`).join('')}</div>${S.habits.map(h => `<div class="week-row"><div class="wh-name" title="${h.text}">${h.text}</div>${weekDays.map(d => { const done = h.completedDates.includes(d.key); const classes = ['week-dot']; if(done) classes.push('done'); if(d.isToday) classes.push('today'); if(h.frozen && d.key === getDayKey(-1) && !done) classes.push('frozen'); return `<div class="${classes.join(' ')}" data-habit="${h.id}" data-day="${d.key}"></div>`; }).join('')}</div>`).join('')}</div></div>`;
   const sortedHabits = [...S.habits].sort((a,b) => (b.streak||0) - (a.streak||0));
   const maxStreak = Math.max(1, ...S.habits.map(h => h.bestStreak || h.streak || 0));
-  html += `
-    <div class="rhythm-streaks">
-      <h4>Серии</h4>
-      ${sortedHabits.length ? sortedHabits.map(h => {
-        const pct = maxStreak > 0 ? Math.min(100, (h.streak / maxStreak) * 100) : 0;
-        return `
-          <div class="streak-item">
-            <div class="streak-head">
-              <div class="streak-name">${h.text}${h.frozen ? ' <span style="font-size:11px;color:#7a6b8a;font-weight:400">· заморожена</span>' : ''}</div>
-              <div class="streak-num">${h.streak} дн.</div>
-            </div>
-            <div class="streak-bar"><div class="streak-bar-fill" style="width:${pct}%"></div></div>
-          </div>`;
-      }).join('') : '<div style="text-align:center;color:var(--ink-soft)">Нет привычек</div>'}
-    </div>
-  `;
-
+  html += `<div class="rhythm-streaks"><h4>Серии</h4>${sortedHabits.length ? sortedHabits.map(h => { const pct = maxStreak > 0 ? Math.min(100, (h.streak / maxStreak) * 100) : 0; return `<div class="streak-item"><div class="streak-head"><div class="streak-name">${h.text}${h.frozen ? ' <span style="font-size:11px;color:#7a6b8a;font-weight:400">· заморожена</span>' : ''}</div><div class="streak-num">${h.streak} дн.</div></div><div class="streak-bar"><div class="streak-bar-fill" style="width:${pct}%"></div></div></div>`; }).join('') : '<div style="text-align:center;color:var(--ink-soft)">Нет привычек</div>'}</div>`;
   html += renderMonthCalendar();
-
   container.innerHTML = html;
-
-  container.querySelectorAll('.rhythm-habit').forEach(el => {
-    el.addEventListener('click', () => toggleHabitToday(el.dataset.habit));
-  });
-  container.querySelectorAll('.week-dot').forEach(el => {
-    el.addEventListener('click', () => toggleHabitOnDate(el.dataset.habit, el.dataset.day));
-  });
+  container.querySelectorAll('.rhythm-habit').forEach(el => { el.addEventListener('click', () => toggleHabitToday(el.dataset.habit)); });
+  container.querySelectorAll('.week-dot').forEach(el => { el.addEventListener('click', () => toggleHabitOnDate(el.dataset.habit, el.dataset.day)); });
   const markAllBtn = document.getElementById('markAllBtn');
-  if(markAllBtn){
-    markAllBtn.addEventListener('click', () => {
-      S.habits.forEach(h => {
-        if(!h.completedDates.includes(today)){ h.completedDates.push(today); if(h.frozen){ h.frozen = false; h.frozenUntil = null; } recalcStreak(h); }
-      });
-      checkPerfectDay(); save(); renderTracker();
-    });
-  }
+  if(markAllBtn){ markAllBtn.addEventListener('click', () => {
+    S.habits.forEach(h => { if(!h.completedDates.includes(today)){ h.completedDates.push(today); if(h.frozen){ h.frozen = false; h.frozenUntil = null; } recalcStreak(h); } });
+    checkPerfectDay(); save(); renderTracker();
+  }); }
   const addBtn = document.getElementById('rhythmHabitAdd');
-  if(addBtn){
-    addBtn.addEventListener('click', () => {
-      const text = document.getElementById('rhythmHabitText').value.trim();
-      const sect = document.getElementById('rhythmHabitSect').value;
-      if(!text) return;
-      S.habits.push({id:'h'+Date.now(), text, sect, streak:0, lastDone:'', completedDates:[], bestStreak:0});
-      save(); renderTracker();
-    });
-  }
-  container.querySelectorAll('.cal-nav-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      calendarMonth.setMonth(calendarMonth.getMonth() + parseInt(btn.dataset.dir));
-      renderTracker();
-    });
-  });
+  if(addBtn){ addBtn.addEventListener('click', () => {
+    const text = document.getElementById('rhythmHabitText').value.trim(); const sect = document.getElementById('rhythmHabitSect').value;
+    if(!text) return;
+    S.habits.push({id:'h'+Date.now(), text, sect, streak:0, lastDone:'', completedDates:[], bestStreak:0});
+    save(); renderTracker();
+  }); }
+  container.querySelectorAll('.cal-nav-btn').forEach(btn => { btn.addEventListener('click', () => { calendarMonth.setMonth(calendarMonth.getMonth() + parseInt(btn.dataset.dir)); renderTracker(); }); });
 }
-
 function renderMonthCalendar(){
-  const year = calendarMonth.getFullYear();
-  const month = calendarMonth.getMonth();
+  const year = calendarMonth.getFullYear(); const month = calendarMonth.getMonth();
   const monthNames = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
-  const firstDay = new Date(year, month, 1);
-  const lastDay = new Date(year, month + 1, 0);
-  const daysInMonth = lastDay.getDate();
-  let startWeekday = firstDay.getDay() - 1;
-  if(startWeekday < 0) startWeekday = 6;
-
-  const today = new Date();
-  const todayKey = dateKey(today);
-
+  const firstDay = new Date(year, month, 1); const lastDay = new Date(year, month + 1, 0); const daysInMonth = lastDay.getDate();
+  let startWeekday = firstDay.getDay() - 1; if(startWeekday < 0) startWeekday = 6;
+  const today = new Date(); const todayKey = dateKey(today);
   let daysHtml = '';
   for(let i=0;i<startWeekday;i++){ daysHtml += '<div class="cal-day empty"></div>'; }
   for(let d=1;d<=daysInMonth;d++){
-    const date = new Date(year, month, d);
-    const dk = dateKey(date);
-    const isToday = dk === todayKey;
-    const isFuture = date > today;
-    const pct = isFuture ? 0 : getDayCompletion(dk);
-    const color = isFuture ? 'transparent' : getDayColor(pct);
-    const classes = ['cal-day'];
-    if(isToday) classes.push('today');
-    if(isFuture) classes.push('future');
+    const date = new Date(year, month, d); const dk = dateKey(date);
+    const isToday = dk === todayKey; const isFuture = date > today;
+    const pct = isFuture ? 0 : getDayCompletion(dk); const color = isFuture ? 'transparent' : getDayColor(pct);
+    const classes = ['cal-day']; if(isToday) classes.push('today'); if(isFuture) classes.push('future');
     daysHtml += `<div class="${classes.join(' ')}" style="background:${color}" data-day="${dk}" title="${dk}: ${pct}%">${d}</div>`;
   }
-
-  return `
-    <div class="rhythm-calendar">
-      <div class="cal-head">
-        <div class="cal-nav"><button class="cal-nav-btn" data-dir="-1">‹</button></div>
-        <div class="cal-title">${monthNames[month]} ${year}</div>
-        <div class="cal-nav"><button class="cal-nav-btn" data-dir="1">›</button></div>
-      </div>
-      <div class="cal-weekdays"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div></div>
-      <div class="cal-days">${daysHtml}</div>
-      <div class="cal-legend">
-        <span><span class="cdot" style="background:#e4ddd3"></span>0%</span>
-        <span><span class="cdot" style="background:#dce3d5"></span>&lt;50%</span>
-        <span><span class="cdot" style="background:#b5c4a8"></span>50–80%</span>
-        <span><span class="cdot" style="background:#8a9a7b"></span>80–99%</span>
-        <span><span class="cdot" style="background:#5a6b4f"></span>100%</span>
-      </div>
-    </div>
-  `;
+  return `<div class="rhythm-calendar"><div class="cal-head"><div class="cal-nav"><button class="cal-nav-btn" data-dir="-1">‹</button></div><div class="cal-title">${monthNames[month]} ${year}</div><div class="cal-nav"><button class="cal-nav-btn" data-dir="1">›</button></div></div><div class="cal-weekdays"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div></div><div class="cal-days">${daysHtml}</div><div class="cal-legend"><span><span class="cdot" style="background:#e4ddd3"></span>0%</span><span><span class="cdot" style="background:#dce3d5"></span>&lt;50%</span><span><span class="cdot" style="background:#b5c4a8"></span>50–80%</span><span><span class="cdot" style="background:#8a9a7b"></span>80–99%</span><span><span class="cdot" style="background:#5a6b4f"></span>100%</span></div></div>`;
 }
-
 function renderPlan(){renderActions();renderHabits();renderGoals();renderWishes();}
-
 function renderActions(){
  document.getElementById('actionSect').innerHTML=SECTORS.map(s=>`<option value="${s.id}">${s.n}</option>`).join('');
  document.getElementById('actionCount').textContent=S.actions.length;
@@ -1717,7 +1829,6 @@ function renderActions(){
  document.querySelectorAll('[data-edit-action]').forEach(b=>b.onclick=()=>openEditActionModal(b.dataset.editAction));
  document.querySelectorAll('[data-del-action]').forEach(b=>b.onclick=()=>{const id=b.dataset.delAction;if(confirm('Удалить?')){S.actions=S.actions.filter(x=>x.id!==id);save();renderActions();renderState();}});
 }
-
 function openEditActionModal(actionId){
   const a = S.actions.find(x => x.id === actionId);
   if(!a) return;
@@ -1729,62 +1840,33 @@ function openEditActionModal(actionId){
     <label class="hint">Текст</label>
     <input id="editActionText" value="${a.text.replace(/"/g,'&quot;')}" style="margin:6px 0 10px">
     <label class="hint">Сфера</label>
-    <select id="editActionSect" style="margin-bottom:12px">
-      ${SECTORS.map(s=>`<option value="${s.id}" ${s.id===a.sect?'selected':''}>${s.n}</option>`).join('')}
-    </select>
+    <select id="editActionSect" style="margin-bottom:12px">${SECTORS.map(s=>`<option value="${s.id}" ${s.id===a.sect?'selected':''}>${s.n}</option>`).join('')}</select>
     <div class="hint" style="margin-bottom:6px">Приятное / Неприятное</div>
-    <div class="toggle-group" id="editPleasantToggle">
-      <button class="${a.pleasant?'on':''}" data-val="true">Приятное (+1)</button>
-      <button class="${!a.pleasant?'on':''}" data-val="false">Неприятное (−1)</button>
-    </div>
+    <div class="toggle-group" id="editPleasantToggle"><button class="${a.pleasant?'on':''}" data-val="true">Приятное (+1)</button><button class="${!a.pleasant?'on':''}" data-val="false">Неприятное (−1)</button></div>
     <div class="hint" style="margin:10px 0 6px">Активное / Пассивное</div>
-    <div class="toggle-group" id="editActiveToggle">
-      <button class="${a.active?'on':''}" data-val="true">Активное</button>
-      <button class="${!a.active?'on':''}" data-val="false">Пассивное</button>
-    </div>
+    <div class="toggle-group" id="editActiveToggle"><button class="${a.active?'on':''}" data-val="true">Активное</button><button class="${!a.active?'on':''}" data-val="false">Пассивное</button></div>
     <div class="hint" style="margin:10px 0 6px">Индивидуальное / Социальное</div>
-    <div class="toggle-group" id="editSocialToggle">
-      <button class="${!a.social?'on':''}" data-val="false">Индивидуальное</button>
-      <button class="${a.social?'on':''}" data-val="true">Социальное</button>
-    </div>
-    <div class="modal-actions" style="margin-top:16px">
-      <button class="btn" onclick="saveEditAction('${a.id}')">Сохранить</button>
-      <button class="btn ghost" onclick="closeModal()">Отмена</button>
-    </div>
-  `;
+    <div class="toggle-group" id="editSocialToggle"><button class="${!a.social?'on':''}" data-val="false">Индивидуальное</button><button class="${a.social?'on':''}" data-val="true">Социальное</button></div>
+    <div class="modal-actions" style="margin-top:16px"><button class="btn" onclick="saveEditAction('${a.id}')">Сохранить</button><button class="btn ghost" onclick="closeModal()">Отмена</button></div>`;
   document.getElementById('modalOverlay').classList.add('on');
-  document.querySelectorAll('#editPleasantToggle button, #editActiveToggle button, #editSocialToggle button').forEach(btn => {
-    btn.onclick = () => {
-      const group = btn.parentElement;
-      group.querySelectorAll('button').forEach(b => b.classList.remove('on'));
-      btn.classList.add('on');
-    };
-  });
+  document.querySelectorAll('#editPleasantToggle button, #editActiveToggle button, #editSocialToggle button').forEach(btn => { btn.onclick = () => { const group = btn.parentElement; group.querySelectorAll('button').forEach(b => b.classList.remove('on')); btn.classList.add('on'); }; });
 }
-
 function saveEditAction(actionId){
   const a = S.actions.find(x => x.id === actionId);
   if(!a) return;
   const text = document.getElementById('editActionText').value.trim();
   if(!text){alert('Введи текст');return;}
-  a.text = text;
-  a.sect = document.getElementById('editActionSect').value;
-  a.pleasant = document.querySelector('#editPleasantToggle button.on').dataset.val === 'true';
-  a.active = document.querySelector('#editActiveToggle button.on').dataset.val === 'true';
-  a.social = document.querySelector('#editSocialToggle button.on').dataset.val === 'true';
+  a.text = text; a.sect = document.getElementById('editActionSect').value; a.pleasant = document.querySelector('#editPleasantToggle button.on').dataset.val === 'true'; a.active = document.querySelector('#editActiveToggle button.on').dataset.val === 'true'; a.social = document.querySelector('#editSocialToggle button.on').dataset.val === 'true';
   save(); closeModal(); renderActions(); renderState();
 }
-
 document.getElementById('addActionBtn').onclick=()=>{const t=document.getElementById('actionText').value.trim();if(!t)return;const pleasant=document.querySelector('#pleasantToggle button.on').dataset.val==='true';const active=document.querySelector('#activeToggle button.on').dataset.val==='true';const social=document.querySelector('#socialToggle button.on').dataset.val==='true';S.actions.push({id:'a'+Date.now(),text:t,sect:document.getElementById('actionSect').value,pleasant,active,social});document.getElementById('actionText').value='';save();renderActions();renderState();};
 document.querySelectorAll('.toggle-group').forEach(group=>{group.querySelectorAll('button').forEach(b=>b.onclick=()=>{group.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');});});
-
 function renderHabits(){
  document.getElementById('habitSect').innerHTML=SECTORS.map(s=>`<option value="${s.id}">${s.n}</option>`).join('');
  document.getElementById('habitList').innerHTML=S.habits.length?S.habits.map(h=>{const s=SECTORS.find(x=>x.id===h.sect);return `<div class="item"><div class="item-head"><div style="width:28px;color:var(--ink-soft)">${icon(s?s.ic:'leaf')}</div><div class="item-grow"><div class="item-text">${h.text}</div><div class="item-meta">${s?s.n:''} · <span style="display:inline-flex;align-items:center;gap:3px;vertical-align:middle">${STREAK_ICON} ${h.streak} дн.</span></div></div></div><div class="item-actions"><button class="item-btn" data-edit-habit="${h.id}">Редактировать</button><button class="item-btn" data-del-habit="${h.id}" style="color:#7a6b8a">Удалить</button></div></div>`;}).join(''):'<div class="card empty"><h3>Нет привычек</h3><p>Добавьте повторяющиеся действия</p></div>';
  document.querySelectorAll('[data-edit-habit]').forEach(b=>b.onclick=()=>openEditHabitModal(b.dataset.editHabit));
  document.querySelectorAll('[data-del-habit]').forEach(b=>b.onclick=()=>{const id=b.dataset.delHabit;if(confirm('Удалить?')){S.habits=S.habits.filter(x=>x.id!==id);save();renderHabits();renderTracker();}});
 }
-
 function openEditHabitModal(habitId){
   const h = S.habits.find(x => x.id === habitId);
   if(!h) return;
@@ -1796,32 +1878,19 @@ function openEditHabitModal(habitId){
     <label class="hint">Текст</label>
     <input id="editHabitText" value="${h.text.replace(/"/g,'&quot;')}" style="margin:6px 0 10px">
     <label class="hint">Сфера</label>
-    <select id="editHabitSect" style="margin-bottom:12px">
-      ${SECTORS.map(s=>`<option value="${s.id}" ${s.id===h.sect?'selected':''}>${s.n}</option>`).join('')}
-    </select>
-    <div class="modal-actions" style="margin-top:16px">
-      <button class="btn" onclick="saveEditHabit('${h.id}')">Сохранить</button>
-      <button class="btn ghost" onclick="closeModal()">Отмена</button>
-    </div>
-  `;
+    <select id="editHabitSect" style="margin-bottom:12px">${SECTORS.map(s=>`<option value="${s.id}" ${s.id===h.sect?'selected':''}>${s.n}</option>`).join('')}</select>
+    <div class="modal-actions" style="margin-top:16px"><button class="btn" onclick="saveEditHabit('${h.id}')">Сохранить</button><button class="btn ghost" onclick="closeModal()">Отмена</button></div>`;
   document.getElementById('modalOverlay').classList.add('on');
 }
-
 function saveEditHabit(habitId){
   const h = S.habits.find(x => x.id === habitId);
   if(!h) return;
   const text = document.getElementById('editHabitText').value.trim();
   if(!text){alert('Введи текст');return;}
-  h.text = text;
-  h.sect = document.getElementById('editHabitSect').value;
-  save();
-  closeModal();
-  renderHabits();
-  renderTracker();
+  h.text = text; h.sect = document.getElementById('editHabitSect').value;
+  save(); closeModal(); renderHabits(); renderTracker();
 }
-
 document.getElementById('addHabitBtn').onclick=()=>{const t=document.getElementById('habitText').value.trim();if(!t)return;S.habits.push({id:'h'+Date.now(),text:t,sect:document.getElementById('habitSect').value,streak:0,lastDone:'',completedDates:[],bestStreak:0});document.getElementById('habitText').value='';save();renderHabits();};
-
 function renderGoals(){
  document.getElementById('goalSect').innerHTML=SECTORS.map(s=>`<option value="${s.id}">${s.n}</option>`).join('');
  const goalList = document.getElementById('goalList');
@@ -1829,20 +1898,13 @@ function renderGoals(){
    const s=SECTORS.find(x=>x.id===g.sect);
    return `<div class="item"><div class="item-head"><div style="width:28px;color:var(--ink-soft)">${icon(s?s.ic:'leaf')}</div><div class="item-grow"><div class="item-text">${g.text}</div><div class="item-meta">${s?s.n:''} · ${g.progress}% · до ${g.deadline||'—'}</div></div></div><div class="item-actions"><button class="item-btn" data-edit-goal="${g.id}">Редактировать</button><button class="item-btn" data-del-goal="${g.id}" style="color:#7a6b8a">Удалить</button></div></div>`;
  }).join('') : '<div class="card empty"><h3>Нет целей</h3><p>Оформите желания в цели</p></div>';
-
  goalList.onclick = (e) => {
    const editBtn = e.target.closest('[data-edit-goal]');
    const delBtn = e.target.closest('[data-del-goal]');
-   if(editBtn){
-     openEditGoalModal(editBtn.dataset.editGoal);
-   }
-   if(delBtn){
-     const id = delBtn.dataset.delGoal;
-     if(confirm('Удалить цель?')){ S.goals = S.goals.filter(x => x.id !== id); save(); renderGoals(); }
-   }
+   if(editBtn){ openEditGoalModal(editBtn.dataset.editGoal); }
+   if(delBtn){ const id = delBtn.dataset.delGoal; if(confirm('Удалить цель?')){ S.goals = S.goals.filter(x => x.id !== id); save(); renderGoals(); } }
  };
 }
-
 function openEditGoalModal(goalId){
   const g = S.goals.find(x => x.id === goalId);
   if(!g) return;
@@ -1851,56 +1913,24 @@ function openEditGoalModal(goalId){
     <div class="modal-handle"></div>
     <button class="modal-close" onclick="closeModal()">✕</button>
     <h3>Редактировать цель</h3>
-    <div class="modal-field">
-      <label class="hint">Текст цели</label>
-      <input id="editGoalText" value="${g.text.replace(/"/g,'&quot;')}" style="margin-top:6px">
-    </div>
-    <div class="modal-field">
-      <label class="hint">Сфера</label>
-      <select id="editGoalSect" style="margin-top:6px">
-        ${SECTORS.map(s=>`<option value="${s.id}" ${s.id===g.sect?'selected':''}>${s.n}</option>`).join('')}
-      </select>
-    </div>
-    <div class="modal-field">
-      <label class="hint">Дедлайн</label>
-      <input id="editGoalDeadline" type="date" value="${g.deadline||''}" style="margin-top:6px">
-    </div>
-    <div class="modal-field">
-      <label class="hint">Критерий достижения</label>
-      <textarea id="editGoalCriterion" style="margin-top:6px">${g.criterion||''}</textarea>
-    </div>
-    <div class="modal-field">
-      <label class="hint">Прогресс: <span id="editGoalProgressVal">${g.progress||0}</span>%</label>
-      <input id="editGoalProgress" type="range" min="0" max="100" value="${g.progress||0}" style="margin-top:6px;width:100%">
-    </div>
-    <div class="modal-actions" style="margin-top:16px">
-      <button class="btn" onclick="saveEditGoal('${g.id}')">Сохранить</button>
-      <button class="btn ghost" onclick="closeModal()">Отмена</button>
-    </div>
-  `;
+    <div class="modal-field"><label class="hint">Текст цели</label><input id="editGoalText" value="${g.text.replace(/"/g,'&quot;')}" style="margin-top:6px"></div>
+    <div class="modal-field"><label class="hint">Сфера</label><select id="editGoalSect" style="margin-top:6px">${SECTORS.map(s=>`<option value="${s.id}" ${s.id===g.sect?'selected':''}>${s.n}</option>`).join('')}</select></div>
+    <div class="modal-field"><label class="hint">Дедлайн</label><input id="editGoalDeadline" type="date" value="${g.deadline||''}" style="margin-top:6px"></div>
+    <div class="modal-field"><label class="hint">Критерий достижения</label><textarea id="editGoalCriterion" style="margin-top:6px">${g.criterion||''}</textarea></div>
+    <div class="modal-field"><label class="hint">Прогресс: <span id="editGoalProgressVal">${g.progress||0}</span>%</label><input id="editGoalProgress" type="range" min="0" max="100" value="${g.progress||0}" style="margin-top:6px;width:100%"></div>
+    <div class="modal-actions" style="margin-top:16px"><button class="btn" onclick="saveEditGoal('${g.id}')">Сохранить</button><button class="btn ghost" onclick="closeModal()">Отмена</button></div>`;
   document.getElementById('modalOverlay').classList.add('on');
-  document.getElementById('editGoalProgress').addEventListener('input', (e) => {
-    document.getElementById('editGoalProgressVal').textContent = e.target.value;
-  });
+  document.getElementById('editGoalProgress').addEventListener('input', (e) => { document.getElementById('editGoalProgressVal').textContent = e.target.value; });
 }
-
 window.saveEditGoal = (goalId) => {
   const g = S.goals.find(x => x.id === goalId);
   if(!g) return;
   const text = document.getElementById('editGoalText').value.trim();
   if(!text){alert('Введи текст цели');return;}
-  g.text = text;
-  g.sect = document.getElementById('editGoalSect').value;
-  g.deadline = document.getElementById('editGoalDeadline').value;
-  g.criterion = document.getElementById('editGoalCriterion').value.trim();
-  g.progress = parseInt(document.getElementById('editGoalProgress').value) || 0;
-  save();
-  closeModal();
-  renderGoals();
+  g.text = text; g.sect = document.getElementById('editGoalSect').value; g.deadline = document.getElementById('editGoalDeadline').value; g.criterion = document.getElementById('editGoalCriterion').value.trim(); g.progress = parseInt(document.getElementById('editGoalProgress').value) || 0;
+  save(); closeModal(); renderGoals();
 };
-
 document.getElementById('addGoalBtn').onclick=()=>{const t=document.getElementById('goalText').value.trim();if(!t)return;S.goals.push({id:'g'+Date.now(),text:t,sect:document.getElementById('goalSect').value,deadline:document.getElementById('goalDeadline').value,criterion:document.getElementById('goalCriterion').value,progress:0});document.getElementById('goalText').value='';document.getElementById('goalDeadline').value='';document.getElementById('goalCriterion').value='';save();renderGoals();};
-
 function renderWishes(){
  document.getElementById('wishSect').innerHTML=SECTORS.map(s=>`<option value="${s.id}">${s.n}</option>`).join('');
  document.getElementById('wishCount').textContent=S.wishes.length;
@@ -1910,121 +1940,130 @@ function renderWishes(){
 }
 document.getElementById('addWishBtn').onclick=()=>{const t=document.getElementById('wishText').value.trim();if(!t)return;S.wishes.push({id:'w'+Date.now(),text:t,sect:document.getElementById('wishSect').value,status:'active',createdAt:Date.now(),note:''});document.getElementById('wishText').value='';save();renderWishes();renderWishMap();};
 
+/* ===== ПРОГРАММЫ: квесты / модули / дневник ===== */
 function renderPrograms(){
+  if(curSub.programs === 'quests') renderQuests();
   if(curSub.programs === 'modules') renderModules();
   if(curSub.programs === 'diary') renderReflectionDiary();
 }
-
-function renderModules() {
-  const container = document.getElementById('progModules');
-  if(!hasAccess('modules')) {
-    container.innerHTML = showPaywall('modules', 'Программа наставника', '7-модульная программа трансформации с домашними заданиями и обратной связью.');
-    return;
-  }
-  const modules = [
-    {n:1, t:'Диагностика текущего состояния', d:'Определи, где ты сейчас: колесо баланса, доминирующие гормоны, энергетические дыры.'},
-    {n:2, t:'Работа с желаниями', d:'Карта желаний, слепые зоны, превращение желаний в цели.'},
-    {n:3, t:'Фундамент: здоровье и ресурс', d:'Сон, питание, движение. Без фундамента всё остальное рушится.'},
-    {n:4, t:'Действия и привычки', d:'Как выстроить систему действий, которые дают энергию, а не забирают.'},
-    {n:5, t:'Цели и прогресс', d:'SMART-цели, критерии, отслеживание прогресса, празднование достижений.'},
-    {n:6, t:'Рефлексия и итоги', d:'Дневник, недельные и месячные итоги, работа с паттернами.'},
-    {n:7, t:'Устойчивая система', d:'Как поддерживать баланс долгосрочно, не выгорая.'}
-  ];
-  container.innerHTML = `
-    <div class="card empty" style="margin-bottom:14px">
-      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div>
-      <h3>Программа наставника</h3>
-      <p>7 модулей · от диагностики до устойчивой системы</p>
-    </div>
-    ${modules.map(m => `
-      <div class="module-item">
-        <div class="module-num">${m.n}</div>
-        <div class="module-info"><div class="module-title">${m.t}</div><div class="module-desc">${m.d}</div></div>
-      </div>`).join('')}
-  `;
+function renderQuests(){
+  const c = document.getElementById('progQuests');
+  const hero = `<div class="tips-hero"><div class="th-icon">${ROUTE_ICON}</div><div><h3>Квесты</h3><p>Пошаговые маршруты задач. Тапните квест — откроется список шагов</p></div><button class="help-btn dark" onclick="showOnb('quests')">?</button></div>`;
+  const cards = QUESTS.map(q => {
+    const locked = !canView(q);
+    return `<div class="quest-card ${locked?'locked':''}" onclick="${locked?`showPaywallModal('program')`:`openQuest('${q.id}')`}">
+      <div class="quest-ic">${ROUTE_ICON}</div>
+      <div class="quest-meta">
+        <div class="quest-title">${q.title}</div>
+        <div class="quest-desc">${q.description}</div>
+        <div class="quest-steps-count"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>${q.steps.length} шагов</div>
+      </div>
+      <span class="quest-badge ${locked?'pro':'free'}">${locked?'PRO':'Бесплатно'}</span>
+    </div>`;
+  }).join('');
+  c.innerHTML = hero + cards;
 }
-
+function openQuest(id){
+  const q = QUESTS.find(x => x.id === id);
+  if(!q) return;
+  if(!canView(q)) { showPaywallModal('program'); return; }
+  document.getElementById('guideTopTitle').textContent = 'Квест';
+  const stepsHtml = q.steps.map(st => `
+    <div class="guide-step">
+      <div class="guide-step-num">${st.num}</div>
+      <div class="guide-step-body">
+        <div class="guide-step-title">${st.title}</div>
+        <div class="guide-step-text">${st.task}</div>
+      </div>
+    </div>`).join('');
+  document.getElementById('guideBody').innerHTML = `
+    <div class="guide-hero">
+      <div class="guide-hero-top"><span class="guide-hero-cat">Квест</span><span class="guide-hero-time">${q.steps.length} шагов</span></div>
+      <div class="guide-hero-ic">${ROUTE_ICON}</div>
+      <h2>${q.title}</h2>
+      <p>${q.description}</p>
+    </div>
+    <div class="guide-section-title">Шаги квеста</div>
+    ${stepsHtml}`;
+  document.getElementById('guideOverlay').classList.add('on');
+  document.getElementById('guideOverlay').scrollTop = 0;
+}
+function renderModules() {
+  const c = document.getElementById('progModules');
+  const hero = `<div class="tips-hero"><div class="th-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><div><h3>Модули</h3><p>Большие темы программы наставника. Здесь полные тексты и материалы</p></div><button class="help-btn dark" onclick="showOnb('modules')">?</button></div>`;
+  const cards = MODULES.map(m => {
+    const locked = !canViewPremium(m);
+    const label = m.n === 0 ? '📚' : m.n;
+    return `<div class="module-item ${locked?'locked':''}" onclick="${locked?`showPaywallModal('modules')`:`openModule('${m.n}')`}">
+      <div class="module-num">${label}</div>
+      <div class="module-info"><div class="module-title">${m.t}</div><div class="module-desc">${m.d}</div></div>
+      <span class="module-badge ${locked?'pro':'free'}">${locked?'Premium':'Бесплатно'}</span>
+    </div>`;
+  }).join('');
+  c.innerHTML = hero + cards;
+}
+function openModule(n){
+  const m = MODULES.find(x => x.n === n);
+  if(!m) return;
+  if(!canViewPremium(m)) { showPaywallModal('modules'); return; }
+  document.getElementById('guideTopTitle').textContent = 'Модуль';
+  const hasLink = !!m.link;
+  const openBtn = hasLink
+    ? `<button class="guide-cta" onclick="window.open('${m.link}','_blank')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14L21 3"/></svg>Открыть на платформе</button>`
+    : `<div class="card empty" style="margin-top:8px"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><h3>Модуль готовится</h3><p>Ссылка на этот модуль появится в ближайшее время.</p></div>`;
+  const regBox = hasLink ? `
+    <div class="reg-box">
+      <div class="reg-box-title">Как открыть модуль</div>
+      <div class="reg-step"><span class="rn">1</span><span>Нажми «Открыть на платформе» — откроется wiki-страница наставника.</span></div>
+      <div class="reg-step"><span class="rn">2</span><span>Зарегистрируйся на онлайн-платформе (вход по email или через соцсети).</span></div>
+      <div class="reg-step"><span class="rn">3</span><span>После регистрации модуль и Библиотека откроются автоматически. Инструкция по регистрации — на самой платформе.</span></div>
+    </div>` : '';
+  document.getElementById('guideBody').innerHTML = `
+    <div class="guide-hero">
+      <div class="guide-hero-top"><span class="guide-hero-cat">${m.n === 0 ? 'Материалы' : 'Модуль ' + m.n}</span><span class="guide-hero-time">Тема</span></div>
+      <h2>${m.t}</h2>
+      <p>${m.d}</p>
+    </div>
+    <div class="guide-section-title">О модуле</div>
+    <div class="guide-step"><div class="guide-step-body"><div class="guide-step-text" style="margin-bottom:0">${m.text}</div></div></div>
+    ${regBox}
+    ${openBtn}`;
+  document.getElementById('guideOverlay').classList.add('on');
+  document.getElementById('guideOverlay').scrollTop = 0;
+}
 function renderReflectionDiary(){
   const container = document.getElementById('progDiary');
+  if(!isPremium()){
+    container.innerHTML = showPaywall('diary', 'Дневник рефлексии', 'Личный раздел для записей, итогов и наград. Доступен в тарифе Premium.');
+    return;
+  }
   let html = '';
-  html += `<div class="reflection-section">
-    <h4><span class="r-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></span>Записи дневника</h4>
-    <div class="card" style="margin-bottom:10px">
-      <textarea id="dText" placeholder="Инсайт, наблюдение…"></textarea>
-      <div class="grid2" style="margin-top:8px"><select id="dSect"></select><input id="dReward" placeholder="Награда себе"></div>
-      <button class="btn" id="dAdd" style="margin-top:10px">Сохранить запись</button>
-    </div>
-    <div id="dList"></div>
-  </div>`;
-  html += `<div class="reflection-section">
-    <h4><span class="r-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>Итоги</h4>
-    <div class="card" style="margin-bottom:10px">
-      <textarea id="sText" placeholder="Что изменилось?"></textarea>
-      <div class="grid2" style="margin-top:8px"><select id="sPeriod"><option value="week">Неделя</option><option value="month">Месяц</option></select><input id="sDate" type="date"></div>
-      <button class="btn" id="sAdd" style="margin-top:10px">Сохранить итог</button>
-    </div>
-    <div id="sList"></div>
-  </div>`;
-  html += `<div class="reflection-section">
-    <h4><span class="r-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="7"/><path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12"/></svg></span>Награды</h4>
-    <div class="card" style="margin-bottom:10px">
-      <input id="rText" placeholder="Чем себя порадовала?">
-      <button class="btn" id="rAdd" style="margin-top:10px">Добавить награду</button>
-    </div>
-    <div id="rList"></div>
-  </div>`;
+  html += `<div class="tips-hero"><div class="th-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div><div><h3>Дневник рефлексии</h3><p>Записи, итоги и награды — твой разговор с собой</p></div><button class="help-btn dark" onclick="showOnb('diary')">?</button></div>`;
+  html += `<div class="reflection-section"><h4><span class="r-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></span>Записи дневника</h4><div class="card" style="margin-bottom:10px"><textarea id="dText" placeholder="Инсайт, наблюдение…"></textarea><div class="grid2" style="margin-top:8px"><select id="dSect"></select><input id="dReward" placeholder="Награда себе"></div><button class="btn" id="dAdd" style="margin-top:10px">Сохранить запись</button></div><div id="dList"></div></div>`;
+  html += `<div class="reflection-section"><h4><span class="r-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>Итоги</h4><div class="card" style="margin-bottom:10px"><textarea id="sText" placeholder="Что изменилось?"></textarea><div class="grid2" style="margin-top:8px"><select id="sPeriod"><option value="week">Неделя</option><option value="month">Месяц</option></select><input id="sDate" type="date"></div><button class="btn" id="sAdd" style="margin-top:10px">Сохранить итог</button></div><div id="sList"></div></div>`;
+  html += `<div class="reflection-section"><h4><span class="r-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="7"/><path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12"/></svg></span>Награды</h4><div class="card" style="margin-bottom:10px"><input id="rText" placeholder="Чем себя порадовала?"><button class="btn" id="rAdd" style="margin-top:10px">Добавить награду</button></div><div id="rList"></div></div>`;
   container.innerHTML = html;
-
   document.getElementById('dSect').innerHTML = SECTORS.map(s=>`<option value="${s.id}">${s.n}</option>`).join('');
-
   document.getElementById('dList').innerHTML = S.diary.length ? S.diary.slice().reverse().map(d=>{
     const s=SECTORS.find(x=>x.id===d.s);
-    return `<div class="diary-item">
-      <div class="d-date">${new Date(d.date).toLocaleDateString('ru-RU')} · ${s?s.n:''}</div>
-      <div class="d-text">${d.text}</div>
-      ${d.reward?`<div class="d-reward">Награда: ${d.reward}</div>`:''}
-      <div class="item-actions-row">
-        <button class="btn-edit" data-edit-diary="${d.date}">Редактировать</button>
-        <button class="btn-del" data-del-diary="${d.date}">Удалить</button>
-      </div>
-    </div>`;
+    return `<div class="diary-item"><div class="d-date">${new Date(d.date).toLocaleDateString('ru-RU')} · ${s?s.n:''}</div><div class="d-text">${d.text}</div>${d.reward?`<div class="d-reward">Награда: ${d.reward}</div>`:''}<div class="item-actions-row"><button class="btn-edit" data-edit-diary="${d.date}">Редактировать</button><button class="btn-del" data-del-diary="${d.date}">Удалить</button></div></div>`;
   }).join('') : '<div class="card empty"><h3>Пока пусто</h3><p>Записывайте инсайты</p></div>';
-
   document.getElementById('dAdd').onclick = () => {
     const t = document.getElementById('dText').value.trim(); if(!t) return;
     S.diary.push({date:Date.now(), text:t, s:document.getElementById('dSect').value, reward:document.getElementById('dReward').value.trim()});
     document.getElementById('dText').value=''; document.getElementById('dReward').value=''; save(); renderReflectionDiary();
   };
-
-  document.getElementById('sList').innerHTML = S.summaries.length ? S.summaries.slice().reverse().map(s=>`<div class="summary-item">
-    <div class="s-period">${s.period==='week'?'Неделя':'Месяц'} · ${new Date(s.date).toLocaleDateString('ru-RU')}</div>
-    <div class="s-text">${s.text}</div>
-    <div class="item-actions-row">
-      <button class="btn-edit" data-edit-summary="${s.date}-${s.period}">Редактировать</button>
-      <button class="btn-del" data-del-summary="${s.date}-${s.period}">Удалить</button>
-    </div>
-  </div>`).join('') : '<div class="card empty"><h3>Нет итогов</h3><p>Записывайте итоги</p></div>';
-
+  document.getElementById('sList').innerHTML = S.summaries.length ? S.summaries.slice().reverse().map(s=>`<div class="summary-item"><div class="s-period">${s.period==='week'?'Неделя':'Месяц'} · ${new Date(s.date).toLocaleDateString('ru-RU')}</div><div class="s-text">${s.text}</div><div class="item-actions-row"><button class="btn-edit" data-edit-summary="${s.date}-${s.period}">Редактировать</button><button class="btn-del" data-del-summary="${s.date}-${s.period}">Удалить</button></div></div>`).join('') : '<div class="card empty"><h3>Нет итогов</h3><p>Записывайте итоги</p></div>';
   document.getElementById('sAdd').onclick = () => {
     const t = document.getElementById('sText').value.trim(); if(!t) return;
     S.summaries.push({date:document.getElementById('sDate').value||new Date().toISOString().split('T')[0], period:document.getElementById('sPeriod').value, text:t});
     document.getElementById('sText').value=''; save(); renderReflectionDiary();
   };
-
-  document.getElementById('rList').innerHTML = S.rewards.length ? S.rewards.slice().reverse().map(r=>`<div class="reward-item">
-    <div class="r-text">${r.text}</div>
-    <div class="r-date">${new Date(r.date).toLocaleDateString('ru-RU')}</div>
-    <div class="item-actions-row">
-      <button class="btn-edit" data-edit-reward="${r.date}">Редактировать</button>
-      <button class="btn-del" data-del-reward="${r.date}">Удалить</button>
-    </div>
-  </div>`).join('') : '<div class="card empty"><h3>Нет наград</h3><p>Записывайте, чем себя порадовали</p></div>';
-
+  document.getElementById('rList').innerHTML = S.rewards.length ? S.rewards.slice().reverse().map(r=>`<div class="reward-item"><div class="r-text">${r.text}</div><div class="r-date">${new Date(r.date).toLocaleDateString('ru-RU')}</div><div class="item-actions-row"><button class="btn-edit" data-edit-reward="${r.date}">Редактировать</button><button class="btn-del" data-del-reward="${r.date}">Удалить</button></div></div>`).join('') : '<div class="card empty"><h3>Нет наград</h3><p>Записывайте, чем себя порадовали</p></div>';
   document.getElementById('rAdd').onclick = () => {
     const t = document.getElementById('rText').value.trim(); if(!t) return;
     S.rewards.push({date:Date.now(), text:t}); document.getElementById('rText').value=''; save(); renderReflectionDiary();
   };
-
   if(!diaryHandlersAttached){
     diaryHandlersAttached = true;
     container.addEventListener('click', (e) => {
@@ -2034,42 +2073,15 @@ function renderReflectionDiary(){
       const delSummary = e.target.closest('[data-del-summary]');
       const editReward = e.target.closest('[data-edit-reward]');
       const delReward = e.target.closest('[data-del-reward]');
-
-      if(editDiary){
-        openEditDiaryModal(parseInt(editDiary.dataset.editDiary));
-      }
-      if(delDiary){
-        const date = parseInt(delDiary.dataset.delDiary);
-        if(confirm('Удалить запись?')){ S.diary = S.diary.filter(x => x.date !== date); save(); renderReflectionDiary(); }
-      }
-      if(editSummary){
-        const key = editSummary.dataset.editSummary;
-        const [date,period] = key.split('-');
-        const s = S.summaries.find(x => x.date === date && x.period === period);
-        if(!s) return;
-        const newText = prompt('Редактировать итог:', s.text);
-        if(newText !== null){ s.text = newText; save(); renderReflectionDiary(); }
-      }
-      if(delSummary){
-        const key = delSummary.dataset.delSummary;
-        const [date,period] = key.split('-');
-        if(confirm('Удалить итог?')){ S.summaries = S.summaries.filter(x => !(x.date === date && x.period === period)); save(); renderReflectionDiary(); }
-      }
-      if(editReward){
-        const date = parseInt(editReward.dataset.editReward);
-        const r = S.rewards.find(x => x.date === date);
-        if(!r) return;
-        const newText = prompt('Редактировать награду:', r.text);
-        if(newText !== null){ r.text = newText; save(); renderReflectionDiary(); }
-      }
-      if(delReward){
-        const date = parseInt(delReward.dataset.delReward);
-        if(confirm('Удалить награду?')){ S.rewards = S.rewards.filter(x => x.date !== date); save(); renderReflectionDiary(); }
-      }
+      if(editDiary){ openEditDiaryModal(parseInt(editDiary.dataset.editDiary)); }
+      if(delDiary){ const date = parseInt(delDiary.dataset.delDiary); if(confirm('Удалить запись?')){ S.diary = S.diary.filter(x => x.date !== date); save(); renderReflectionDiary(); } }
+      if(editSummary){ const key = editSummary.dataset.editSummary; const [date,period] = key.split('-'); const s = S.summaries.find(x => x.date === date && x.period === period); if(!s) return; const newText = prompt('Редактировать итог:', s.text); if(newText !== null){ s.text = newText; save(); renderReflectionDiary(); } }
+      if(delSummary){ const key = delSummary.dataset.delSummary; const [date,period] = key.split('-'); if(confirm('Удалить итог?')){ S.summaries = S.summaries.filter(x => !(x.date === date && x.period === period)); save(); renderReflectionDiary(); } }
+      if(editReward){ const date = parseInt(editReward.dataset.editReward); const r = S.rewards.find(x => x.date === date); if(!r) return; const newText = prompt('Редактировать награду:', r.text); if(newText !== null){ r.text = newText; save(); renderReflectionDiary(); } }
+      if(delReward){ const date = parseInt(delReward.dataset.delReward); if(confirm('Удалить награду?')){ S.rewards = S.rewards.filter(x => x.date !== date); save(); renderReflectionDiary(); } }
     });
   }
 }
-
 function openEditDiaryModal(date){
   const d = S.diary.find(x => x.date === date);
   if(!d) return;
@@ -2078,41 +2090,20 @@ function openEditDiaryModal(date){
     <div class="modal-handle"></div>
     <button class="modal-close" onclick="closeModal()">✕</button>
     <h3>Редактировать запись</h3>
-    <div class="modal-field">
-      <label class="hint">Текст записи</label>
-      <textarea id="editDiaryText" style="margin-top:6px;min-height:100px">${d.text||''}</textarea>
-    </div>
-    <div class="modal-field">
-      <label class="hint">Сфера</label>
-      <select id="editDiarySect" style="margin-top:6px">
-        ${SECTORS.map(s=>`<option value="${s.id}" ${s.id===d.s?'selected':''}>${s.n}</option>`).join('')}
-      </select>
-    </div>
-    <div class="modal-field">
-      <label class="hint">Награда себе (необязательно)</label>
-      <input id="editDiaryReward" value="${d.reward||''}" style="margin-top:6px" placeholder="Чем себя порадовала?">
-    </div>
-    <div class="modal-actions" style="margin-top:16px">
-      <button class="btn" onclick="saveEditDiary(${d.date})">Сохранить</button>
-      <button class="btn ghost" onclick="closeModal()">Отмена</button>
-    </div>
-  `;
+    <div class="modal-field"><label class="hint">Текст записи</label><textarea id="editDiaryText" style="margin-top:6px;min-height:100px">${d.text||''}</textarea></div>
+    <div class="modal-field"><label class="hint">Сфера</label><select id="editDiarySect" style="margin-top:6px">${SECTORS.map(s=>`<option value="${s.id}" ${s.id===d.s?'selected':''}>${s.n}</option>`).join('')}</select></div>
+    <div class="modal-field"><label class="hint">Награда себе (необязательно)</label><input id="editDiaryReward" value="${d.reward||''}" style="margin-top:6px" placeholder="Чем себя порадовала?"></div>
+    <div class="modal-actions" style="margin-top:16px"><button class="btn" onclick="saveEditDiary(${d.date})">Сохранить</button><button class="btn ghost" onclick="closeModal()">Отмена</button></div>`;
   document.getElementById('modalOverlay').classList.add('on');
 }
-
 window.saveEditDiary = (date) => {
   const d = S.diary.find(x => x.date === date);
   if(!d) return;
   const text = document.getElementById('editDiaryText').value.trim();
   if(!text){alert('Введи текст записи');return;}
-  d.text = text;
-  d.s = document.getElementById('editDiarySect').value;
-  d.reward = document.getElementById('editDiaryReward').value.trim();
-  save();
-  closeModal();
-  renderReflectionDiary();
+  d.text = text; d.s = document.getElementById('editDiarySect').value; d.reward = document.getElementById('editDiaryReward').value.trim();
+  save(); closeModal(); renderReflectionDiary();
 };
-
 function renderDiag() {
   const sub = curSub.diag || 'tests';
   if(!hasAccess('diag')) {
@@ -2121,50 +2112,152 @@ function renderDiag() {
     return;
   }
   if(sub === 'tests') {
-    document.getElementById('diagTests').innerHTML = '<div class="card empty"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><h3>Тесты</h3><p>Раздел наполняется. Скоро здесь появятся тесты на выгорание, доминирующий гормон и уровень ресурса.</p></div>';
+    document.getElementById('diagTests').innerHTML = '<div class="card empty"><button class="help-btn" onclick="showOnb(\'tests\')">?</button><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><h3>Тесты</h3><p>Раздел наполняется. Скоро здесь появятся тесты на выгорание, доминирующий гормон и уровень ресурса.</p></div>';
   } else if(sub === 'tools') {
-    document.getElementById('diagTools').innerHTML = '<div class="card empty"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><h3>Инструменты</h3><p>SMART, HARD, Квадрат Декарта и другие инструменты постановки целей.</p></div>';
+    document.getElementById('diagTools').innerHTML = '<div class="card empty"><button class="help-btn" onclick="showOnb(\'tools\')">?</button><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><h3>Инструменты</h3><p>SMART, HARD, Квадрат Декарта и другие инструменты постановки целей.</p></div>';
   }
 }
-
 function showPaywall(feature, title, description) {
   const features = {
     diag: ['Тесты на выгорание и стресс', 'Диагностика доминирующего гормона', 'Инструменты (SMART, HARD…)'],
     base: ['12 гайдов по сферам жизни', 'Персональные советы наставника'],
-    program: ['Дневник, итоги, награды', '7 модулей программы', 'Домашние задания'],
-    modules: ['7 модулей программы', 'Пошаговые инструкции', 'Домашние задания', 'Обратная связь']
+    program: ['Квесты и маршруты', 'Практики и задания', 'Обратная связь'],
+    modules: ['15 модулей программы', 'Библиотека материалов', 'Практики и задания'],
+    diary: ['Записи и инсайты', 'Недельные и месячные итоги', 'Список наград']
   };
   const list = features[feature] || [];
+  const isPrem = (feature === 'modules' || feature === 'diary');
   return `
     <div class="paywall-card">
       <div class="lock-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
       <h3>${title}</h3>
       <p>${description}</p>
       <ul class="paywall-features">${list.map(f => `<li>${f}</li>`).join('')}</ul>
-      <button class="btn pro" onclick="showUpgradeModal()">Подключить тариф</button>
+      <button class="btn pro" onclick="showUpgradeModal()">Подключить ${isPrem ? 'Premium' : 'тариф'}</button>
       <button class="btn ghost" onclick="showTariffComparison()" style="margin-top:8px">Тарифы</button>
       <p class="paywall-contact">
         Telegram: <a href="https://t.me/romanistkasecret_bot" target="_blank">@romanistkasecret_bot</a><br>
         Почта: <a href="mailto:romanistka.secret@yandex.ru">romanistka.secret@yandex.ru</a><br>
-        С темой: «Хочу Карту жизни. Тариф такой-то»
+        С темой: «Хочу Карту жизни. Тариф ${isPrem ? 'Premium' : 'такой-то'}»
       </p>
     </div>`;
 }
-
 function renderBase() {
   const sub = curSub.base || 'guides';
-  if(!hasAccess('base')) {
-    document.getElementById('baseGuides').innerHTML = showPaywall('base', 'База знаний', 'Гайды по 12 сферам жизни и персональные советы наставника.');
-    document.getElementById('baseTips').innerHTML = '';
-    return;
-  }
-  if(sub === 'guides') {
-    document.getElementById('baseGuides').innerHTML = '<div class="card empty"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><h3>Гайды</h3><p>12 гайдов по сферам жизни. Раздел наполняется.</p></div>';
-  } else if(sub === 'tips') {
-    document.getElementById('baseTips').innerHTML = '<div class="card empty"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></div><h3>Советы наставника</h3><p>Персональные рекомендации на основе твоих данных. Раздел наполняется.</p></div>';
-  }
+  if(sub === 'guides') renderGuides();
+  else if(sub === 'tips') renderTips();
 }
-
+function renderGuides() {
+  const c = document.getElementById('baseGuides');
+  const hero = `<div class="tips-hero"><div class="th-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><div><h3>Гайды</h3><p>Простые инструкции для осознанного роста</p></div><button class="help-btn dark" onclick="showOnb('guides')">?</button></div>`;
+  let filtersHtml = `<button class="tip-filter ${guideFilter==='all'?'on':''}" style="${guideFilter==='all'?'background:var(--accent)':''}" data-gf="all">Все</button>`;
+  filtersHtml += SECTORS.map(s => {
+    const col = SECTOR_COLORS[s.id];
+    const on = guideFilter === s.id ? 'on' : '';
+    const style = guideFilter === s.id ? `background:${col}` : '';
+    return `<button class="tip-filter ${on}" style="${style}" data-gf="${s.id}">${s.n}</button>`;
+  }).join('');
+  const visible = guideFilter === 'all' ? GUIDES : GUIDES.filter(g => g.sector === guideFilter);
+  const cards = visible.map(g => {
+    const s = SECTORS.find(x => x.id === g.sector);
+    const col = SECTOR_COLORS[g.sector] || '#8a9a7b';
+    const locked = !canView(g);
+    return `<div class="guide-card ${locked?'locked':''}" onclick="${locked?`showPaywallModal('base')`:`openGuide('${g.id}')`}">
+      <div class="guide-card-ic" style="background:${col}18;color:${col}">${icon(s.ic)}</div>
+      <div class="guide-card-meta">
+        <div class="guide-card-cat" style="color:${col}">${g.cat}</div>
+        <div class="guide-card-title">${g.title}</div>
+        <div class="guide-card-desc">${g.description}</div>
+      </div>
+      <div class="guide-card-right">
+        <span class="guide-card-time">${g.duration}</span>
+        ${locked ? '<span class="guide-lock-badge">PRO</span>' : '<span class="guide-card-arrow">›</span>'}
+      </div>
+    </div>`;
+  }).join('');
+  c.innerHTML = hero + `<div class="tips-filters">${filtersHtml}</div>` + cards;
+  c.querySelectorAll('.tip-filter').forEach(b => { b.onclick = () => { guideFilter = b.dataset.gf; renderGuides(); }; });
+}
+function openGuide(id) {
+  const g = GUIDES.find(x => x.id === id);
+  if(!g) return;
+  if(!canView(g)) { showPaywallModal('base'); return; }
+  const s = SECTORS.find(x => x.id === g.sector);
+  document.getElementById('guideTopTitle').textContent = 'Гайд';
+  const stepsHtml = g.steps.map(st => `
+    <div class="guide-step">
+      <div class="guide-step-num">${st.num}</div>
+      <div class="guide-step-body">
+        <div class="guide-step-title">${st.title}</div>
+        <div class="guide-step-text">${st.text}</div>
+        <div class="guide-example"><div class="guide-example-label">Пример</div><div class="guide-example-text">${st.example}</div></div>
+      </div>
+    </div>`).join('');
+  const checkHtml = g.checklist ? `
+    <div class="guide-check">
+      <div class="guide-check-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Проверьте себя</div>
+      ${g.checklist.map(c => `<div class="guide-check-item"><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17l-5-5"/></svg></span>${c}</div>`).join('')}
+    </div>` : '';
+  const ctaHtml = g.cta ? `<button class="guide-cta" onclick="${g.cta.action}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14M5 12h14"/></svg>${g.cta.text}</button>` : '';
+  document.getElementById('guideBody').innerHTML = `
+    <div class="guide-hero">
+      <div class="guide-hero-top"><span class="guide-hero-cat">${g.cat}</span><span class="guide-hero-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>${g.duration}</span></div>
+      <div class="guide-hero-ic">${icon(s.ic)}</div>
+      <h2>${g.title}</h2>
+      <p>${g.intro}</p>
+    </div>
+    <div class="guide-section-title">Пошаговый план</div>
+    ${stepsHtml}
+    ${checkHtml}
+    ${ctaHtml}`;
+  document.getElementById('guideOverlay').classList.add('on');
+  document.getElementById('guideOverlay').scrollTop = 0;
+}
+function closeGuide() { document.getElementById('guideOverlay').classList.remove('on'); }
+function renderTips() {
+  const container = document.getElementById('baseTips');
+  const visible = tipFilter === 'all' ? TIPS : TIPS.filter(t => t.sector === tipFilter);
+  const freeCount = visible.filter(t => canView(t)).length;
+  let filtersHtml = `<button class="tip-filter ${tipFilter==='all'?'on':''}" style="${tipFilter==='all'?'background:var(--accent)':''}" data-tf="all">Все</button>`;
+  filtersHtml += SECTORS.map(s => {
+    const c = SECTOR_COLORS[s.id];
+    const on = tipFilter === s.id ? 'on' : '';
+    const style = tipFilter === s.id ? `background:${c}` : '';
+    return `<button class="tip-filter ${on}" style="${style}" data-tf="${s.id}">${s.n}</button>`;
+  }).join('');
+  let cardsHtml = visible.map(t => {
+    const s = SECTORS.find(x => x.id === t.sector);
+    const c = SECTOR_COLORS[t.sector] || '#8a9a7b';
+    const isOpen = tipOpen === t.id;
+    const locked = !canView(t);
+    const catStyle = `background:${c}22;color:${c}`;
+    let bodyHtml;
+    if(locked) { bodyHtml = `<div class="tip-lock"><span>Совет доступен в тарифе PRO</span><button onclick="showPaywallModal('base')">Открыть</button></div>`; }
+    else { bodyHtml = `<div class="tip-text">${t.text}</div><button class="tip-add" onclick="addTipToHabit('${t.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14M5 12h14"/></svg> В привычки</button>`; }
+    return `<div class="tip-card ${isOpen?'open':''} ${locked?'locked':''}" data-tip="${t.id}">
+      <div class="tip-head" onclick="toggleTip('${t.id}')">
+        <div class="tip-ic">${BULB_ICON}</div>
+        <div class="tip-meta"><span class="tip-cat" style="${catStyle}">${t.cat}</span><div class="tip-title">${t.title}</div></div>
+        <div class="tip-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 9l6 6 6-6"/></svg></div>
+      </div>
+      <div class="tip-body">${bodyHtml}<div class="tip-sphere"><span class="dot" style="background:${c}"></span>${s?s.n:''}</div></div>
+    </div>`;
+  }).join('');
+  container.innerHTML = `
+    <div class="tips-hero"><div class="th-icon">${BULB_ICON}</div><div><h3>Советы для роста</h3><p>${freeCount} ${freeCount===1?'совет':freeCount<5?'совета':'советов'} для вас</p></div><button class="help-btn dark" onclick="showOnb('tips')">?</button></div>
+    <div class="tips-filters">${filtersHtml}</div>
+    ${cardsHtml}`;
+  container.querySelectorAll('.tip-filter').forEach(b => { b.onclick = () => { tipFilter = b.dataset.tf; tipOpen = null; renderTips(); }; });
+}
+function toggleTip(id) { tipOpen = tipOpen === id ? null : id; renderTips(); }
+function addTipToHabit(id) {
+  const t = TIPS.find(x => x.id === id);
+  if(!t) return;
+  if(S.habits.some(h => h.text === t.habit)) { alert('Такая привычка уже есть в трекере'); return; }
+  S.habits.push({ id:'h'+Date.now(), text:t.habit, sect:t.sector, streak:0, lastDone:'', completedDates:[], bestStreak:0 });
+  save();
+  alert('Добавлено в привычки ✓');
+}
 function showMentor(){
   if(!hasAccess('mentor')) { showPaywallModal('diag'); return; }
   const drains=SECTORS.filter(s=>S.sectors[s.id].score<=-5).map(s=>s.n);
@@ -2177,7 +2270,6 @@ function showMentor(){
   const m=document.getElementById('modalContent');m.innerHTML=`<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">✕</button><h3>Совет наставника</h3><p style="font-size:14px;line-height:1.6;color:var(--ink-soft);margin-bottom:16px">${msg}</p><p class="hint" style="margin-bottom:16px">Подсказка, не приказ. Руль — у тебя.</p><button class="btn ghost" onclick="closeModal()">Понятно</button>`;document.getElementById('modalOverlay').classList.add('on');
 }
 function closeModal(){document.getElementById('modalOverlay').classList.remove('on');}
-
 function renderMe(){
   document.getElementById('inName').value = S.name || '';
   updateAvatar(); updateProfileEmail(); updatePlanInfo();
@@ -2196,7 +2288,7 @@ function updatePlanInfo() {
   const taglines = {
     free: 'Начало пути. Все инструменты для первого шага — колесо, карта желаний, трекер, план и рефлексия уже твои.',
     pro: 'Осознанная глубина. Диагностика, гайды по 12 сферам и советы наставника — для тех, кто идёт дальше первого шага.',
-    premium: 'Полное сопровождение. Всё из PRO плюс 7-модульная программа трансформации с обратной связью от наставника.'
+    premium: 'Полное сопровождение. Всё из PRO плюс модули программы и дневник рефлексии с обратной связью от наставника.'
   };
   planInfo.innerHTML = `
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
@@ -2207,8 +2299,8 @@ function updatePlanInfo() {
     <div class="profile-plan-tagline">${taglines[userPlan] || taglines.free}</div>
     <div class="hint">
       ${isAdmin() ? 'Полный доступ ко всем разделам (администратор).' :
-        userPlan === 'free' ? 'Базовые функции. PRO открывает Диагностику и Базу, Premium — ещё и Программу.' :
-        userPlan === 'pro' ? 'Диагностика и База разблокированы. Premium добавит Программу наставника.' :
+        userPlan === 'free' ? 'Базовые функции. PRO открывает Диагностику и Базу, Premium — модули и дневник.' :
+        userPlan === 'pro' ? 'Диагностика и База разблокированы. Premium добавит модули и дневник.' :
         'Максимальный доступ ко всем разделам.'}
     </div>`;
 }
@@ -2216,7 +2308,6 @@ document.getElementById('saveMe').onclick = () => {
   S.name = document.getElementById('inName').value.trim() || 'Моя карта';
   save(); updateAvatar(); alert('Сохранено');
 };
-
 function openPasswordModal(){
   const m = document.getElementById('modalContent');
   m.innerHTML = `<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">✕</button><h3>Сменить пароль</h3><p class="hint" style="margin-bottom:14px">Введи текущий пароль и новый (минимум 6 символов).</p><label class="hint">Текущий пароль</label><input id="oldPass" type="password" style="margin:6px 0 10px"><label class="hint">Новый пароль</label><input id="newPass" type="password" style="margin:6px 0 10px"><div id="passStatus" class="hint" style="margin-bottom:10px"></div><button class="btn" onclick="doChangePassword()">Сменить пароль</button>`;
@@ -2264,7 +2355,6 @@ async function doLogout(){
   if(!confirm('Выйти из аккаунта? Данные останутся в облаке.')) return;
   await window.firebaseSignOut(window.firebaseAuth);
 }
-
 function setAuthStatus(text, type){
   const el = document.getElementById('authStatus');
   el.textContent = text; el.className = 'auth-status' + (type ? ' ' + type : '');
@@ -2286,7 +2376,6 @@ document.getElementById('authSignUpBtn').onclick = async () => {
   try { await window.firebaseCreateUser(window.firebaseAuth, email, password); setAuthStatus('Аккаунт создан','success'); }
   catch(err){ setAuthStatus('Ошибка: ' + (err.code === 'auth/email-already-in-use' ? 'Email уже зарегистрирован. Войди.' : err.message),'error'); }
 };
-
 function showOnb(key){
   currentOnbKey = key || 'wheel';
   onbStep = 0;
@@ -2311,9 +2400,7 @@ document.getElementById('onbNext').onclick=()=>{
   }
 };
 function closeOnb(){document.getElementById('onbOverlay').classList.remove('on');}
-
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>go(t.dataset.t));
-
 function startFirebaseListener(){
   if(!window.firebaseOnAuth) return;
   window.firebaseOnAuth(window.firebaseAuth, (user) => {
@@ -2343,7 +2430,6 @@ function startFirebaseListener(){
   });
 }
 if(window.firebaseReady){ startFirebaseListener(); } else { window.onFirebaseReady = startFirebaseListener; }
-
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js')

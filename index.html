@@ -510,16 +510,15 @@ textarea{min-height:70px;resize:vertical}
 .test-history-item .score{font-weight:600;color:var(--accent-soft)}
 
 /* === ПРОФИЛЬ: ИНФОРМАЦИЯ О ТАРИФЕ === */
-.profile-info-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:10px}
-.profile-info-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.profile-info-card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px;margin:14px 0}
+.profile-info-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);gap:12px}
 .profile-info-row:last-child{border-bottom:0}
-.profile-info-label{font-size:var(--font-caption-sm);color:var(--ink-soft)}
-.profile-info-value{font-size:var(--font-caption);font-weight:500;color:var(--ink)}
-.profile-info-value.mono{font-family:monospace;font-size:11px}
-.profile-warning{background:#fff8e1;border:1px solid #ffe082;border-radius:12px;padding:12px;margin-top:12px;font-size:var(--font-caption-sm);color:#8a6a1a;line-height:1.5}
+.profile-info-label{font-size:var(--font-caption-sm);color:var(--ink-soft);flex-shrink:0}
+.profile-info-value{font-size:var(--font-caption);font-weight:500;color:var(--ink);text-align:right;word-break:break-word}
+.profile-warning{background:#fff8e1;border:1px solid #ffe082;border-radius:12px;padding:12px;margin-top:10px;font-size:var(--font-caption-sm);color:#8a6a1a;line-height:1.5}
 .profile-warning strong{color:#c47a5a}
-.profile-history-item{background:var(--bg);border-radius:10px;padding:10px 12px;margin-bottom:6px;font-size:var(--font-caption-sm)}
-.profile-history-date{color:var(--ink-soft);font-size:var(--font-tiny);margin-bottom:4px}
+.profile-history-item{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:6px;font-size:var(--font-caption-sm)}
+.profile-history-date{color:var(--ink-soft);font-size:var(--font-tiny);margin-bottom:4px;font-family:monospace}
 .profile-history-change{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .profile-history-change .arrow{color:var(--ink-light);font-size:12px}
 .profile-history-note{font-size:var(--font-tiny);color:var(--ink-soft);margin-top:4px;font-style:italic}
@@ -676,12 +675,14 @@ textarea{min-height:70px;resize:vertical}
           </div>
         </div>
         <button class="btn" id="saveMe">Сохранить</button>
+        <div class="profile-section-title">Тариф</div>
+        <div id="planInfo" style="margin-bottom:12px"></div>
         <div id="profileTariffInfo"></div>
         <div class="profile-section-title">Аккаунт</div>
         <div class="profile-link" onclick="openPasswordModal()">Сменить пароль <span class="arrow">›</span></div>
         <div class="profile-link danger" onclick="openDeleteModal()">Удалить аккаунт <span class="arrow">›</span></div>
         <div class="profile-link" onclick="doLogout()">Выйти из аккаунта <span class="arrow">›</span></div>
-        <div class="app-footer">v3.10 · Карта жизни</div>
+        <div class="app-footer">v3.11 · Карта жизни</div>
       </div>
     </div>
   </section>
@@ -770,7 +771,6 @@ const BULB_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const ROUTE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M9 19h6a4 4 0 0 0 0-8H9a4 4 0 0 1 0-8h3"/></svg>';
 const FUEL_LABELS={endorphin:'Эндорфин',dopamine:'Дофамин',oxytocin:'Окситоцин',cortisol:'Кортизол',adrenaline:'Адреналин'};
 const FUEL_COLORS={endorphin:'#6b7f6b',dopamine:'#4a9a8a',oxytocin:'#7a9ab8',cortisol:'#c47a5a',adrenaline:'#8a5a5a'};
-
 const SECTOR_COLORS = {
   work:'#5a6b4f', cre:'#c9a8b8', learn:'#7a9ab8', grow:'#8a9a7b',
   image:'#b89860', health:'#6bb89a', money:'#d4a843', pleasure:'#c49a6b',
@@ -1074,66 +1074,16 @@ const MODULES = [
 ];
 
 const BURNOUT_QUESTIONS = [
-  {q:'Как ты себя чувствуешь утром, когда просыпаешься?',opts:[
-    {t:'Бодро, есть желание встать и что-то сделать',s:0},
-    {t:'Нормально, но без особого энтузиазма',s:1},
-    {t:'Тяжело, хочется ещё полежать',s:2},
-    {t:'Уже устала, хотя день ещё не начался',s:3}
-  ]},
-  {q:'Как часто за последнюю неделю ты делала что-то только для удовольствия (не из обязанности)?',opts:[
-    {t:'Каждый день',s:0},
-    {t:'2–3 раза',s:1},
-    {t:'Один раз',s:2},
-    {t:'Ни разу',s:3}
-  ]},
-  {q:'Когда ты думаешь о своих делах на ближайшую неделю, что чувствуешь?',opts:[
-    {t:'Интерес и предвкушение',s:0},
-    {t:'Спокойствие, всё под контролем',s:1},
-    {t:'Лёгкое напряжение',s:2},
-    {t:'Тяжесть и желание всё отменить',s:3}
-  ]},
-  {q:'Насколько легко ты засыпаешь вечером?',opts:[
-    {t:'Ложусь и быстро засыпаю',s:0},
-    {t:'Иногда крутится в голове, но засыпаю',s:1},
-    {t:'Часто не могу уснуть больше 30 минут',s:2},
-    {t:'Почти каждую ночь проблемы со сном',s:3}
-  ]},
-  {q:'Как часто ты чувствуешь раздражение без видимой причины?',opts:[
-    {t:'Почти никогда',s:0},
-    {t:'Иногда',s:1},
-    {t:'Часто',s:2},
-    {t:'Почти каждый день',s:3}
-  ]},
-  {q:'Есть ли у тебя силы на хобби и встречи с друзьями?',opts:[
-    {t:'Да, хватает на всё',s:0},
-    {t:'На что-то одно — да',s:1},
-    {t:'Сил почти не остаётся',s:2},
-    {t:'От всего отказалась',s:3}
-  ]},
-  {q:'Как часто ты откладываешь важные дела?',opts:[
-    {t:'Редко, делаю в срок',s:0},
-    {t:'Иногда, но потом догоняю',s:1},
-    {t:'Часто, и это меня напрягает',s:2},
-    {t:'Постоянно, и чувствую вину',s:3}
-  ]},
-  {q:'Насколько ты удовлетворена своим текущим состоянием?',opts:[
-    {t:'В целом всё хорошо',s:0},
-    {t:'Есть что улучшить, но жить можно',s:1},
-    {t:'Многое не устраивает',s:2},
-    {t:'Почти ничего не устраивает',s:3}
-  ]},
-  {q:'Как часто ты чувствуешь физическую усталость?',opts:[
-    {t:'Редко',s:0},
-    {t:'К концу дня',s:1},
-    {t:'Почти каждый день',s:2},
-    {t:'Постоянно, даже после отдыха',s:3}
-  ]},
-  {q:'Есть ли у тебя ощущение, что жизнь идёт по инерции?',opts:[
-    {t:'Нет, я чувствую направление',s:0},
-    {t:'Иногда бывает',s:1},
-    {t:'Часто',s:2},
-    {t:'Почти всегда',s:3}
-  ]}
+  {q:'Как ты себя чувствуешь утром, когда просыпаешься?',opts:[{t:'Бодро, есть желание встать и что-то сделать',s:0},{t:'Нормально, но без особого энтузиазма',s:1},{t:'Тяжело, хочется ещё полежать',s:2},{t:'Уже устала, хотя день ещё не начался',s:3}]},
+  {q:'Как часто за последнюю неделю ты делала что-то только для удовольствия (не из обязанности)?',opts:[{t:'Каждый день',s:0},{t:'2–3 раза',s:1},{t:'Один раз',s:2},{t:'Ни разу',s:3}]},
+  {q:'Когда ты думаешь о своих делах на ближайшую неделю, что чувствуешь?',opts:[{t:'Интерес и предвкушение',s:0},{t:'Спокойствие, всё под контролем',s:1},{t:'Лёгкое напряжение',s:2},{t:'Тяжесть и желание всё отменить',s:3}]},
+  {q:'Насколько легко ты засыпаешь вечером?',opts:[{t:'Ложусь и быстро засыпаю',s:0},{t:'Иногда крутится в голове, но засыпаю',s:1},{t:'Часто не могу уснуть больше 30 минут',s:2},{t:'Почти каждую ночь проблемы со сном',s:3}]},
+  {q:'Как часто ты чувствуешь раздражение без видимой причины?',opts:[{t:'Почти никогда',s:0},{t:'Иногда',s:1},{t:'Часто',s:2},{t:'Почти каждый день',s:3}]},
+  {q:'Есть ли у тебя силы на хобби и встречи с друзьями?',opts:[{t:'Да, хватает на всё',s:0},{t:'На что-то одно — да',s:1},{t:'Сил почти не остаётся',s:2},{t:'От всего отказалась',s:3}]},
+  {q:'Как часто ты откладываешь важные дела?',opts:[{t:'Редко, делаю в срок',s:0},{t:'Иногда, но потом догоняю',s:1},{t:'Часто, и это меня напрягает',s:2},{t:'Постоянно, и чувствую вину',s:3}]},
+  {q:'Насколько ты удовлетворена своим текущим состоянием?',opts:[{t:'В целом всё хорошо',s:0},{t:'Есть что улучшить, но жить можно',s:1},{t:'Многое не устраивает',s:2},{t:'Почти ничего не устраивает',s:3}]},
+  {q:'Как часто ты чувствуешь физическую усталость?',opts:[{t:'Редко',s:0},{t:'К концу дня',s:1},{t:'Почти каждый день',s:2},{t:'Постоянно, даже после отдыха',s:3}]},
+  {q:'Есть ли у тебя ощущение, что жизнь идёт по инерции?',opts:[{t:'Нет, я чувствую направление',s:0},{t:'Иногда бывает',s:1},{t:'Часто',s:2},{t:'Почти всегда',s:3}]}
 ];
 
 const BURNOUT_LEVELS = [
@@ -1155,7 +1105,7 @@ let currentTest = null;
 let currentQuestion = 0;
 let testAnswers = [];
 
-const KEY='space_v81';
+const KEY='space_v82';
 let activeFilter='all';
 let onbStep=0;
 let currentOnbKey='wheel';
@@ -1191,6 +1141,19 @@ function canViewPremium(item) {
   if(isAdmin()) return true;
   if(item.isFree) return true;
   return userPlan === 'premium';
+}
+
+// ===== ПЛЮРАЛИЗАЦИЯ =====
+function plural(n, forms) {
+  const mod10 = n % 10, mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return forms[0];
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return forms[1];
+  return forms[2];
+}
+function fmtDate(dateStr) {
+  if (!dateStr) return '—';
+  const d = new Date(dateStr);
+  return isNaN(d.getTime()) ? '—' : d.toLocaleString('ru-RU');
 }
 
 async function checkPlanExpiry() {
@@ -1476,6 +1439,8 @@ function save(){
     saveDebounce = setTimeout(() => {
       S.updatedAt = Date.now();
       const payload = { data: S, updatedAt: S.updatedAt, email: userEmail, plan: userPlan };
+      if (S._createdAt) payload.createdAt = S._createdAt;
+      if (S._lastSignInAt) payload.lastSignInAt = S._lastSignInAt;
       window.firebaseSetDoc(window.firebaseDoc(window.firebaseDb, 'users', userId), payload, { merge: true })
         .then(()=>{})
         .catch((err)=>console.error('Firebase save error:', err));
@@ -2313,9 +2278,8 @@ function renderDiag() {
     document.getElementById('diagTools').innerHTML = '';
     return;
   }
-  if(sub === 'tests') {
-    renderTests();
-  } else if(sub === 'tools') {
+  if(sub === 'tests') { renderTests(); }
+  else if(sub === 'tools') {
     document.getElementById('diagTools').innerHTML = '<div class="card empty"><button class="help-btn" onclick="showOnb(\'tools\')">?</button><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><h3>Инструменты</h3><p>SMART, HARD, Квадрат Декарта и другие инструменты постановки целей.</p></div>';
   }
 }
@@ -2386,25 +2350,13 @@ function renderTestQuestion() {
   document.getElementById('guideOverlay').classList.add('on');
   document.getElementById('guideOverlay').scrollTop = 0;
 }
-function answerQuestion(i) {
-  testAnswers[currentQuestion] = i;
-  renderTestQuestion();
-}
+function answerQuestion(i) { testAnswers[currentQuestion] = i; renderTestQuestion(); }
 function nextQuestion() {
   if(testAnswers[currentQuestion] === undefined) return;
-  if(currentQuestion < BURNOUT_QUESTIONS.length - 1) {
-    currentQuestion++;
-    renderTestQuestion();
-  } else {
-    finishTest();
-  }
+  if(currentQuestion < BURNOUT_QUESTIONS.length - 1) { currentQuestion++; renderTestQuestion(); }
+  else { finishTest(); }
 }
-function prevQuestion() {
-  if(currentQuestion > 0) {
-    currentQuestion--;
-    renderTestQuestion();
-  }
-}
+function prevQuestion() { if(currentQuestion > 0) { currentQuestion--; renderTestQuestion(); } }
 function finishTest() {
   let score = 0;
   testAnswers.forEach((a, i) => { score += BURNOUT_QUESTIONS[i].opts[a].s; });
@@ -2607,141 +2559,10 @@ function showMentor(){
   const m=document.getElementById('modalContent');m.innerHTML=`<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">✕</button><h3>Совет наставника</h3><p style="font-size:14px;line-height:1.6;color:var(--ink-soft);margin-bottom:16px">${msg}</p><p class="hint" style="margin-bottom:16px">Подсказка, не приказ. Руль — у тебя.</p><button class="btn ghost" onclick="closeModal()">Понятно</button>`;document.getElementById('modalOverlay').classList.add('on');
 }
 function closeModal(){document.getElementById('modalOverlay').classList.remove('on');}
-
-// ===== НОВАЯ ФУНКЦИЯ: ОТОБРАЖЕНИЕ ИНФОРМАЦИИ О ТАРИФЕ В ПРОФИЛЕ =====
-async function renderProfileTariffInfo() {
-  const container = document.getElementById('profileTariffInfo');
-  if (!userId) {
-    container.innerHTML = '';
-    return;
-  }
-  
-  // Загружаем данные пользователя из Firestore
-  const userRef = window.firebaseDoc(window.firebaseDb, 'users', userId);
-  const snap = await window.firebaseGetDoc(userRef);
-  
-  if (!snap.exists()) {
-    container.innerHTML = '';
-    return;
-  }
-  
-  const userData = snap.data();
-  const createdAt = userData.createdAt || null;
-  const planHistory = userData.planHistory || [];
-  const planExpiresAt = userData.planExpiresAt || null;
-  
-  // Форматируем даты
-  const formatDate = (dateStr) => {
-    if (!dateStr) return '—';
-    const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return '—';
-    return d.toLocaleString('ru-RU');
-  };
-  
-  // Проверяем, истёк ли срок
-  const isExpired = (dateStr) => {
-    if (!dateStr) return false;
-    const d = new Date(dateStr).getTime();
-    return !isNaN(d) && d < Date.now();
-  };
-  
-  // Считаем дни до окончания
-  const daysUntilExpiry = (dateStr) => {
-    if (!dateStr) return null;
-    const d = new Date(dateStr).getTime();
-    if (isNaN(d)) return null;
-    const diff = d - Date.now();
-    return Math.ceil(diff / (1000 * 60 * 60 * 24));
-  };
-  
-  const daysLeft = daysUntilExpiry(planExpiresAt);
-  
-  // Формируем HTML
-  let html = '<div class="profile-info-card">';
-  
-  // Дата регистрации
-  if (createdAt) {
-    html += `
-      <div class="profile-info-row">
-        <span class="profile-info-label">Дата регистрации</span>
-        <span class="profile-info-value">${formatDate(createdAt)}</span>
-      </div>
-    `;
-  }
-  
-  // Срок действия тарифа
-  if (planExpiresAt) {
-    const expired = isExpired(planExpiresAt);
-    html += `
-      <div class="profile-info-row">
-        <span class="profile-info-label">Срок тарифа</span>
-        <span class="profile-info-value" style="color:${expired ? '#c47a5a' : '#6b7f6b'}">
-          ${expired ? 'Истёк' : 'Действует до'}: ${formatDate(planExpiresAt)}
-        </span>
-      </div>
-    `;
-    
-    // Предупреждение если скоро истечёт
-    if (!expired && daysLeft !== null && daysLeft <= 7 && daysLeft > 0) {
-      html += `
-        <div class="profile-warning">
-          <strong>⚠️ Внимание:</strong> Срок действия тарифа истекает через ${daysLeft} ${daysLeft === 1 ? 'день' : daysLeft < 5 ? 'дня' : 'дней'}. 
-          Если не продлить, аккаунт автоматически перейдёт на <strong>Free</strong>.
-        </div>
-      `;
-    } else if (!expired && daysLeft !== null && daysLeft <= 0) {
-      html += `
-        <div class="profile-warning">
-          <strong>⚠️ Тариф истекает сегодня!</strong> Если не продлить, аккаунт автоматически перейдёт на <strong>Free</strong>.
-        </div>
-      `;
-    }
-  } else {
-    html += `
-      <div class="profile-info-row">
-        <span class="profile-info-label">Срок тарифа</span>
-        <span class="profile-info-value" style="color:#6b7f6b">Бессрочно</span>
-      </div>
-    `;
-  }
-  
-  // История изменений тарифа
-  if (planHistory.length > 0) {
-    html += '<div class="profile-section-title" style="margin-top:16px">История тарифов</div>';
-    html += '<div style="max-height:200px;overflow-y:auto">';
-    
-    // Показываем последние 5 записей в обратном порядке
-    const recentHistory = planHistory.slice(-5).reverse();
-    
-    recentHistory.forEach(h => {
-      const dateStr = h.date ? formatDate(h.date) : '—';
-      const expired = h.expiresAt ? isExpired(h.expiresAt) : false;
-      
-      html += `
-        <div class="profile-history-item">
-          <div class="profile-history-date">${dateStr}</div>
-          <div class="profile-history-change">
-            <span class="profile-plan-badge ${h.from}">${(h.from||'—').toUpperCase()}</span>
-            <span class="arrow">→</span>
-            <span class="profile-plan-badge ${h.to}">${(h.to||'—').toUpperCase()}</span>
-          </div>
-          ${h.expiresAt ? `<div class="profile-history-exp ${expired ? 'expired' : ''}">${expired ? 'Истёк' : 'Действует до'}: ${formatDate(h.expiresAt)}</div>` : '<div class="profile-history-exp">Бессрочно</div>'}
-          ${h.note ? `<div class="profile-history-note">«${h.note}»</div>` : ''}
-        </div>
-      `;
-    });
-    
-    html += '</div>';
-  }
-  
-  html += '</div>';
-  container.innerHTML = html;
-}
-
 function renderMe(){
   document.getElementById('inName').value = S.name || '';
   updateAvatar(); updateProfileEmail(); updatePlanInfo();
-  renderProfileTariffInfo(); // Загружаем информацию о тарифе
+  renderProfileTariffInfo();
 }
 function updateAvatar(){
   const name = (S.name || 'Я').trim();
@@ -2777,6 +2598,101 @@ document.getElementById('saveMe').onclick = () => {
   S.name = document.getElementById('inName').value.trim() || 'Моя карта';
   save(); updateAvatar(); alert('Сохранено');
 };
+
+// ===== ИНФОРМАЦИЯ О ТАРИФЕ В ПРОФИЛЕ (СИНХРОННО, из S) =====
+function renderProfileTariffInfo() {
+  const container = document.getElementById('profileTariffInfo');
+  if (!container) return;
+
+  const createdAt = S._createdAt;
+  const lastSignIn = S._lastSignInAt;
+  const planExpiresAt = S.planExpiresAt;
+  const planHistory = S.planHistory || [];
+
+  const isExpired = (str) => {
+    if (!str) return false;
+    const t = new Date(str).getTime();
+    return !isNaN(t) && t < Date.now();
+  };
+
+  const daysLeft = (() => {
+    if (!planExpiresAt) return null;
+    const t = new Date(planExpiresAt).getTime();
+    if (isNaN(t)) return null;
+    return Math.ceil((t - Date.now()) / 864e5);
+  })();
+
+  let html = '<div class="profile-info-card">';
+
+  // Дата регистрации
+  if (createdAt) {
+    html += `
+      <div class="profile-info-row">
+        <span class="profile-info-label">Дата регистрации</span>
+        <span class="profile-info-value">${fmtDate(createdAt)}</span>
+      </div>`;
+  }
+
+  // Последний вход
+  if (lastSignIn) {
+    html += `
+      <div class="profile-info-row">
+        <span class="profile-info-label">Последний вход</span>
+        <span class="profile-info-value">${fmtDate(lastSignIn)}</span>
+      </div>`;
+  }
+
+  // Срок тарифа
+  if (planExpiresAt) {
+    const expired = isExpired(planExpiresAt);
+    html += `
+      <div class="profile-info-row">
+        <span class="profile-info-label">Срок тарифа</span>
+        <span class="profile-info-value" style="color:${expired ? '#c47a5a' : '#6b7f6b'}">
+          ${expired ? 'Истёк' : 'Действует до'}: ${fmtDate(planExpiresAt)}
+        </span>
+      </div>`;
+
+    if (!expired && daysLeft !== null && daysLeft <= 7) {
+      const word = plural(daysLeft, ['день', 'дня', 'дней']);
+      const msg = daysLeft <= 0
+        ? 'Тариф истекает сегодня. Если не продлить, аккаунт перейдёт на Free.'
+        : `Тариф истекает через ${daysLeft} ${word}. Если не продлить, аккаунт перейдёт на Free.`;
+      html += `<div class="profile-warning"><strong>⚠️ ${msg}</strong></div>`;
+    }
+  } else {
+    html += `
+      <div class="profile-info-row">
+        <span class="profile-info-label">Срок тарифа</span>
+        <span class="profile-info-value" style="color:#6b7f6b">Бессрочно</span>
+      </div>`;
+  }
+
+  // История тарифов
+  if (planHistory.length > 0) {
+    html += '<div class="profile-section-title">История тарифов</div><div style="max-height:220px;overflow-y:auto">';
+    planHistory.slice().reverse().slice(0, 5).forEach(h => {
+      const expired = h.expiresAt ? isExpired(h.expiresAt) : false;
+      html += `
+        <div class="profile-history-item">
+          <div class="profile-history-date">${fmtDate(h.date)}</div>
+          <div class="profile-history-change">
+            <span class="profile-plan-badge ${h.from}">${(h.from || '—').toUpperCase()}</span>
+            <span class="arrow">→</span>
+            <span class="profile-plan-badge ${h.to}">${(h.to || '—').toUpperCase()}</span>
+          </div>
+          <div class="profile-history-exp ${expired ? 'expired' : ''}">${h.expiresAt ? (expired ? 'Истёк: ' : 'До: ') + fmtDate(h.expiresAt) : 'Бессрочно'}</div>
+          ${h.note ? `<div class="profile-history-note">«${h.note}»</div>` : ''}
+          <div class="profile-history-exp" style="color:var(--ink-light)">Изменил: ${h.changedBy || 'admin'}</div>
+        </div>`;
+    });
+    html += '</div>';
+  }
+
+  html += '</div>';
+  container.innerHTML = html;
+}
+
 function openPasswordModal(){
   const m = document.getElementById('modalContent');
   m.innerHTML = `<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">✕</button><h3>Сменить пароль</h3><p class="hint" style="margin-bottom:14px">Введи текущий пароль и новый (минимум 6 символов).</p><label class="hint">Текущий пароль</label><input id="oldPass" type="password" style="margin:6px 0 10px"><label class="hint">Новый пароль</label><input id="newPass" type="password" style="margin:6px 0 10px"><div id="passStatus" class="hint" style="margin-bottom:10px"></div><button class="btn" onclick="doChangePassword()">Сменить пароль</button>`;
@@ -2817,7 +2733,12 @@ async function doDeleteAccount(){
     await user.delete();
     status.textContent='Аккаунт удалён'; setTimeout(() => { closeModal(); location.reload(); }, 1500);
   } catch(err){
-    status.textContent = 'Ошибка: ' + (err.code==='auth/wrong-password' ? 'Неверный пароль' : err.code==='auth/requires-recent-login' ? 'Выйди и войди заново, потом повтори' : err.message);
+    let msg = err.message;
+    if(err.code === 'auth/wrong-password') msg = 'Неверный пароль';
+    else if(err.code === 'auth/invalid-credential') msg = 'Неверный пароль';
+    else if(err.code === 'auth/requires-recent-login') msg = 'Выйди и войди заново, потом повтори удаление';
+    else if(err.code === 'auth/credential-in-use') msg = 'Этот аккаунт привязан к другому способу входа';
+    status.textContent = 'Ошибка: ' + msg;
   }
 }
 async function doLogout(){
@@ -2888,6 +2809,7 @@ function startFirebaseListener(){
             const userData = snapshot.data();
             userPlan = userData.plan || 'free';
 
+            // === АВТОЗАПИСЬ createdAt И lastSignInAt ИЗ AUTH METADATA ===
             if (user.metadata) {
               const patch = { email: user.email };
               if (!userData.createdAt && user.metadata.creationTime) {
@@ -2905,8 +2827,12 @@ function startFirebaseListener(){
 
             if (userData.planExpiresAt) S.planExpiresAt = userData.planExpiresAt;
             if (userData.planHistory) S.planHistory = userData.planHistory;
+            // Сохраняем в S для синхронного чтения в профиле
+            S._createdAt = userData.createdAt || (user.metadata && user.metadata.creationTime) || null;
+            S._lastSignInAt = (user.metadata && user.metadata.lastSignInTime) || userData.lastSignInAt || null;
           } else {
             userPlan = 'free';
+            // === СОЗДАЁМ НАЧАЛЬНЫЙ ДОКУМЕНТ ДЛЯ НОВОГО ПОЛЬЗОВАТЕЛЯ ===
             if (user.metadata) {
               const initialDoc = {
                 email: user.email,
@@ -2937,6 +2863,8 @@ function startFirebaseListener(){
                 window.firebaseDoc(window.firebaseDb, 'users', userId),
                 initialDoc
               ).catch(err => console.error('Initial doc creation error:', err));
+              S._createdAt = user.metadata.creationTime;
+              S._lastSignInAt = user.metadata.lastSignInTime;
             }
           }
           if(typeof S.onbDone === 'boolean'){ S.onbDone = S.onbDone ? {wheel:true} : {}; }

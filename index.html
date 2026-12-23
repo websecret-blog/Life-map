@@ -99,7 +99,6 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);paddin
 .btn{background:var(--accent);color:#fff;border:0;padding:12px 16px;border-radius:12px;font-weight:500;cursor:pointer;font-size:var(--font-body);font-family:inherit;width:100%;letter-spacing:.04em;transition:.15s}
 .btn:hover{background:var(--accent-soft)}
 .btn:active{transform:translateY(1px)}
-.btn:disabled{opacity:.5;cursor:not-allowed}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn.ghost:hover{background:var(--accent-pale)}
 .btn.sm{padding:8px 12px;font-size:var(--font-caption);width:auto}
@@ -446,7 +445,7 @@ textarea{min-height:70px;resize:vertical}
 .guide-check-item .ck{width:22px;height:22px;border-radius:50%;background:var(--line);color:#fff;display:grid;place-items:center;flex-shrink:0;margin-top:1px;transition:.2s;border:2px solid var(--line)}
 .guide-check-item .ck.done{background:var(--accent);border-color:var(--accent)}
 .guide-check-item .ck svg{width:12px;height:12px;stroke:#fff;stroke-width:3}
-.guide-cta{display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,var(--energy),var(--energy-soft));color:#fff;border:0;padding:16px;border-radius:14px;font-size:var(--font-body);font-weight:600;cursor:pointer;font-family:inherit;width:100%;letter-spacing:.02em;margin-top:10px}
+.guide-cta{display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,var(--energy),var(--energy-soft));color:#fff;border:0;padding:16px;border-radius:14px;font-size:var(--font-body);font-weight:600;cursor:pointer;font-family:inherit;width:100%;letter-spacing:.02em}
 .guide-cta svg{width:18px;height:18px;stroke:#fff;stroke-width:2}
 .reg-box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
 .reg-box-title{font-family:'Cormorant Garamond',serif;font-size:var(--font-subhead);font-weight:600;color:var(--accent-soft);margin-bottom:10px}
@@ -509,30 +508,6 @@ textarea{min-height:70px;resize:vertical}
 .test-history h4{font-family:'Cormorant Garamond',serif;font-size:var(--font-subhead);font-weight:600;color:var(--accent-soft);margin-bottom:10px}
 .test-history-item{background:var(--bg);border-radius:10px;padding:10px 12px;margin-bottom:6px;font-size:var(--font-caption-sm);color:var(--ink-soft);display:flex;justify-content:space-between;align-items:center}
 .test-history-item .score{font-weight:600;color:var(--accent-soft)}
-/* === ИНСТРУМЕНТЫ === */
-.tool-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:10px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:.15s}
-.tool-card:hover{border-color:var(--accent-light)}
-.tool-card.locked{opacity:.92}
-.tool-ic{width:46px;height:46px;border-radius:14px;background:var(--accent-pale);display:grid;place-items:center;flex-shrink:0}
-.tool-ic svg{width:24px;height:24px;stroke:var(--accent-soft);stroke-width:1.5}
-.tool-meta{flex:1}
-.tool-title{font-family:'Cormorant Garamond',serif;font-size:var(--font-subhead);font-weight:600;color:var(--ink);margin-bottom:2px}
-.tool-desc{font-size:var(--font-caption);color:var(--ink-soft);line-height:1.4}
-.tool-badge{font-size:var(--font-tiny);font-weight:600;letter-spacing:.06em;padding:4px 9px;border-radius:999px;flex-shrink:0}
-.tool-badge.pro{background:var(--energy-pale);color:#8a6a1a}
-.smart-field{margin-bottom:14px}
-.smart-field label{display:block;font-size:var(--font-caption);font-weight:600;color:var(--accent-soft);margin-bottom:6px;letter-spacing:.04em}
-.smart-field .smart-letter{display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:#fff;text-align:center;line-height:22px;font-size:var(--font-tiny);font-weight:700;margin-right:6px}
-.smart-field .smart-hint{font-size:var(--font-caption-sm);color:var(--ink-light);margin-bottom:6px;font-style:italic}
-.smart-field textarea{min-height:60px}
-.smart-score{background:var(--bg);border-radius:12px;padding:14px;margin:14px 0;text-align:center}
-.smart-score-num{font-family:'Cormorant Garamond',serif;font-size:var(--font-metric);font-weight:700;color:var(--accent-soft);line-height:1}
-.smart-score-label{font-size:var(--font-caption);color:var(--ink-soft);margin-top:4px}
-.smart-feedback{background:var(--energy-cream);border:1px solid var(--energy-pale);border-radius:12px;padding:14px;margin-top:14px}
-.smart-feedback-title{font-family:'Cormorant Garamond',serif;font-size:var(--font-subhead);font-weight:600;color:var(--energy-soft);margin-bottom:8px}
-.smart-feedback-item{font-size:var(--font-body-sm);color:var(--ink);line-height:1.5;margin-bottom:6px;padding-left:22px;position:relative}
-.smart-feedback-item::before{content:'✓';position:absolute;left:0;color:var(--accent-soft);font-weight:700}
-.smart-feedback-item.warn::before{content:'!';color:var(--energy-soft)}
 </style>
 </head>
 <body>
@@ -690,7 +665,7 @@ textarea{min-height:70px;resize:vertical}
         <div class="profile-link" onclick="openPasswordModal()">Сменить пароль <span class="arrow">›</span></div>
         <div class="profile-link danger" onclick="openDeleteModal()">Удалить аккаунт <span class="arrow">›</span></div>
         <div class="profile-link" onclick="doLogout()">Выйти из аккаунта <span class="arrow">›</span></div>
-        <div class="app-footer">v3.7 · Карта жизни</div>
+        <div class="app-footer">v3.6 · Карта жизни</div>
       </div>
     </div>
   </section>
@@ -778,13 +753,13 @@ const BULB_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const ROUTE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M9 19h6a4 4 0 0 0 0-8H9a4 4 0 0 1 0-8h3"/></svg>';
 const FUEL_LABELS={endorphin:'Эндорфин',dopamine:'Дофамин',oxytocin:'Окситоцин',cortisol:'Кортизол',adrenaline:'Адреналин'};
 const FUEL_COLORS={endorphin:'#6b7f6b',dopamine:'#4a9a8a',oxytocin:'#7a9ab8',cortisol:'#c47a5a',adrenaline:'#8a5a5a'};
+
 const SECTOR_COLORS = {
   work:'#5a6b4f', cre:'#c9a8b8', learn:'#7a9ab8', grow:'#8a9a7b',
   image:'#b89860', health:'#6bb89a', money:'#d4a843', pleasure:'#c49a6b',
   love:'#c98b8b', family:'#a8b898', friends:'#7a6b8a', sex:'#b87a8a'
 };
 
-/* ============ СОВЕТЫ ============ */
 const TIPS = [
   {id:'t1',sector:'work',cat:'Продуктивность',title:'Правило двух минут',habit:'Делать задачи <2 минут сразу',isFree:true,text:'Если задача занимает меньше двух минут — сделай сразу, не записывая. Это разгружает голову и убирает гору мелких «надо», которые давят фоном.'},
   {id:'t2',sector:'work',cat:'Рост',title:'Один навык в месяц',habit:'Учить 1 новый навык',isFree:false,text:'Выбери один конкретный навык и дай ему по 15 минут в день. За год это 12 новых умений вместо одного заброшенного курса.'},
@@ -814,7 +789,6 @@ const TIPS = [
 let tipFilter = 'all';
 let tipOpen = null;
 
-/* ============ ГАЙДЫ ============ */
 const GUIDES = [
   {id:'g1',sector:'grow',cat:'Цели',title:'Как правильно сформулировать цель',description:'Превратите общее желание в понятный результат, к которому можно двигаться шаг за шагом.',duration:'5 минут',isFree:true,
    intro:'Хорошая цель отвечает на три вопроса: чего именно я хочу, как пойму, что достиг результата, и к какому сроку это сделаю.',
@@ -845,7 +819,7 @@ const GUIDES = [
    ],
    checklist:['Задача разбита на шаг до 10 минут','Первый шаг запланирован','Есть разрешение остановиться']},
   {id:'g4',sector:'work',cat:'Границы',title:'Как говорить «нет» на работе',description:'Отказ без вины, который сохраняет ресурс и отношения.',duration:'4 минуты',isFree:false,
-   intro:'Каждое чужое «да», в ущерб себе, — это «нет» своим делам и отдыху.',
+   intro:'Каждое чужое «да», сказанное в ущерб себе, — это «нет» своим делам и отдыху.',
    steps:[
      {num:1,title:'Назовите причину один раз',text:'Короткое объяснение без длинных оправданий.',example:'«Сейчас не могу взять это, у меня дедлайн».'},
      {num:2,title:'Предложите альтернативу',text:'Покажите, что вы не отказываетесь от человека, а от задачи.',example:'«Могу подключиться на следующей неделе».'},
@@ -1015,7 +989,6 @@ const GUIDES = [
 ];
 let guideFilter = 'all';
 
-/* ============ КВЕСТЫ ============ */
 const QUESTS = [
   {id:'q1',title:'Вводный квест: карта ресурсов',description:'Знакомство с приложением и первое сканирование своего состояния. 7 шагов, которые запускают изменения.',isFree:true,
    steps:[
@@ -1047,7 +1020,6 @@ const QUESTS = [
 ];
 let currentQuest = null;
 
-/* ============ МОДУЛИ ============ */
 const INTRO_LINK = 'https://wiki.yandex.ru/homepage/kursy-nekuxonnojj-psixologii/godovojj-kurs-iz-6-marafonov/marafon-resursy-zhenshhiny/urok-vvodnyjj-besplatnyjj-dostup/';
 const MODULES = [
   {n:1,t:'Вводная тема. Ресурсы (источники энергии)',d:'Почему из пустого сосуда не напитаешь и как устроены источники энергии.',link:INTRO_LINK,isFree:true,
@@ -1084,7 +1056,6 @@ const MODULES = [
    text:'Здесь собраны все приложения к темам: карты жизненного пространства, шаблоны и материалы.'}
 ];
 
-/* ============ ТЕСТЫ ============ */
 const BURNOUT_QUESTIONS = [
   {q:'Как ты себя чувствуешь утром, когда просыпаешься?',opts:[
     {t:'Бодро, есть желание встать и что-то сделать',s:0},
@@ -1147,6 +1118,7 @@ const BURNOUT_QUESTIONS = [
     {t:'Почти всегда',s:3}
   ]}
 ];
+
 const BURNOUT_LEVELS = [
   {max:10, label:'Ресурс есть', color:'#6b7f6b', emoji:'🌿',
    desc:'Ты в хорошем состоянии. Энергии хватает, баланс держится. Это не повод расслабляться — ресурс нужно поддерживать.',
@@ -1161,18 +1133,10 @@ const BURNOUT_LEVELS = [
    desc:'Срочно нужно восстановить ресурс. Тело и психика работают на пределе. Маленькие шаги сейчас важнее больших планов.',
    tips:['Сначала — сон и еда, всё остальное подождёт','Отмени всё, что можно отменить, на ближайшую неделю','Попроси помощи у близкого человека','Запишись на консультацию к специалисту, если есть возможность','Начни с вводного модуля «Ресурсы» — он про фундамент']}
 ];
+
 let currentTest = null;
 let currentQuestion = 0;
 let testAnswers = [];
-
-/* ============ ИНСТРУМЕНТЫ ============ */
-const TOOLS = [
-  {id:'smart',title:'SMART-цели',desc:'Преврати мечту в измеримую цель по 5 критериям.',isFree:true,icon:'target'},
-  {id:'hard',title:'HARD-цели',desc:'Цели, которые тянут вверх, а не успокаивают.',isFree:false,icon:'flame'},
-  {id:'descartes',title:'Квадрат Декарта',desc:'Разбор решения с 4 сторон: что будет, если да/нет.',isFree:false,icon:'grid'},
-  {id:'wheel',title:'Колесо баланса (расширенное)',desc:'Глубокая диагностика 12 сфер с рекомендациями.',isFree:false,icon:'wheel'},
-  {id:'wmap',title:'Карта желаний (глубинная)',desc:'Работа со слепыми зонами и заблокированными сферами.',isFree:false,icon:'star'}
-];
 
 const KEY='space_v77';
 let activeFilter='all';
@@ -1192,7 +1156,7 @@ const ADMIN_UID = 'Ky8RVPWU6RcnvMN8awqFuWxskvr1';
 function isAdmin() { return userId === ADMIN_UID; }
 
 const PLAN_ACCESS = {
-  free:    ['wheel','wmap','tracker','actions','habits','goals','wishes'],
+  free:    ['wheel','wmap','tracker','actions','habits','goals','wishes','diag'],
   pro:     ['wheel','wmap','tracker','actions','habits','goals','wishes','diag','base','mentor'],
   premium: ['wheel','wmap','tracker','actions','habits','goals','wishes','diag','base','mentor','modules','program','diary']
 };
@@ -1215,7 +1179,7 @@ function canViewPremium(item) {
 function showPaywallModal(feature) {
   const titles = { diag:'Диагностика', base:'База знаний', program:'Программы', modules:'Модули', diary:'Дневник рефлексии' };
   const descriptions = {
-    diag: 'Тесты, отчёты и инструменты для глубокой работы с собой.',
+    diag: 'Полная диагностика: тесты на гормон и уровень ресурса.',
     base: 'Гайды по 12 сферам жизни и персональные советы наставника.',
     program: 'Квесты и дневник рефлексии от наставника.',
     modules: 'Модули программы наставника с материалами и практиками.',
@@ -1280,7 +1244,6 @@ function showTariffComparison() {
           <li>Действия, цели, желания</li>
           <li>12 бесплатных гайдов и советов</li>
           <li>Вводный квест, вводный модуль и тест на выгорание</li>
-          <li>Инструмент SMART-цели</li>
           <li class="no">Полная база знаний</li>
           <li class="no">Модули и дневник</li>
         </ul>
@@ -1292,7 +1255,7 @@ function showTariffComparison() {
           <li>Всё из Free</li>
           <li>Все гайды и советы</li>
           <li>Диагностика и тесты</li>
-          <li>Все инструменты (HARD, Квадрат Декарта…)</li>
+          <li>Инструменты (SMART, HARD…)</li>
           <li>Совет наставника</li>
           <li class="no">Модули и дневник (Premium)</li>
         </ul>
@@ -1392,12 +1355,12 @@ const ONBOARDS = {
   tests: [
     {tag:'Тесты',title:'Зачем тесты',text:'Тесты показывают твоё состояние честно: уровень выгорания, доминирующий гормон, запас ресурса.'},
     {tag:'Как проходить',title:'Честно и быстро',text:'Отвечай первым, что приходит в голову. Это не экзамен — это зеркало.'},
-    {tag:'Доступ',title:'Бесплатно и PRO',text:'Тест на выгорание доступен всем. Полная диагностика — в тарифах PRO и Premium.'},
+    {tag:'Доступ',title:'Бесплатно и PRO',text:'Тест на выгорание доступен всем. Тесты на гормон и ресурс — в тарифах PRO и Premium.'},
   ],
   tools: [
     {tag:'Инструменты',title:'Что это',text:'Инструменты — рабочие техники постановки целей и анализа: SMART, HARD, Квадрат Декарта и другие.'},
     {tag:'Как пользоваться',title:'Заполняй поля',text:'Выбери инструмент, заполни поля — получишь готовую цель или разбор.'},
-    {tag:'Доступ',title:'Бесплатно и PRO',text:'SMART-цели доступны бесплатно. Остальные инструменты — в тарифах PRO и Premium.'},
+    {tag:'Доступ',title:'Бесплатно и PRO',text:'Один инструмент доступен бесплатно, остальные — в тарифах PRO и Premium.'},
   ],
 };
 
@@ -2096,7 +2059,6 @@ function renderWishes(){
 }
 document.getElementById('addWishBtn').onclick=()=>{const t=document.getElementById('wishText').value.trim();if(!t)return;S.wishes.push({id:'w'+Date.now(),text:t,sect:document.getElementById('wishSect').value,status:'active',createdAt:Date.now(),note:''});document.getElementById('wishText').value='';save();renderWishes();renderWishMap();};
 
-/* ===== ПРОГРАММЫ: квесты / модули / дневник ===== */
 function renderPrograms(){
   if(curSub.programs === 'quests') renderQuests();
   if(curSub.programs === 'modules') renderModules();
@@ -2118,7 +2080,7 @@ function renderQuests(){
         <div class="quest-steps-count"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>${done} из ${q.steps.length} шагов</div>
         <div class="quest-progress"><div class="quest-progress-fill" style="width:${pct}%"></div></div>
       </div>
-      ${locked?'<span class="quest-badge pro">PRO</span>':''}
+      ${locked ? '<span class="quest-badge pro">PRO</span>' : ''}
     </div>`;
   }).join('');
   c.innerHTML = hero + cards;
@@ -2193,7 +2155,7 @@ function openModule(n){
     <div class="reg-box">
       <div class="reg-box-title">Как открыть модуль</div>
       <div class="reg-step"><span class="rn">1</span><span>Нажми «Открыть на платформе» — откроется wiki-страница наставника.</span></div>
-      <div class="reg-step"><span class="rn">2</span><span>Если доступ не открылся, напиши в Telegram <a href="https://t.me/romanistkasecret_bot" target="_blank" style="color:var(--accent-soft);font-weight:500">@romanistkasecret_bot</a> или на почту <a href="mailto:romanistka.secret@yandex.ru" style="color:var(--accent-soft);font-weight:500">romanistka.secret@yandex.ru</a> фразу: «Хочу бесплатный доступ к Платформе».</span></div>
+      <div class="reg-step"><span class="rn">2</span><span>Если доступ не открылся, напиши в бот <a href="https://t.me/romanistkasecret_bot" target="_blank" style="color:var(--accent-soft);font-weight:600">@romanistkasecret_bot</a> или на почту <a href="mailto:romanistka.secret@yandex.ru" style="color:var(--accent-soft);font-weight:600">romanistka.secret@yandex.ru</a> фразу: «Хочу бесплатный доступ к Платформе».</span></div>
       <div class="reg-step"><span class="rn">3</span><span>После получения доступа модуль и Библиотека откроются автоматически.</span></div>
     </div>` : '';
   document.getElementById('guideBody').innerHTML = `
@@ -2292,147 +2254,18 @@ function renderDiag() {
   if(sub === 'tests') {
     renderTests();
   } else if(sub === 'tools') {
-    renderTools();
+    document.getElementById('diagTools').innerHTML = '<div class="card empty"><button class="help-btn" onclick="showOnb(\'tools\')">?</button><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><h3>Инструменты</h3><p>SMART, HARD, Квадрат Декарта и другие инструменты постановки целей.</p></div>';
   }
-}
-function renderTools() {
-  const c = document.getElementById('diagTools');
-  const hero = `<div class="tips-hero"><div class="th-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><div><h3>Инструменты</h3><p>Рабочие техники для постановки целей и анализа решений</p></div><button class="help-btn dark" onclick="showOnb('tools')">?</button></div>`;
-  const cards = TOOLS.map(t => {
-    const locked = !canView(t);
-    return `<div class="tool-card ${locked?'locked':''}" onclick="${locked?`showPaywallModal('diag')`:`openTool('${t.id}')`}">
-      <div class="tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>
-      <div class="tool-meta">
-        <div class="tool-title">${t.title}</div>
-        <div class="tool-desc">${t.desc}</div>
-      </div>
-      ${locked?'<span class="tool-badge pro">PRO</span>':''}
-    </div>`;
-  }).join('');
-  c.innerHTML = hero + cards;
-}
-function openTool(id) {
-  if(id === 'smart') openSmartTool();
-  else {
-    document.getElementById('guideTopTitle').textContent = 'Инструмент';
-    document.getElementById('guideBody').innerHTML = `
-      <div class="guide-hero">
-        <div class="guide-hero-top"><span class="guide-hero-cat">Инструмент</span></div>
-        <h2>Инструмент готовится</h2>
-        <p>Этот инструмент появится в ближайшее время. А пока попробуй SMART-цели.</p>
-      </div>
-      <button class="guide-cta" onclick="openSmartTool()">Открыть SMART-цели</button>`;
-    document.getElementById('guideOverlay').classList.add('on');
-    document.getElementById('guideOverlay').scrollTop = 0;
-  }
-}
-function openSmartTool() {
-  document.getElementById('guideTopTitle').textContent = 'SMART-цели';
-  document.getElementById('guideBody').innerHTML = `
-    <div class="guide-hero">
-      <div class="guide-hero-top"><span class="guide-hero-cat">Инструмент</span><span class="guide-hero-time">Бесплатно</span></div>
-      <h2>SMART-цели</h2>
-      <p>Преврати мечту в измеримую цель по 5 критериям. Заполни поля — получи оценку и готовую формулировку.</p>
-    </div>
-    <div class="guide-section-title">Заполни цель</div>
-    <div class="smart-field">
-      <label><span class="smart-letter">S</span>Specific — Конкретная</label>
-      <div class="smart-hint">Что именно ты хочешь? Без размытых слов.</div>
-      <textarea id="smartS" placeholder="Например: выучить английский до уровня B1"></textarea>
-    </div>
-    <div class="smart-field">
-      <label><span class="smart-letter">M</span>Measurable — Измеримая</label>
-      <div class="smart-hint">Как поймёшь, что достигла? Число, частота, признак.</div>
-      <textarea id="smartM" placeholder="Например: сдать тест IELTS на 6.0 баллов"></textarea>
-    </div>
-    <div class="smart-field">
-      <label><span class="smart-letter">A</span>Achievable — Достижимая</label>
-      <div class="smart-hint">Реально ли это с твоими ресурсами?</div>
-      <textarea id="smartA" placeholder="Например: у меня есть 5 часов в неделю и репетитор"></textarea>
-    </div>
-    <div class="smart-field">
-      <label><span class="smart-letter">R</span>Relevant — Значимая</label>
-      <div class="smart-hint">Зачем тебе это? Связь с ценностями.</div>
-      <textarea id="smartR" placeholder="Например: хочу работать в международной компании"></textarea>
-    </div>
-    <div class="smart-field">
-      <label><span class="smart-letter">T</span>Time-bound — Ограниченная по времени</label>
-      <div class="smart-hint">К какому сроку?</div>
-      <textarea id="smartT" placeholder="Например: к 1 сентября 2027 года"></textarea>
-    </div>
-    <button class="btn" onclick="evaluateSmart()" style="margin-top:8px">Оценить цель</button>
-    <div id="smartResult"></div>`;
-  document.getElementById('guideOverlay').classList.add('on');
-  document.getElementById('guideOverlay').scrollTop = 0;
-}
-function evaluateSmart() {
-  const s = document.getElementById('smartS').value.trim();
-  const m = document.getElementById('smartM').value.trim();
-  const a = document.getElementById('smartA').value.trim();
-  const r = document.getElementById('smartR').value.trim();
-  const t = document.getElementById('smartT').value.trim();
-  const fields = [
-    {val:s, name:'Конкретность', hint:'Опиши результат так, чтобы другой человек однозначно понял'},
-    {val:m, name:'Измеримость', hint:'Добавь число, частоту или признак проверки'},
-    {val:a, name:'Достижимость', hint:'Проверь, есть ли у тебя ресурсы'},
-    {val:r, name:'Значимость', hint:'Свяжи цель с личной ценностью'},
-    {val:t, name:'Срок', hint:'Укажи конкретную дату или период'}
-  ];
-  let score = 0;
-  let feedback = [];
-  fields.forEach(f => {
-    if(f.val.length > 10) { score++; }
-    else { feedback.push({text:`${f.name}: ${f.hint}`, warn:true}); }
-  });
-  const pct = Math.round(score / 5 * 100);
-  let level, color;
-  if(pct >= 80) { level = 'Отличная цель'; color = 'var(--accent-soft)'; }
-  else if(pct >= 60) { level = 'Хорошая основа'; color = 'var(--energy-soft)'; }
-  else if(pct >= 40) { level = 'Нужно доработать'; color = '#c47a5a'; }
-  else { level = 'Сырая формулировка'; color = '#7a6b8a'; }
-  const feedbackHtml = feedback.length ? `
-    <div class="smart-feedback">
-      <div class="smart-feedback-title">Что улучшить</div>
-      ${feedback.map(f => `<div class="smart-feedback-item ${f.warn?'warn':''}">${f.text}</div>`).join('')}
-    </div>` : '<div class="smart-feedback"><div class="smart-feedback-title">Всё по критериям ✓</div><div class="smart-feedback-item">Цель сформулирована по SMART</div></div>';
-  document.getElementById('smartResult').innerHTML = `
-    <div class="smart-score">
-      <div class="smart-score-num" style="color:${color}">${pct}%</div>
-      <div class="smart-score-label">${level}</div>
-    </div>
-    ${feedbackHtml}
-    <div class="modal-actions" style="margin-top:16px">
-      <button class="btn" onclick="saveSmartAsGoal()">Сохранить как цель</button>
-      <button class="btn ghost" onclick="openSmartTool()">Начать заново</button>
-    </div>`;
-  window._smartDraft = {s,m,a,r,t,score:pct};
-}
-function saveSmartAsGoal() {
-  const d = window._smartDraft;
-  if(!d) return;
-  const text = d.s || 'Новая цель';
-  S.goals.push({
-    id:'g'+Date.now(),
-    text:text,
-    sect:'grow',
-    deadline:'',
-    criterion:d.m || '',
-    progress:0
-  });
-  save();
-  alert('Цель сохранена в разделе План → Цели ✓');
-  closeGuide();
-  go('plan');
-  setTimeout(() => {
-    document.querySelector('[data-s=goals]').click();
-  }, 100);
 }
 function renderTests() {
   const c = document.getElementById('diagTests');
   const hero = `<div class="tips-hero"><div class="th-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div><h3>Тесты</h3><p>Честный взгляд на своё состояние</p></div><button class="help-btn dark" onclick="showOnb('tests')">?</button></div>`;
   const lastBurnout = S.testResults && S.testResults.burnout;
-  const lastInfo = lastBurnout ? `<div style="font-size:var(--font-caption);color:var(--ink-soft);margin-top:6px">Последний результат: <b style="color:${BURNOUT_LEVELS.find(l => lastBurnout.score <= l.max).color}">${BURNOUT_LEVELS.find(l => lastBurnout.score <= l.max).label}</b> · ${new Date(lastBurnout.date).toLocaleDateString('ru-RU')}</div>` : '';
-  const proLocked = !canView({isFree:false});
+  const lastInfo = lastBurnout ? (() => {
+    const l = BURNOUT_LEVELS.find(x => lastBurnout.score <= x.max);
+    return `<div style="font-size:var(--font-caption);color:var(--ink-soft);margin-top:6px">Последний результат: <b style="color:${l.color}">${l.label}</b> · ${new Date(lastBurnout.date).toLocaleDateString('ru-RU')}</div>`;
+  })() : '';
+  const locked = !canView({isFree:false});
   c.innerHTML = hero + `
     <div class="test-card" onclick="startTest('burnout')">
       <div class="test-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/><path d="M9 18h6M10 22h4"/></svg></div>
@@ -2442,37 +2275,28 @@ function renderTests() {
         ${lastInfo}
       </div>
     </div>
-    <div class="test-card ${proLocked?'locked':''}" onclick="${proLocked?`showPaywallModal('diag')`:`soonTest()`}">
-      <div class="test-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div>
-      <div class="test-meta">
-        <div class="test-title">Тест на доминирующий гормон</div>
-        <div class="test-desc">5 вопросов · покажет, какое топливо питает твою жизнь</div>
-      </div>
-      ${proLocked?'<span class="test-badge pro">PRO</span>':''}
-    </div>
-    <div class="test-card ${proLocked?'locked':''}" onclick="${proLocked?`showPaywallModal('diag')`:`soonTest()`}">
-      <div class="test-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
-      <div class="test-meta">
-        <div class="test-title">Тест на уровень ресурса</div>
-        <div class="test-desc">8 вопросов · тело, эмоции, мышление, дух</div>
-      </div>
-      ${proLocked?'<span class="test-badge pro">PRO</span>':''}
-    </div>`;
-}
-function soonTest() {
-  document.getElementById('guideTopTitle').textContent = 'Тест';
-  document.getElementById('guideBody').innerHTML = `
-    <div class="guide-hero">
-      <div class="guide-hero-top"><span class="guide-hero-cat">Скоро</span></div>
-      <h2>Тест готовится</h2>
-      <p>Этот тест появится в ближайшее время. А пока пройди вводный тест на выгорание.</p>
-    </div>
-    <button class="guide-cta" onclick="startTest('burnout')">Пройти тест на выгорание</button>`;
-  document.getElementById('guideOverlay').classList.add('on');
-  document.getElementById('guideOverlay').scrollTop = 0;
+    ${['hormone','resource'].map(tid => {
+      const meta = tid === 'hormone'
+        ? {t:'Тест на доминирующий гормон', d:'5 вопросов · покажет, какое топливо питает твою жизнь', ic:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>'}
+        : {t:'Тест на уровень ресурса', d:'8 вопросов · тело, эмоции, мышление, дух', ic:'<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>'};
+      return `<div class="test-card ${locked?'locked':''}" onclick="${locked?`showPaywallModal('diag')`:`startTest('${tid}')`}">
+        <div class="test-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor">${meta.ic}</svg></div>
+        <div class="test-meta">
+          <div class="test-title">${meta.t}</div>
+          <div class="test-desc">${meta.d}</div>
+        </div>
+        ${locked ? '<span class="test-badge pro">PRO</span>' : ''}
+      </div>`;
+    }).join('')}`;
 }
 function startTest(testId) {
-  if(testId !== 'burnout') { showPaywallModal('diag'); return; }
+  if(testId !== 'burnout') {
+    if(!canView({isFree:false})) { showPaywallModal('diag'); return; }
+    document.getElementById('guideTopTitle').textContent = 'Тест';
+    document.getElementById('guideBody').innerHTML = `<div class="card empty" style="margin-top:20px"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><h3>Тест готовится</h3><p>Этот тест скоро появится. А пока пройди «Тест на выгорание» — он бесплатный.</p><button class="btn" style="margin-top:14px" onclick="startTest('burnout')">Пройти тест на выгорание</button></div>`;
+    document.getElementById('guideOverlay').classList.add('on');
+    return;
+  }
   currentTest = testId;
   currentQuestion = 0;
   testAnswers = [];
@@ -2750,7 +2574,7 @@ function updatePlanInfo() {
     <div class="profile-plan-tagline">${taglines[userPlan] || taglines.free}</div>
     <div class="hint">
       ${isAdmin() ? 'Полный доступ ко всем разделам (администратор).' :
-        userPlan === 'free' ? 'Базовые функции. PRO открывает Диагностику и Базу, Premium — модули и дневник.' :
+        userPlan === 'free' ? 'Базовые функции. PRO открывает полную диагностику и базу, Premium — модули и дневник.' :
         userPlan === 'pro' ? 'Диагностика и База разблокированы. Premium добавит модули и дневник.' :
         'Максимальный доступ ко всем разделам.'}
     </div>`;

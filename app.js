@@ -645,7 +645,6 @@ function showWishModal(wishId){
     </div>`;
   document.getElementById('modalOverlay').classList.add('on');
 }
-
 window.changeWishStatus = (wishId, newStatus) => {
   const w = S.wishes.find(x => x.id === wishId);
   if(!w) return;
@@ -655,7 +654,6 @@ window.changeWishStatus = (wishId, newStatus) => {
   } else { w.status = newStatus; }
   save(); closeModal(); renderWishMap();
 };
-
 function openEditWishModal(wishId){
   const w = S.wishes.find(x => x.id === wishId);
   if(!w) return;
@@ -683,7 +681,6 @@ function openEditWishModal(wishId){
   document.getElementById('modalOverlay').classList.add('on');
   document.querySelectorAll('#editWishStatusToggle button').forEach(btn => { btn.onclick = () => { document.querySelectorAll('#editWishStatusToggle button').forEach(b => b.classList.remove('on')); btn.classList.add('on'); }; });
 }
-
 window.saveEditWish = (wishId) => {
   const w = S.wishes.find(x => x.id === wishId);
   if(!w) return;
@@ -692,16 +689,15 @@ window.saveEditWish = (wishId) => {
   w.text = text; w.sect = document.getElementById('editWishSect').value; w.note = document.getElementById('editWishNote').value.trim(); w.status = document.querySelector('#editWishStatusToggle button.on').dataset.val;
   save(); closeModal(); renderWishMap();
 };
-
 window.deleteWish = (wishId) => {
   if(!confirm('Удалить это желание?')) return;
   S.wishes = S.wishes.filter(x => x.id !== wishId);
   save(); closeModal(); renderWishMap();
 };
 
+// ===== ТРЕКЕР ПРИВЫЧЕК =====
 function getTodayKey(){ return dateKey(new Date()); }
 function getDayKey(offset){ const d = new Date(); d.setDate(d.getDate()+offset); return dateKey(d); }
-
 function toggleHabitToday(habitId){
   const h = S.habits.find(x => x.id === habitId);
   if(!h) return;
@@ -711,7 +707,6 @@ function toggleHabitToday(habitId){
   else { h.completedDates.push(today); if(h.frozen){ h.frozen = false; h.frozenUntil = null; } }
   recalcStreak(h); checkPerfectDay(); save(); renderTracker();
 }
-
 function toggleHabitOnDate(habitId, dayKey){
   const h = S.habits.find(x => x.id === habitId);
   if(!h) return;
@@ -719,7 +714,6 @@ function toggleHabitOnDate(habitId, dayKey){
   if(idx >= 0){ h.completedDates.splice(idx, 1); } else { h.completedDates.push(dayKey); }
   recalcStreak(h); save(); renderTracker();
 }
-
 function recalcStreak(h){
   let streak = 0;
   const today = new Date(); today.setHours(0,0,0,0);
@@ -729,7 +723,6 @@ function recalcStreak(h){
   h.streak = streak;
   if(streak > (h.bestStreak || 0)) h.bestStreak = streak;
 }
-
 function checkPerfectDay(){
   const today = getTodayKey();
   if(S.habits.length === 0) return;
@@ -738,7 +731,6 @@ function checkPerfectDay(){
   if(S.rewards.some(r => r.perfectDay === today)) return;
   S.rewards.push({ id: 'r' + Date.now(), date: Date.now(), text: 'Идеальный день — все привычки выполнены', perfectDay: today });
 }
-
 function getTodayProgress(){ const today = getTodayKey(); const done = S.habits.filter(h => h.completedDates.includes(today)).length; const total = S.habits.length; return { done, total, pct: total ? Math.round(done/total*100) : 0 }; }
 function getWeekGrid(){ const days = []; const dayNames = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб']; for(let i=6;i>=0;i--){ const d = new Date(); d.setDate(d.getDate()-i); days.push({ key: dateKey(d), label: dayNames[d.getDay()], isToday: i === 0 }); } return days; }
 function getPerfectDaysCount(){ let count = 0; for(let i=0;i<30;i++){ const dk = getDayKey(-i); if(S.habits.length > 0 && S.habits.every(h => h.completedDates.includes(dk))) count++; } return count; }
@@ -817,6 +809,7 @@ function renderMonthCalendar(){
   return `<div class="rhythm-calendar"><div class="cal-head"><div class="cal-nav"><button class="cal-nav-btn" data-dir="-1">‹</button></div><div class="cal-title">${monthNames[month]} ${year}</div><div class="cal-nav"><button class="cal-nav-btn" data-dir="1">›</button></div></div><div class="cal-weekdays"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div></div><div class="cal-days">${daysHtml}</div><div class="cal-legend"><span><span class="cdot" style="background:#e4ddd3"></span>0%</span><span><span class="cdot" style="background:#dce3d5"></span>&lt;50%</span><span><span class="cdot" style="background:#b5c4a8"></span>50–80%</span><span><span class="cdot" style="background:#8a9a7b"></span>80–99%</span><span><span class="cdot" style="background:#5a6b4f"></span>100%</span></div></div>`;
 }
 
+// ===== ПЛАН =====
 function renderPlan(){renderActions();renderHabits();renderGoals();renderWishes();}
 
 function renderActions(){
@@ -829,7 +822,6 @@ function renderActions(){
   document.querySelectorAll('[data-edit-action]').forEach(b=>b.onclick=()=>openEditActionModal(b.dataset.editAction));
   document.querySelectorAll('[data-del-action]').forEach(b=>b.onclick=()=>{const id=b.dataset.delAction;if(confirm('Удалить?')){S.actions=S.actions.filter(x=>x.id!==id);save();renderActions();renderState();}});
 }
-
 function openEditActionModal(actionId){
   const a = S.actions.find(x => x.id === actionId);
   if(!a) return;
@@ -852,7 +844,6 @@ function openEditActionModal(actionId){
   document.getElementById('modalOverlay').classList.add('on');
   document.querySelectorAll('#editPleasantToggle button, #editActiveToggle button, #editSocialToggle button').forEach(btn => { btn.onclick = () => { const group = btn.parentElement; group.querySelectorAll('button').forEach(b => b.classList.remove('on')); btn.classList.add('on'); }; });
 }
-
 function saveEditAction(actionId){
   const a = S.actions.find(x => x.id === actionId);
   if(!a) return;
@@ -861,7 +852,6 @@ function saveEditAction(actionId){
   a.text = text; a.sect = document.getElementById('editActionSect').value; a.pleasant = document.querySelector('#editPleasantToggle button.on').dataset.val === 'true'; a.active = document.querySelector('#editActiveToggle button.on').dataset.val === 'true'; a.social = document.querySelector('#editSocialToggle button.on').dataset.val === 'true';
   save(); closeModal(); renderActions(); renderState();
 }
-
 document.getElementById('addActionBtn').onclick=()=>{const t=document.getElementById('actionText').value.trim();if(!t)return;const pleasant=document.querySelector('#pleasantToggle button.on').dataset.val==='true';const active=document.querySelector('#activeToggle button.on').dataset.val==='true';const social=document.querySelector('#socialToggle button.on').dataset.val==='true';S.actions.push({id:'a'+Date.now(),text:t,sect:document.getElementById('actionSect').value,pleasant,active,social});document.getElementById('actionText').value='';save();renderActions();renderState();};
 document.querySelectorAll('.toggle-group').forEach(group=>{group.querySelectorAll('button').forEach(b=>b.onclick=()=>{group.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');});});
 
@@ -871,7 +861,6 @@ function renderHabits(){
   document.querySelectorAll('[data-edit-habit]').forEach(b=>b.onclick=()=>openEditHabitModal(b.dataset.editHabit));
   document.querySelectorAll('[data-del-habit]').forEach(b=>b.onclick=()=>{const id=b.dataset.delHabit;if(confirm('Удалить?')){S.habits=S.habits.filter(x=>x.id!==id);save();renderHabits();renderTracker();}});
 }
-
 function openEditHabitModal(habitId){
   const h = S.habits.find(x => x.id === habitId);
   if(!h) return;
@@ -887,7 +876,6 @@ function openEditHabitModal(habitId){
     <div class="modal-actions" style="margin-top:16px"><button class="btn" onclick="saveEditHabit('${h.id}')">Сохранить</button><button class="btn ghost" onclick="closeModal()">Отмена</button></div>`;
   document.getElementById('modalOverlay').classList.add('on');
 }
-
 function saveEditHabit(habitId){
   const h = S.habits.find(x => x.id === habitId);
   if(!h) return;
@@ -896,7 +884,6 @@ function saveEditHabit(habitId){
   h.text = text; h.sect = document.getElementById('editHabitSect').value;
   save(); closeModal(); renderHabits(); renderTracker();
 }
-
 document.getElementById('addHabitBtn').onclick=()=>{const t=document.getElementById('habitText').value.trim();if(!t)return;S.habits.push({id:'h'+Date.now(),text:t,sect:document.getElementById('habitSect').value,streak:0,lastDone:'',completedDates:[],bestStreak:0});document.getElementById('habitText').value='';save();renderHabits();};
 
 function renderGoals(){
@@ -913,7 +900,6 @@ function renderGoals(){
     if(delBtn){ const id = delBtn.dataset.delGoal; if(confirm('Удалить цель?')){ S.goals = S.goals.filter(x => x.id !== id); save(); renderGoals(); } }
   };
 }
-
 function openEditGoalModal(goalId){
   const g = S.goals.find(x => x.id === goalId);
   if(!g) return;
@@ -931,7 +917,6 @@ function openEditGoalModal(goalId){
   document.getElementById('modalOverlay').classList.add('on');
   document.getElementById('editGoalProgress').addEventListener('input', (e) => { document.getElementById('editGoalProgressVal').textContent = e.target.value; });
 }
-
 window.saveEditGoal = (goalId) => {
   const g = S.goals.find(x => x.id === goalId);
   if(!g) return;
@@ -940,7 +925,6 @@ window.saveEditGoal = (goalId) => {
   g.text = text; g.sect = document.getElementById('editGoalSect').value; g.deadline = document.getElementById('editGoalDeadline').value; g.criterion = document.getElementById('editGoalCriterion').value.trim(); g.progress = parseInt(document.getElementById('editGoalProgress').value) || 0;
   save(); closeModal(); renderGoals();
 };
-
 document.getElementById('addGoalBtn').onclick=()=>{const t=document.getElementById('goalText').value.trim();if(!t)return;S.goals.push({id:'g'+Date.now(),text:t,sect:document.getElementById('goalSect').value,deadline:document.getElementById('goalDeadline').value,criterion:document.getElementById('goalCriterion').value,progress:0});document.getElementById('goalText').value='';document.getElementById('goalDeadline').value='';document.getElementById('goalCriterion').value='';save();renderGoals();};
 
 function renderWishes(){
@@ -950,7 +934,6 @@ function renderWishes(){
   document.querySelectorAll('[data-edit-wish]').forEach(b=>b.onclick=()=>openEditWishModal(b.dataset.editWish));
   document.querySelectorAll('[data-del-wish]').forEach(b=>b.onclick=()=>{const id=b.dataset.delWish;if(confirm('Удалить?')){S.wishes=S.wishes.filter(x=>x.id!==id);save();renderWishes();renderWishMap();}});
 }
-
 document.getElementById('addWishBtn').onclick=()=>{const t=document.getElementById('wishText').value.trim();if(!t)return;S.wishes.push({id:'w'+Date.now(),text:t,sect:document.getElementById('wishSect').value,status:'active',createdAt:Date.now(),note:''});document.getElementById('wishText').value='';save();renderWishes();renderWishMap();};
 
 // ===== ПРОГРАММЫ =====
@@ -959,9 +942,7 @@ function renderPrograms(){
   if(curSub.programs === 'modules') renderModules();
   if(curSub.programs === 'diary') renderReflectionDiary();
 }
-
 function questDoneCount(q){ const p = S.questProgress[q.id] || {}; return q.steps.filter(st => p[st.num]).length; }
-
 function renderQuests(){
   const c = document.getElementById('progQuests');
   const hero = `<div class="tips-hero"><div class="th-icon">${ROUTE_ICON}</div><div><h3>Квесты</h3><p>Пошаговые маршруты задач. Тапните квест — откроется список шагов</p></div><button class="help-btn dark" onclick="showOnb('quests')">?</button></div>`;
@@ -982,7 +963,6 @@ function renderQuests(){
   }).join('');
   c.innerHTML = hero + cards;
 }
-
 function openQuest(id){
   const q = QUESTS.find(x => x.id === id);
   if(!q) return;
@@ -1017,7 +997,6 @@ function openQuest(id){
     el.onclick = () => toggleQuestStep(id, parseInt(el.dataset.qstep));
   });
 }
-
 function toggleQuestStep(qid, num){
   if(!S.questProgress) S.questProgress = {};
   const p = S.questProgress[qid] = S.questProgress[qid] || {};
@@ -1041,7 +1020,6 @@ function renderModules() {
   }).join('');
   c.innerHTML = hero + cards;
 }
-
 function openModule(n){
   const nn = parseInt(n, 10);
   const m = MODULES.find(x => x.n === nn);
@@ -1124,7 +1102,6 @@ function renderReflectionDiary(){
     });
   }
 }
-
 function openEditDiaryModal(date){
   const d = S.diary.find(x => x.date === date);
   if(!d) return;
@@ -1139,7 +1116,6 @@ function openEditDiaryModal(date){
     <div class="modal-actions" style="margin-top:16px"><button class="btn" onclick="saveEditDiary(${d.date})">Сохранить</button><button class="btn ghost" onclick="closeModal()">Отмена</button></div>`;
   document.getElementById('modalOverlay').classList.add('on');
 }
-
 window.saveEditDiary = (date) => {
   const d = S.diary.find(x => x.date === date);
   if(!d) return;
@@ -1149,6 +1125,7 @@ window.saveEditDiary = (date) => {
   save(); closeModal(); renderReflectionDiary();
 };
 
+// ===== ДИАГНОСТИКА =====
 function renderDiag() {
   const sub = curSub.diag || 'tests';
   if(!hasAccess('diag')) {
@@ -1165,11 +1142,24 @@ function renderDiag() {
 function renderTests() {
   const c = document.getElementById('diagTests');
   const hero = `<div class="tips-hero"><div class="th-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div><h3>Тесты</h3><p>Честный взгляд на своё состояние</p></div><button class="help-btn dark" onclick="showOnb('tests')">?</button></div>`;
+  
   const lastBurnout = S.testResults && S.testResults.burnout;
-  const lastInfo = lastBurnout ? (() => {
+  const lastHormone = S.testResults && S.testResults.hormone;
+  const lastResource = S.testResults && S.testResults.resource;
+  
+  let lastInfo = '';
+  if (lastBurnout) {
     const l = BURNOUT_LEVELS.find(x => lastBurnout.score <= x.max);
-    return `<div style="font-size:var(--font-caption);color:var(--ink-soft);margin-top:6px">Последний результат: <b style="color:${l.color}">${l.label}</b> · ${new Date(lastBurnout.date).toLocaleDateString('ru-RU')}</div>`;
-  })() : '';
+    lastInfo += `<div style="font-size:var(--font-caption);color:var(--ink-soft);margin-top:6px">Выгорание: <b style="color:${l.color}">${l.label}</b> · ${new Date(lastBurnout.date).toLocaleDateString('ru-RU')}</div>`;
+  }
+  if (lastHormone) {
+    lastInfo += `<div style="font-size:var(--font-caption);color:var(--ink-soft);margin-top:4px">Гормон: <b style="color:#4a9a8a">${lastHormone.label}</b> · ${new Date(lastHormone.date).toLocaleDateString('ru-RU')}</div>`;
+  }
+  if (lastResource) {
+    const l = RESOURCE_LEVELS.find(x => lastResource.score <= x.max);
+    lastInfo += `<div style="font-size:var(--font-caption);color:var(--ink-soft);margin-top:4px">Ресурс: <b style="color:${l.color}">${l.label}</b> · ${new Date(lastResource.date).toLocaleDateString('ru-RU')}</div>`;
+  }
+  
   const locked = !canView({isFree:false});
   c.innerHTML = hero + `
     <div class="test-card" onclick="startTest('burnout')">
@@ -1196,13 +1186,7 @@ function renderTests() {
 }
 
 function startTest(testId) {
-  if(testId !== 'burnout') {
-    if(!canView({isFree:false})) { showPaywallModal('diag'); return; }
-    document.getElementById('guideTopTitle').textContent = 'Тест';
-    document.getElementById('guideBody').innerHTML = `<div class="card empty" style="margin-top:20px"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><h3>Тест готовится</h3><p>Этот тест скоро появится. А пока пройди «Тест на выгорание» — он бесплатный.</p><button class="btn" style="margin-top:14px" onclick="startTest('burnout')">Пройти тест на выгорание</button></div>`;
-    document.getElementById('guideOverlay').classList.add('on');
-    return;
-  }
+  if(!canView({isFree:false}) && testId !== 'burnout') { showPaywallModal('diag'); return; }
   currentTest = testId;
   currentQuestion = 0;
   testAnswers = [];
@@ -1210,11 +1194,17 @@ function startTest(testId) {
 }
 
 function renderTestQuestion() {
-  const q = BURNOUT_QUESTIONS[currentQuestion];
-  const total = BURNOUT_QUESTIONS.length;
+  let q, total;
+  if (currentTest === 'burnout') { q = BURNOUT_QUESTIONS[currentQuestion]; total = BURNOUT_QUESTIONS.length; }
+  else if (currentTest === 'hormone') { q = HORMONE_QUESTIONS[currentQuestion]; total = HORMONE_QUESTIONS.length; }
+  else if (currentTest === 'resource') { q = RESOURCE_QUESTIONS[currentQuestion]; total = RESOURCE_QUESTIONS.length; }
+  
   const pct = ((currentQuestion) / total) * 100;
   const selected = testAnswers[currentQuestion];
-  document.getElementById('guideTopTitle').textContent = 'Тест';
+  
+  const testTitles = { burnout: 'Тест на выгорание', hormone: 'Тест на гормон', resource: 'Тест на ресурс' };
+  document.getElementById('guideTopTitle').textContent = testTitles[currentTest] || 'Тест';
+  
   document.getElementById('guideBody').innerHTML = `
     <div class="test-screen">
       <div class="test-progress"><div class="test-progress-fill" style="width:${pct}%"></div></div>
@@ -1235,22 +1225,62 @@ function renderTestQuestion() {
 function answerQuestion(i) { testAnswers[currentQuestion] = i; renderTestQuestion(); }
 function nextQuestion() {
   if(testAnswers[currentQuestion] === undefined) return;
-  if(currentQuestion < BURNOUT_QUESTIONS.length - 1) { currentQuestion++; renderTestQuestion(); }
+  if(currentQuestion < (currentTest === 'burnout' ? BURNOUT_QUESTIONS.length : currentTest === 'hormone' ? HORMONE_QUESTIONS.length : RESOURCE_QUESTIONS.length) - 1) { currentQuestion++; renderTestQuestion(); }
   else { finishTest(); }
 }
 function prevQuestion() { if(currentQuestion > 0) { currentQuestion--; renderTestQuestion(); } }
 
 function finishTest() {
-  let score = 0;
-  testAnswers.forEach((a, i) => { score += BURNOUT_QUESTIONS[i].opts[a].s; });
-  const level = BURNOUT_LEVELS.find(l => score <= l.max);
-  if(!S.testResults) S.testResults = {};
-  S.testResults.burnout = { score, date: Date.now(), level: level.label };
-  save();
-  renderTestResult(score, level);
+  if (currentTest === 'burnout') {
+    let score = 0;
+    testAnswers.forEach((a, i) => { score += BURNOUT_QUESTIONS[i].opts[a].s; });
+    const level = BURNOUT_LEVELS.find(l => score <= l.max);
+    if(!S.testResults) S.testResults = {};
+    S.testResults.burnout = { score, date: Date.now(), level: level.label };
+    save();
+    renderBurnoutResult(score, level);
+  } else if (currentTest === 'hormone') {
+    const totals = { dopamine:0, serotonin:0, oxytocin:0, cortisol:0, adrenaline:0 };
+    testAnswers.forEach((a, i) => {
+      const scores = HORMONE_QUESTIONS[i].opts[a].scores;
+      Object.keys(scores).forEach(k => { totals[k] += scores[k]; });
+    });
+    const dominant = Object.entries(totals).sort((a,b) => b[1]-a[1])[0][0];
+    const result = HORMONE_RESULTS.find(r => r.hormone === dominant);
+    if(!S.testResults) S.testResults = {};
+    S.testResults.hormone = { dominant, scores: totals, date: Date.now(), label: result.label };
+    save();
+    renderHormoneResult(result, totals);
+  } else if (currentTest === 'resource') {
+    let score = 0;
+    testAnswers.forEach((a, i) => { score += RESOURCE_QUESTIONS[i].opts[a].s; });
+    const level = RESOURCE_LEVELS.find(l => score <= l.max);
+    if(!S.testResults) S.testResults = {};
+    S.testResults.resource = { score, date: Date.now(), level: level.label };
+    save();
+    renderResourceResult(score, level);
+  }
 }
 
-function renderTestResult(score, level) {
+function renderTestHistoryBlock() {
+  const titles = { burnout: 'Выгорание', hormone: 'Гормон', resource: 'Ресурс' };
+  return Object.keys(S.testResults || {}).map(k => {
+    const r = S.testResults[k];
+    let scoreText = '';
+    if (k === 'burnout') {
+      const l = BURNOUT_LEVELS.find(x => r.score <= x.max);
+      scoreText = `${r.score}/30 · ${l.label}`;
+    } else if (k === 'hormone') {
+      scoreText = r.label;
+    } else if (k === 'resource') {
+      const l = RESOURCE_LEVELS.find(x => r.score <= x.max);
+      scoreText = `${r.score}/24 · ${l.label}`;
+    }
+    return `<div class="test-history-item"><span>${titles[k] || k} · ${new Date(r.date).toLocaleDateString('ru-RU')}</span><span class="score">${scoreText}</span></div>`;
+  }).join('');
+}
+
+function renderBurnoutResult(score, level) {
   document.getElementById('guideBody').innerHTML = `
     <div class="test-result">
       <div class="test-result-icon" style="background:${level.color}22;color:${level.color}">${level.emoji}</div>
@@ -1263,14 +1293,73 @@ function renderTestResult(score, level) {
       </div>
       <div class="test-history">
         <h4>История тестов</h4>
-        ${Object.keys(S.testResults || {}).map(k => {
-          const r = S.testResults[k];
-          const l = BURNOUT_LEVELS.find(x => r.score <= x.max);
-          return `<div class="test-history-item"><span>${k === 'burnout' ? 'Выгорание' : k} · ${new Date(r.date).toLocaleDateString('ru-RU')}</span><span class="score" style="color:${l.color}">${r.score}/30 · ${l.label}</span></div>`;
-        }).join('')}
+        ${renderTestHistoryBlock()}
       </div>
       <div class="modal-actions" style="margin-top:16px">
         <button class="btn" onclick="startTest('burnout')">Пройти ещё раз</button>
+        <button class="btn ghost" onclick="closeGuide()">Закрыть</button>
+      </div>
+    </div>`;
+  document.getElementById('guideOverlay').scrollTop = 0;
+}
+
+function renderHormoneResult(result, totals) {
+  const maxPossible = 15;
+  document.getElementById('guideBody').innerHTML = `
+    <div class="test-result">
+      <div class="test-result-icon" style="background:${result.color}22;color:${result.color}">${result.emoji}</div>
+      <div class="test-result-level" style="color:${result.color}">${result.label}</div>
+      <div class="test-result-score">Доминирующий гормон</div>
+      <div class="test-result-desc">${result.desc}</div>
+      <div class="test-result-tips">
+        <h4>Распределение гормонов</h4>
+        <div style="margin-bottom:12px">
+          ${Object.entries(totals).map(([k, v]) => {
+            const pct = Math.round((v / maxPossible) * 100);
+            const info = HORMONE_RESULTS.find(r => r.hormone === k);
+            return `<div style="margin-bottom:6px">
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px">
+                <span>${info.emoji} ${info.label}</span>
+                <span style="color:${info.color};font-weight:600">${v} балл.</span>
+              </div>
+              <div style="height:6px;background:var(--line);border-radius:99px;overflow:hidden">
+                <div style="height:100%;width:${pct}%;background:${info.color};border-radius:99px"></div>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+        <h4>Что поможет сейчас</h4>
+        <ul>${result.tips.map(t => `<li>${t}</li>`).join('')}</ul>
+      </div>
+      <div class="test-history">
+        <h4>История тестов</h4>
+        ${renderTestHistoryBlock()}
+      </div>
+      <div class="modal-actions" style="margin-top:16px">
+        <button class="btn" onclick="startTest('hormone')">Пройти ещё раз</button>
+        <button class="btn ghost" onclick="closeGuide()">Закрыть</button>
+      </div>
+    </div>`;
+  document.getElementById('guideOverlay').scrollTop = 0;
+}
+
+function renderResourceResult(score, level) {
+  document.getElementById('guideBody').innerHTML = `
+    <div class="test-result">
+      <div class="test-result-icon" style="background:${level.color}22;color:${level.color}">${level.emoji}</div>
+      <div class="test-result-level" style="color:${level.color}">${level.label}</div>
+      <div class="test-result-score">${score} из 24 баллов</div>
+      <div class="test-result-desc">${level.desc}</div>
+      <div class="test-result-tips">
+        <h4>Что поможет сейчас</h4>
+        <ul>${level.tips.map(t => `<li>${t}</li>`).join('')}</ul>
+      </div>
+      <div class="test-history">
+        <h4>История тестов</h4>
+        ${renderTestHistoryBlock()}
+      </div>
+      <div class="modal-actions" style="margin-top:16px">
+        <button class="btn" onclick="startTest('resource')">Пройти ещё раз</button>
         <button class="btn ghost" onclick="closeGuide()">Закрыть</button>
       </div>
     </div>`;
@@ -1304,6 +1393,7 @@ function showPaywall(feature, title, description) {
     </div>`;
 }
 
+// ===== БАЗА =====
 function renderBase() {
   const sub = curSub.base || 'guides';
   if(sub === 'guides') renderGuides();
@@ -1384,9 +1474,7 @@ function openGuide(id) {
   document.getElementById('guideOverlay').classList.add('on');
   document.getElementById('guideOverlay').scrollTop = 0;
 }
-
 function closeGuide() { document.getElementById('guideOverlay').classList.remove('on'); currentQuest = null; currentTest = null; }
-
 function toggleGuideCheck(key, guideId) {
   if(!S.guideProgress) S.guideProgress = {};
   S.guideProgress[key] = !S.guideProgress[key];
@@ -1429,9 +1517,7 @@ function renderTips() {
     ${cardsHtml}`;
   container.querySelectorAll('.tip-filter').forEach(b => { b.onclick = () => { tipFilter = b.dataset.tf; tipOpen = null; renderTips(); }; });
 }
-
 function toggleTip(id) { tipOpen = tipOpen === id ? null : id; renderTips(); }
-
 function addTipToHabit(id) {
   const t = TIPS.find(x => x.id === id);
   if(!t) return;
@@ -1452,7 +1538,6 @@ function showMentor(){
   else msg='В работе';
   const m=document.getElementById('modalContent');m.innerHTML=`<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">✕</button><h3>Совет наставника</h3><p style="font-size:14px;line-height:1.6;color:var(--ink-soft);margin-bottom:16px">${msg}</p><p class="hint" style="margin-bottom:16px">Подсказка, не приказ. Руль — у тебя.</p><button class="btn ghost" onclick="closeModal()">Понятно</button>`;document.getElementById('modalOverlay').classList.add('on');
 }
-
 function closeModal(){document.getElementById('modalOverlay').classList.remove('on');}
 
 // ===== ПРОФИЛЬ =====
@@ -1461,15 +1546,12 @@ function renderMe(){
   updateAvatar(); updateProfileEmail(); updatePlanInfo();
   renderProfileTariffInfo();
 }
-
 function updateAvatar(){
   const name = (S.name || 'Я').trim();
   const initial = name.charAt(0).toUpperCase() || 'М';
   document.getElementById('profileAvatar').textContent = initial;
 }
-
 function updateProfileEmail(){ document.getElementById('profileEmail').textContent = userEmail || '—'; }
-
 function updatePlanInfo() {
   const planInfo = document.getElementById('planInfo');
   const planNames = { free: 'Free', pro: 'PRO', premium: 'Premium' };
@@ -1494,13 +1576,11 @@ function updatePlanInfo() {
         'Максимальный доступ ко всем разделам.'}
     </div>`;
 }
-
 document.getElementById('saveMe').onclick = () => {
   S.name = document.getElementById('inName').value.trim() || 'Моя карта';
   save(); updateAvatar(); alert('Сохранено');
 };
 
-// ===== ИНФОРМАЦИЯ О ТАРИФЕ В ПРОФИЛЕ (СИНХРОННО, из S) =====
 function renderProfileTariffInfo() {
   const container = document.getElementById('profileTariffInfo');
   if (!container) return;
@@ -1596,7 +1676,6 @@ function openPasswordModal(){
   m.innerHTML = `<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">✕</button><h3>Сменить пароль</h3><p class="hint" style="margin-bottom:14px">Введи текущий пароль и новый (минимум 6 символов).</p><label class="hint">Текущий пароль</label><input id="oldPass" type="password" style="margin:6px 0 10px"><label class="hint">Новый пароль</label><input id="newPass" type="password" style="margin:6px 0 10px"><div id="passStatus" class="hint" style="margin-bottom:10px"></div><button class="btn" onclick="doChangePassword()">Сменить пароль</button>`;
   document.getElementById('modalOverlay').classList.add('on');
 }
-
 async function doChangePassword(){
   const oldP = document.getElementById('oldPass').value;
   const newP = document.getElementById('newPass').value;
@@ -1614,13 +1693,11 @@ async function doChangePassword(){
     status.textContent = 'Ошибка: ' + (err.code==='auth/wrong-password' ? 'Неверный текущий пароль' : err.code==='auth/invalid-credential' ? 'Неверный пароль' : err.message);
   }
 }
-
 function openDeleteModal(){
   const m = document.getElementById('modalContent');
   m.innerHTML = `<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">✕</button><h3>Удалить аккаунт</h3><p class="hint" style="margin-bottom:14px">Это действие необратимо. Будут удалены:</p><ul style="font-size:13px;color:var(--ink-soft);margin:0 0 14px 20px;line-height:1.6"><li>Все данные в облаке (действия, цели, дневник)</li><li>Аккаунт ${userEmail || ''}</li></ul><p class="hint" style="margin-bottom:14px">Для подтверждения введи пароль:</p><input id="delPass" type="password" placeholder="Пароль" style="margin-bottom:10px"><div id="delStatus" class="hint" style="margin-bottom:10px"></div><button class="btn" style="background:#c47a5a" onclick="doDeleteAccount()">Удалить навсегда</button>`;
   document.getElementById('modalOverlay').classList.add('on');
 }
-
 async function doDeleteAccount(){
   const pass = document.getElementById('delPass').value;
   const status = document.getElementById('delStatus');
@@ -1642,7 +1719,6 @@ async function doDeleteAccount(){
     status.textContent = 'Ошибка: ' + msg;
   }
 }
-
 async function doLogout(){
   if(!confirm('Выйти из аккаунта? Данные останутся в облаке.')) return;
   await window.firebaseSignOut(window.firebaseAuth);
@@ -1652,7 +1728,6 @@ function setAuthStatus(text, type){
   const el = document.getElementById('authStatus');
   el.textContent = text; el.className = 'auth-status' + (type ? ' ' + type : '');
 }
-
 document.getElementById('authSignInBtn').onclick = async () => {
   const email = document.getElementById('authEmail').value.trim();
   const password = document.getElementById('authPassword').value;
@@ -1661,7 +1736,6 @@ document.getElementById('authSignInBtn').onclick = async () => {
   try { await window.firebaseSignInEmail(window.firebaseAuth, email, password); setAuthStatus('Вход выполнен','success'); }
   catch(err){ setAuthStatus('Ошибка: ' + (err.code === 'auth/user-not-found' ? 'Пользователь не найден. Проверь email.' : err.code === 'auth/wrong-password' ? 'Неверный пароль.' : err.code === 'auth/invalid-credential' ? 'Неверный email или пароль.' : err.message),'error'); }
 };
-
 document.getElementById('authSignUpBtn').onclick = async () => {
   const email = document.getElementById('authEmail').value.trim();
   const password = document.getElementById('authPassword').value;
@@ -1675,13 +1749,13 @@ document.getElementById('authSignUpBtn').onclick = async () => {
   catch(err){ setAuthStatus('Ошибка: ' + (err.code === 'auth/email-already-in-use' ? 'Email уже зарегистрирован. Войди.' : err.message),'error'); }
 };
 
+// ===== ОНБОРДИНГ =====
 function showOnb(key){
   currentOnbKey = key || 'wheel';
   onbStep = 0;
   renderOnbStep();
   document.getElementById('onbOverlay').classList.add('on');
 }
-
 function renderOnbStep(){
   const steps = ONBOARDS[currentOnbKey] || ONBOARDS.wheel;
   const s = steps[onbStep];
@@ -1691,7 +1765,6 @@ function renderOnbStep(){
   document.getElementById('onbDots').innerHTML = steps.map((_,i)=>`<span class="${i===onbStep?'on':''}"></span>`).join('');
   document.getElementById('onbNext').textContent = onbStep===steps.length-1?'Понятно →':'Далее →';
 }
-
 document.getElementById('onbNext').onclick=()=>{
   const steps = ONBOARDS[currentOnbKey] || ONBOARDS.wheel;
   if(onbStep<steps.length-1){onbStep++;renderOnbStep();}
@@ -1700,7 +1773,6 @@ document.getElementById('onbNext').onclick=()=>{
     S.onbDone[currentOnbKey] = true; save(); closeOnb();
   }
 };
-
 function closeOnb(){document.getElementById('onbOverlay').classList.remove('on');}
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>go(t.dataset.t));
 

@@ -665,7 +665,7 @@ textarea{min-height:70px;resize:vertical}
         <div class="profile-link" onclick="openPasswordModal()">Сменить пароль <span class="arrow">›</span></div>
         <div class="profile-link danger" onclick="openDeleteModal()">Удалить аккаунт <span class="arrow">›</span></div>
         <div class="profile-link" onclick="doLogout()">Выйти из аккаунта <span class="arrow">›</span></div>
-        <div class="app-footer">v3.8 · Карта жизни</div>
+        <div class="app-footer">v3.9 · Карта жизни</div>
       </div>
     </div>
   </section>
@@ -693,7 +693,7 @@ textarea{min-height:70px;resize:vertical}
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, EmailAuthProvider, updatePassword } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, EmailAuthProvider, updatePassword, reauthenticateWithCredential } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
   import { getFirestore, doc, setDoc, getDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
   const firebaseConfig = {
     apiKey: "AIzaSyA-xICLCYx5XQrau4FcAkPY6R3R1sD2OFI",
@@ -718,6 +718,7 @@ textarea{min-height:70px;resize:vertical}
   window.firebaseSignOut = signOut;
   window.firebaseEmailCred = EmailAuthProvider;
   window.firebaseUpdatePassword = updatePassword;
+  window.firebaseReauthenticate = reauthenticateWithCredential;
   console.log('Firebase initialized');
   window.firebaseReady = true;
   if (typeof window.onFirebaseReady === 'function') window.onFirebaseReady();
@@ -1138,7 +1139,7 @@ let currentTest = null;
 let currentQuestion = 0;
 let testAnswers = [];
 
-const KEY='space_v79';
+const KEY='space_v80';
 let activeFilter='all';
 let onbStep=0;
 let currentOnbKey='wheel';
@@ -1176,22 +1177,17 @@ function canViewPremium(item) {
   return userPlan === 'premium';
 }
 
-// ===== АВТО-СБРОС ТАРИФА ПРИ ИСТЕЧЕНИИ СРОКА =====
 async function checkPlanExpiry() {
   if (!userPlan || userPlan === 'free') return;
   if (!userId) return;
   const expiresAt = S.planExpiresAt;
   if (!expiresAt) return;
-
   const exp = new Date(expiresAt).getTime();
   if (isNaN(exp) || exp > Date.now()) return;
-
   const oldPlan = userPlan;
   const now = new Date().toISOString();
-
   userPlan = 'free';
   S.planExpiresAt = null;
-
   if (window.firebaseDb && window.firebaseDoc) {
     try {
       const ref = window.firebaseDoc(window.firebaseDb, 'users', userId);
@@ -1200,29 +1196,18 @@ async function checkPlanExpiry() {
         const d = snap.data() || {};
         const history = d.planHistory || [];
         history.push({
-          from: oldPlan,
-          to: 'free',
-          date: now,
+          from: oldPlan, to: 'free', date: now,
           changedBy: 'system',
           note: 'Автоматический сброс: срок действия тарифа истёк',
           expiresAt: null
         });
         await window.firebaseSetDoc(ref, {
-          plan: 'free',
-          planExpiresAt: null,
-          planHistory: history,
-          updatedAt: Date.now()
+          plan: 'free', planExpiresAt: null, planHistory: history, updatedAt: Date.now()
         }, { merge: true });
       }
-    } catch(err) {
-      console.error('Auto-reset error:', err);
-    }
+    } catch(err) { console.error('Auto-reset error:', err); }
   }
-
-  save();
-  updateTabLocks();
-  show();
-  showPlanExpiredToast(oldPlan);
+  save(); updateTabLocks(); show(); showPlanExpiredToast(oldPlan);
 }
 
 function showPlanExpiredToast(oldPlan) {
@@ -1475,7 +1460,6 @@ function save(){
     saveDebounce = setTimeout(() => {
       S.updatedAt = Date.now();
       const payload = { data: S, updatedAt: S.updatedAt, email: userEmail, plan: userPlan };
-      // { merge: true } — не затирает createdAt, lastSignInAt, planHistory, planExpiresAt
       window.firebaseSetDoc(window.firebaseDoc(window.firebaseDb, 'users', userId), payload, { merge: true })
         .then(()=>{})
         .catch((err)=>console.error('Firebase save error:', err));
@@ -2645,6 +2629,8 @@ document.getElementById('saveMe').onclick = () => {
   S.name = document.getElementById('inName').value.trim() || 'Моя карта';
   save(); updateAvatar(); alert('Сохранено');
 };
+
+// ===== СМЕНА ПАРОЛЯ (исправлено: reauthenticateWithCredential как функция) =====
 function openPasswordModal(){
   const m = document.getElementById('modalContent');
   m.innerHTML = `<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">✕</button><h3>Сменить пароль</h3><p class="hint" style="margin-bottom:14px">Введи текущий пароль и новый (минимум 6 символов).</p><label class="hint">Текущий пароль</label><input id="oldPass" type="password" style="margin:6px 0 10px"><label class="hint">Новый пароль</label><input id="newPass" type="password" style="margin:6px 0 10px"><div id="passStatus" class="hint" style="margin-bottom:10px"></div><button class="btn" onclick="doChangePassword()">Сменить пароль</button>`;
@@ -2660,13 +2646,16 @@ async function doChangePassword(){
   try {
     const user = window.firebaseAuth.currentUser;
     const cred = window.firebaseEmailCred.credential(userEmail, oldP);
-    await user.reauthenticateWithCredential(cred);
+    // ИСПРАВЛЕНО: в Firebase v10 modular SDK reauthenticateWithCredential — это отдельная функция
+    await window.firebaseReauthenticate(user, cred);
     await window.firebaseUpdatePassword(user, newP);
     status.textContent='Пароль изменён ✓'; setTimeout(closeModal, 1200);
   } catch(err){
     status.textContent = 'Ошибка: ' + (err.code==='auth/wrong-password' ? 'Неверный текущий пароль' : err.code==='auth/invalid-credential' ? 'Неверный пароль' : err.message);
   }
 }
+
+// ===== УДАЛЕНИЕ АККАУНТА (исправлено: reauthenticateWithCredential как функция) =====
 function openDeleteModal(){
   const m = document.getElementById('modalContent');
   m.innerHTML = `<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">✕</button><h3>Удалить аккаунт</h3><p class="hint" style="margin-bottom:14px">Это действие необратимо. Будут удалены:</p><ul style="font-size:13px;color:var(--ink-soft);margin:0 0 14px 20px;line-height:1.6"><li>Все данные в облаке (действия, цели, дневник)</li><li>Аккаунт ${userEmail || ''}</li></ul><p class="hint" style="margin-bottom:14px">Для подтверждения введи пароль:</p><input id="delPass" type="password" placeholder="Пароль" style="margin-bottom:10px"><div id="delStatus" class="hint" style="margin-bottom:10px"></div><button class="btn" style="background:#c47a5a" onclick="doDeleteAccount()">Удалить навсегда</button>`;
@@ -2680,12 +2669,20 @@ async function doDeleteAccount(){
   try {
     const user = window.firebaseAuth.currentUser;
     const cred = window.firebaseEmailCred.credential(userEmail, pass);
-    await user.reauthenticateWithCredential(cred);
+    // ИСПРАВЛЕНО: вызываем как функцию, а не как метод объекта user
+    await window.firebaseReauthenticate(user, cred);
+    // Удаляем документ из Firestore
     await window.firebaseDeleteDoc(window.firebaseDoc(window.firebaseDb, 'users', userId));
+    // Удаляем аккаунт из Firebase Auth
     await user.delete();
     status.textContent='Аккаунт удалён'; setTimeout(() => { closeModal(); location.reload(); }, 1500);
   } catch(err){
-    status.textContent = 'Ошибка: ' + (err.code==='auth/wrong-password' ? 'Неверный пароль' : err.code==='auth/requires-recent-login' ? 'Выйди и войди заново, потом повтори' : err.message);
+    let msg = err.message;
+    if(err.code === 'auth/wrong-password') msg = 'Неверный пароль';
+    else if(err.code === 'auth/invalid-credential') msg = 'Неверный пароль';
+    else if(err.code === 'auth/requires-recent-login') msg = 'Выйди и войди заново, потом повтори удаление';
+    else if(err.code === 'auth/credential-in-use') msg = 'Этот аккаунт привязан к другому способу входа';
+    status.textContent = 'Ошибка: ' + msg;
   }
 }
 async function doLogout(){
@@ -2711,7 +2708,6 @@ document.getElementById('authSignUpBtn').onclick = async () => {
   if(password.length < 6){setAuthStatus('Пароль минимум 6 символов','error');return;}
   setAuthStatus('Регистрация…','');
   try {
-    // Cloud Function / авто-синхронизация при входе запишет createdAt из Auth metadata
     await window.firebaseCreateUser(window.firebaseAuth, email, password);
     setAuthStatus('Аккаунт создан','success');
   }

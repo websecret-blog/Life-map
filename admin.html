@@ -47,7 +47,6 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
 .filter-row{display:flex;gap:6px;flex-wrap:wrap}
 .filter-row button{flex:1;min-width:70px}
 .empty{text-align:center;padding:30px 20px;color:#a89f95;font-size:14px}
-/* Модалка */
 .modal-overlay{position:fixed;inset:0;background:rgba(42,37,32,.5);z-index:100;display:none;align-items:flex-end;justify-content:center;padding:0;padding-bottom:env(safe-area-inset-bottom,0px);backdrop-filter:blur(4px)}
 .modal-overlay.on{display:flex}
 .modal{background:#fdfbf7;border-radius:20px 20px 0 0;padding:24px 20px 32px;max-width:560px;width:100%;max-height:85vh;overflow-y:auto;position:relative;border-top:1px solid #e4ddd3;animation:slideUp .3s}
@@ -66,6 +65,19 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
 .modal-actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
 .modal-actions button{flex:1;min-width:120px}
 .section-title{font-size:11px;font-weight:600;color:#7a7068;text-transform:uppercase;letter-spacing:.08em;margin:16px 0 8px}
+
+/* === ИСТОРИЯ ТАРИФОВ === */
+.history-timeline{position:relative;padding-left:20px;margin-top:8px}
+.history-timeline::before{content:'';position:absolute;left:6px;top:8px;bottom:8px;width:2px;background:#e4ddd3}
+.history-item{position:relative;margin-bottom:14px;padding-bottom:2px}
+.history-item::before{content:'';position:absolute;left:-18px;top:5px;width:10px;height:10px;border-radius:50%;background:#8a7a5a;border:2px solid #fdfbf7;box-shadow:0 0 0 1px #e4ddd3}
+.history-item.first::before{background:#d4a843}
+.history-date{font-size:11px;color:#a89f95;margin-bottom:3px;font-family:monospace}
+.history-change{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}
+.history-change .arrow{color:#a89f95;font-size:12px}
+.history-note{font-size:12px;color:#7a7068;margin-top:4px;font-style:italic}
+.history-by{font-size:10px;color:#a89f95;margin-top:2px}
+.history-empty{text-align:center;padding:20px;color:#a89f95;font-size:13px;font-style:italic}
 </style>
 </head>
 <body>
@@ -125,7 +137,7 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
   try {
     const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
     const { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js");
-    const { getFirestore, collection, getDocs, doc, updateDoc, deleteDoc } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+    const { getFirestore, collection, getDocs, doc, updateDoc, deleteDoc, getDoc } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
 
     const firebaseConfig = {
       apiKey: "AIzaSyA-xICLCYx5XQrau4FcAkPY6R3R1sD2OFI",
@@ -155,13 +167,17 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
     let allUsers = [];
     let currentFilter = 'all';
     let currentSearch = '';
+    let adminEmail = '';
 
     function showLogin(){ loginSection.classList.remove('hidden'); adminSection.classList.add('hidden'); }
     function showAdmin(){ loginSection.classList.add('hidden'); adminSection.classList.remove('hidden'); loadUsers(); }
     function showErr(t){ errEl.textContent = t; errEl.classList.remove('hidden'); }
 
     onAuthStateChanged(auth, (user) => {
-      if(user && user.uid === ADMIN_UID){ showAdmin(); }
+      if(user && user.uid === ADMIN_UID){
+        adminEmail = user.email || 'admin';
+        showAdmin();
+      }
       else if(user){ showLogin(); showErr('Вы вошли как ' + user.email + ', но это не админский аккаунт.'); }
       else { showLogin(); }
     });
@@ -213,6 +229,7 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
             id: d.id,
             email: x.email || '—',
             plan: x.plan || 'free',
+            planHistory: x.planHistory || [],
             updatedAt: x.updatedAt || 0,
             createdAt: x.createdAt || x.updatedAt || 0,
             data: x.data || {}
@@ -237,7 +254,6 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
       const list = document.getElementById('userList');
       const users = getFilteredUsers();
 
-      // Обновляем статистику (всегда по всем пользователям, не по фильтру)
       document.getElementById('totalUsers').textContent = allUsers.length;
       document.getElementById('freeUsers').textContent = allUsers.filter(u=>u.plan==='free').length;
       document.getElementById('proUsers').textContent = allUsers.filter(u=>u.plan==='pro'||u.plan==='premium').length;
@@ -262,13 +278,11 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
         </div>
       `).join('');
 
-      // Клик по строке — открыть детали
       list.querySelectorAll('.user-item').forEach(item => {
         item.addEventListener('click', () => openUserDetails(item.dataset.id));
       });
-      // Кнопки смены тарифа
       list.querySelectorAll('button.small[data-plan]').forEach(b => {
-        b.addEventListener('click', () => changePlan(b.dataset.id, b.dataset.plan));
+        b.addEventListener('click', () => changePlanWithHistory(b.dataset.id, b.dataset.plan));
       });
     }
 
@@ -286,6 +300,25 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
 
       const createdStr = u.createdAt ? new Date(u.createdAt).toLocaleString('ru-RU') : '—';
       const updatedStr = u.updatedAt ? new Date(u.updatedAt).toLocaleString('ru-RU') : '—';
+
+      const history = u.planHistory || [];
+      const historyHtml = history.length === 0
+        ? '<div class="history-empty">История изменений пуста</div>'
+        : `<div class="history-timeline">${history.slice().reverse().map((h, i) => {
+            const dateStr = h.date ? new Date(h.date).toLocaleString('ru-RU') : '—';
+            const isFirst = i === history.length - 1;
+            return `
+              <div class="history-item ${isFirst ? 'first' : ''}">
+                <div class="history-date">${dateStr}</div>
+                <div class="history-change">
+                  <span class="badge ${h.from}">${(h.from||'—').toUpperCase()}</span>
+                  <span class="arrow">→</span>
+                  <span class="badge ${h.to}">${(h.to||'—').toUpperCase()}</span>
+                </div>
+                ${h.note ? `<div class="history-note">«${h.note}»</div>` : ''}
+                <div class="history-by">Изменил: ${h.changedBy || '—'}</div>
+              </div>`;
+          }).join('')}</div>`;
 
       const body = document.getElementById('modalBody');
       body.innerHTML = `
@@ -316,9 +349,12 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
           <div class="mini-stat"><div class="n">${rewardsCount}</div><div class="l">Наград</div></div>
         </div>
 
+        <div class="section-title">История тарифов</div>
+        ${historyHtml}
+
         <div class="section-title">Сменить тариф</div>
         <div class="modal-actions" style="margin-top:0">
-          <button class="ghost ${u.plan==='free'?'':''}" onclick="changePlanFromModal('${u.id}','free')">Free</button>
+          <button class="ghost" onclick="changePlanFromModal('${u.id}','free')">Free</button>
           <button class="ghost" onclick="changePlanFromModal('${u.id}','pro')">PRO</button>
           <button class="ghost" onclick="changePlanFromModal('${u.id}','premium')">Premium</button>
         </div>
@@ -330,16 +366,69 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
       document.getElementById('modalOverlay').classList.add('on');
     }
 
-    window.changePlanFromModal = async (userId, newPlan) => {
-      if(!confirm('Сменить тариф на ' + newPlan.toUpperCase() + '?')) return;
+    // === СМЕНА ТАРИФА С ЗАПИСЬЮ В ИСТОРИЮ ===
+    async function changePlanWithHistory(userId, newPlan, note = '') {
+      const userRef = doc(db, 'users', userId);
       try {
-        await updateDoc(doc(db, 'users', userId), { plan: newPlan });
-        await loadUsers();
-        openUserDetails(userId); // обновить модалку
-      } catch(err){
+        const snap = await getDoc(userRef);
+        if (!snap.exists()) {
+          alert('Пользователь не найден');
+          return;
+        }
+        const userData = snap.data();
+        const oldPlan = userData.plan || 'free';
+
+        if (oldPlan === newPlan) {
+          alert('Тариф уже ' + newPlan.toUpperCase());
+          return;
+        }
+
+        if (!note) {
+          note = prompt(`Смена тарифа: ${oldPlan.toUpperCase()} → ${newPlan.toUpperCase()}\n\nКомментарий (необязательно):`, '') || '';
+        }
+
+        const historyEntry = {
+          from: oldPlan,
+          to: newPlan,
+          date: new Date().toISOString(),
+          changedBy: adminEmail || 'admin',
+          note: note.trim()
+        };
+
+        const planHistory = userData.planHistory || [];
+        planHistory.push(historyEntry);
+
+        await updateDoc(userRef, {
+          plan: newPlan,
+          planHistory: planHistory,
+          updatedAt: Date.now()
+        });
+
+        // Обновляем локальный кэш
+        const u = allUsers.find(x => x.id === userId);
+        if (u) {
+          u.plan = newPlan;
+          u.planHistory = planHistory;
+          u.updatedAt = Date.now();
+        }
+
+        renderUsers();
+        if (document.getElementById('modalOverlay').classList.contains('on')) {
+          openUserDetails(userId);
+        }
+      } catch(err) {
         alert('Ошибка: ' + err.message);
       }
+    }
+
+    window.changePlanFromModal = (userId, newPlan) => {
+      changePlanWithHistory(userId, newPlan);
     };
+
+    // Старая функция оставлена для совместимости, но теперь тоже пишет в историю
+    async function changePlan(userId, newPlan) {
+      await changePlanWithHistory(userId, newPlan, 'Быстрая смена из списка');
+    }
 
     window.deleteUserData = async (userId, email) => {
       const msg = `Удалить ВСЕ данные пользователя ${email}?\n\nАккаунт в Authentication останется, но все данные (действия, цели, дневник) будут стёрты безвозвратно.`;
@@ -354,16 +443,6 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
         alert('Ошибка: ' + err.message);
       }
     };
-
-    async function changePlan(userId, newPlan){
-      if(!confirm('Сменить тариф на ' + newPlan.toUpperCase() + '?')) return;
-      try {
-        await updateDoc(doc(db, 'users', userId), { plan: newPlan });
-        await loadUsers();
-      } catch(err){
-        alert('Ошибка: ' + err.message);
-      }
-    }
 
     window.closeModal = () => {
       document.getElementById('modalOverlay').classList.remove('on');

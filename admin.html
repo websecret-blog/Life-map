@@ -68,6 +68,13 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
 .modal-actions button{flex:1;min-width:120px}
 .section-title{font-size:11px;font-weight:600;color:#7a7068;text-transform:uppercase;letter-spacing:.08em;margin:16px 0 8px}
 
+/* === ШАПКА ПРИЛОЖЕНИЯ === */
+.app-header{background:linear-gradient(135deg,#5a6b4f,#2d4a3e);color:#fff;border-radius:16px;padding:18px;margin-bottom:16px;display:flex;align-items:center;gap:14px}
+.app-header .logo{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.15);display:grid;place-items:center;flex-shrink:0}
+.app-header .logo svg{width:26px;height:26px;stroke:#fff;stroke-width:1.5}
+.app-header .title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;margin-bottom:2px}
+.app-header .subtitle{font-size:12px;opacity:.8}
+
 /* === ИСТОРИЯ ТАРИФОВ === */
 .history-timeline{position:relative;padding-left:20px;margin-top:8px}
 .history-timeline::before{content:'';position:absolute;left:6px;top:8px;bottom:8px;width:2px;background:#e4ddd3}
@@ -386,6 +393,20 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
 
       const body = document.getElementById('modalBody');
       body.innerHTML = `
+        <div class="app-header">
+          <div class="logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="12" cy="12" r="10"/>
+              <circle cx="12" cy="12" r="6"/>
+              <circle cx="12" cy="12" r="2"/>
+            </svg>
+          </div>
+          <div>
+            <div class="title">Карта жизни</div>
+            <div class="subtitle">Админ-панель · Управление тарифами</div>
+          </div>
+        </div>
+
         <h3>${u.email}</h3>
         <span class="badge ${u.plan}">${u.plan.toUpperCase()}</span>
         ${isExpired(u.planExpiresAt) ? '<span class="badge expired">ИСТЁК</span>' : ''}

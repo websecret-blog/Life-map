@@ -60,6 +60,7 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
 .detail-label{color:#7a7068}
 .detail-value{font-weight:500;text-align:right;word-break:break-all;max-width:60%}
 .detail-value.mono{font-family:monospace;font-size:11px;color:#8a7a5a}
+.detail-value.editable{cursor:pointer;border-bottom:1px dashed #8a7a5a;color:#8a7a5a}
 .mini-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
 .mini-stat{background:#f4efe8;border-radius:10px;padding:10px;text-align:center}
 .mini-stat .n{font-size:20px;font-weight:700;color:#8a7a5a}
@@ -67,11 +68,15 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
 .modal-actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
 .modal-actions button{flex:1;min-width:120px}
 .section-title{font-size:11px;font-weight:600;color:#7a7068;text-transform:uppercase;letter-spacing:.08em;margin:16px 0 8px}
+
+/* === ШАПКА ПРИЛОЖЕНИЯ === */
 .app-header{background:linear-gradient(135deg,#5a6b4f,#2d4a3e);color:#fff;border-radius:16px;padding:18px;margin-bottom:16px;display:flex;align-items:center;gap:14px}
 .app-header .logo{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.15);display:grid;place-items:center;flex-shrink:0}
 .app-header .logo svg{width:26px;height:26px;stroke:#fff;stroke-width:1.5}
 .app-header .title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;margin-bottom:2px}
 .app-header .subtitle{font-size:12px;opacity:.8}
+
+/* === ИСТОРИЯ ТАРИФОВ === */
 .history-timeline{position:relative;padding-left:20px;margin-top:8px}
 .history-timeline::before{content:'';position:absolute;left:6px;top:8px;bottom:8px;width:2px;background:#e4ddd3}
 .history-item{position:relative;margin-bottom:14px;padding-bottom:2px}
@@ -86,6 +91,8 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
 .history-exp.expired{color:#c47a5a;font-weight:500}
 .history-by{font-size:10px;color:#a89f95;margin-top:2px}
 .history-empty{text-align:center;padding:20px;color:#a89f95;font-size:13px;font-style:italic}
+
+/* === МОДАЛКА СРОКА ТАРИФА === */
 #planModalOverlay{z-index:110}
 .duration-options{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
 .duration-opt{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid #e4ddd3;border-radius:10px;cursor:pointer;font-size:14px;transition:.15s;background:#fff}
@@ -135,6 +142,7 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
   <button id="logoutBtn" class="ghost">Выйти</button>
 </div>
 
+<!-- Модалка деталей пользователя -->
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal" id="modalContent">
     <div class="modal-handle"></div>
@@ -143,6 +151,7 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
   </div>
 </div>
 
+<!-- Модалка смены тарифа со сроком -->
 <div class="modal-overlay" id="planModalOverlay">
   <div class="modal">
     <div class="modal-handle"></div>
@@ -254,6 +263,7 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
       });
     });
 
+    // === ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ===
     function isExpired(expiresAt) {
       if (!expiresAt) return false;
       const t = new Date(expiresAt).getTime();
@@ -411,7 +421,7 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
         </div>
         <div class="detail-row">
           <span class="detail-label">Регистрация</span>
-          <span class="detail-value">${createdStr}</span>
+          <span class="detail-value editable" style="color:${u.createdAt ? '#2a2520' : '#c47a5a'}" onclick="editCreatedAt('${u.id}')" title="Кликни, чтобы задать дату">${createdStr}${!u.createdAt ? ' ✏️' : ''}</span>
         </div>
         <div class="detail-row">
           <span class="detail-label">Последний вход</span>
@@ -453,6 +463,33 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
       document.getElementById('modalOverlay').classList.add('on');
     }
 
+    // === РУЧНОЕ РЕДАКТИРОВАНИЕ ДАТЫ РЕГИСТРАЦИИ ===
+    window.editCreatedAt = async (userId) => {
+      const u = allUsers.find(x => x.id === userId);
+      if(!u) return;
+      const currentVal = u.createdAt ? new Date(u.createdAt).toISOString().slice(0,16) : '';
+      const input = prompt(
+        'Дата и время регистрации (формат: 2026-12-21T18:30):\n\nОставь пустым, чтобы удалить.',
+        currentVal
+      );
+      if (input === null) return;
+      const trimmed = input.trim();
+      let newDate = null;
+      if (trimmed) {
+        const d = new Date(trimmed);
+        if (isNaN(d.getTime())) { alert('Некорректная дата. Используй формат 2026-12-21T18:30'); return; }
+        newDate = d.toISOString();
+      }
+      try {
+        await updateDoc(doc(db, 'users', userId), { createdAt: newDate });
+        u.createdAt = newDate;
+        openUserDetails(userId);
+      } catch(err) {
+        alert('Ошибка: ' + err.message);
+      }
+    };
+
+    // === МОДАЛКА СМЕНЫ ТАРИФА СО СРОКОМ ===
     window.openPlanChangeModal = (userId, newPlan) => {
       pendingPlan = { userId, newPlan };
       document.getElementById('planModalTitle').textContent = 'Смена тарифа → ' + newPlan.toUpperCase();
@@ -502,6 +539,7 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
       closePlanModal();
     };
 
+    // === СМЕНА ТАРИФА С ЗАПИСЬЮ В ИСТОРИЮ ===
     async function changePlanWithHistory(userId, newPlan, note = '', expiresAt = null) {
       const userRef = doc(db, 'users', userId);
       try {

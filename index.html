@@ -665,7 +665,7 @@ textarea{min-height:70px;resize:vertical}
         <div class="profile-link" onclick="openPasswordModal()">Сменить пароль <span class="arrow">›</span></div>
         <div class="profile-link danger" onclick="openDeleteModal()">Удалить аккаунт <span class="arrow">›</span></div>
         <div class="profile-link" onclick="doLogout()">Выйти из аккаунта <span class="arrow">›</span></div>
-        <div class="app-footer">v3.6 · Карта жизни</div>
+        <div class="app-footer">v3.7 · Карта жизни</div>
       </div>
     </div>
   </section>
@@ -1138,7 +1138,7 @@ let currentTest = null;
 let currentQuestion = 0;
 let testAnswers = [];
 
-const KEY='space_v77';
+const KEY='space_v78';
 let activeFilter='all';
 let onbStep=0;
 let currentOnbKey='wheel';
@@ -1174,6 +1174,64 @@ function canViewPremium(item) {
   if(isAdmin()) return true;
   if(item.isFree) return true;
   return userPlan === 'premium';
+}
+
+// ===== АВТО-СБРОС ТАРИФА ПРИ ИСТЕЧЕНИИ СРОКА =====
+async function checkPlanExpiry() {
+  if (!userPlan || userPlan === 'free') return;
+  if (!userId) return;
+  const expiresAt = S.planExpiresAt;
+  if (!expiresAt) return;
+
+  const exp = new Date(expiresAt).getTime();
+  if (isNaN(exp) || exp > Date.now()) return;
+
+  const oldPlan = userPlan;
+  const now = new Date().toISOString();
+
+  userPlan = 'free';
+  S.planExpiresAt = null;
+
+  if (window.firebaseDb && window.firebaseDoc) {
+    try {
+      const ref = window.firebaseDoc(window.firebaseDb, 'users', userId);
+      const snap = await window.firebaseGetDoc(ref);
+      if (snap.exists()) {
+        const d = snap.data() || {};
+        const history = d.planHistory || [];
+        history.push({
+          from: oldPlan,
+          to: 'free',
+          date: now,
+          changedBy: 'system',
+          note: 'Автоматический сброс: срок действия тарифа истёк',
+          expiresAt: null
+        });
+        await window.firebaseSetDoc(ref, {
+          plan: 'free',
+          planExpiresAt: null,
+          planHistory: history,
+          updatedAt: Date.now()
+        }, { merge: true });
+      }
+    } catch(err) {
+      console.error('Auto-reset error:', err);
+    }
+  }
+
+  save();
+  updateTabLocks();
+  show();
+  showPlanExpiredToast(oldPlan);
+}
+
+function showPlanExpiredToast(oldPlan) {
+  const t = document.createElement('div');
+  t.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);background:var(--accent-deep);color:#fff;padding:14px 20px;border-radius:14px;font-size:13px;font-weight:500;z-index:9999;box-shadow:0 8px 24px rgba(45,74,62,.3);max-width:90%;text-align:center;line-height:1.4;font-family:Inter,sans-serif';
+  t.innerHTML = `Срок тарифа <b>${oldPlan.toUpperCase()}</b> истёк.<br>Аккаунт переведён на <b>Free</b>.`;
+  document.body.appendChild(t);
+  setTimeout(() => { t.style.transition='opacity .4s'; t.style.opacity='0'; }, 5000);
+  setTimeout(() => t.remove(), 5600);
 }
 
 function showPaywallModal(feature) {
@@ -1416,7 +1474,11 @@ function save(){
     clearTimeout(saveDebounce);
     saveDebounce = setTimeout(() => {
       S.updatedAt = Date.now();
-      window.firebaseSetDoc(window.firebaseDoc(window.firebaseDb, 'users', userId), { data: S, updatedAt: S.updatedAt, email: userEmail, plan: userPlan }).then(()=>{}).catch((err)=>console.error('Firebase save error:', err));
+      const payload = { data: S, updatedAt: S.updatedAt, email: userEmail, plan: userPlan };
+      // ВАЖНО: { merge: true } — не затирает createdAt, planHistory, planExpiresAt
+      window.firebaseSetDoc(window.firebaseDoc(window.firebaseDb, 'users', userId), payload, { merge: true })
+        .then(()=>{})
+        .catch((err)=>console.error('Firebase save error:', err));
     }, 1000);
   }
 }
@@ -2648,7 +2710,11 @@ document.getElementById('authSignUpBtn').onclick = async () => {
   if(!email || !password){setAuthStatus('Введи email и пароль','error');return;}
   if(password.length < 6){setAuthStatus('Пароль минимум 6 символов','error');return;}
   setAuthStatus('Регистрация…','');
-  try { await window.firebaseCreateUser(window.firebaseAuth, email, password); setAuthStatus('Аккаунт создан','success'); }
+  try {
+    // Cloud Function onUserCreated сама запишет createdAt из Auth metadata
+    await window.firebaseCreateUser(window.firebaseAuth, email, password);
+    setAuthStatus('Аккаунт создан','success');
+  }
   catch(err){ setAuthStatus('Ошибка: ' + (err.code === 'auth/email-already-in-use' ? 'Email уже зарегистрирован. Войди.' : err.message),'error'); }
 };
 function showOnb(key){
@@ -2676,6 +2742,7 @@ document.getElementById('onbNext').onclick=()=>{
 };
 function closeOnb(){document.getElementById('onbOverlay').classList.remove('on');}
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>go(t.dataset.t));
+
 function startFirebaseListener(){
   if(!window.firebaseOnAuth) return;
   window.firebaseOnAuth(window.firebaseAuth, (user) => {
@@ -2689,14 +2756,20 @@ function startFirebaseListener(){
             if(cloudData && cloudData.sectors){ S = cloudData; localStorage.setItem(KEY, JSON.stringify(S)); }
             const userData = snapshot.data();
             userPlan = userData.plan || 'free';
+            // НЕ синхронизируем createdAt из metadata — сервер (Cloud Function) уже записал
+            if (userData.planExpiresAt) S.planExpiresAt = userData.planExpiresAt;
+            if (userData.planHistory) S.planHistory = userData.planHistory;
           } else { userPlan = 'free'; }
           if(typeof S.onbDone === 'boolean'){ S.onbDone = S.onbDone ? {wheel:true} : {}; }
           showApp();
+          // Проверяем срок тарифа после загрузки
+          checkPlanExpiry();
           if(!S.onbDone || !S.onbDone.wheel) setTimeout(() => showOnb('wheel'), 400);
         })
         .catch(err => {
           console.error('Cloud load error:', err);
           userPlan = 'free'; showApp();
+          checkPlanExpiry();
           if(!S.onbDone || !S.onbDone.wheel) setTimeout(() => showOnb('wheel'), 400);
         });
     } else {

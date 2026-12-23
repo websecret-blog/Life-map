@@ -284,6 +284,13 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
         allUsers = [];
         snap.forEach(d => {
           const x = d.data();
+          // Дата регистрации: приоритет — createdAt, затем первая запись в истории, затем updatedAt
+          let createdAt = x.createdAt;
+          if (!createdAt && x.planHistory && x.planHistory.length > 0) {
+            createdAt = new Date(x.planHistory[0].date).getTime();
+          }
+          if (!createdAt) createdAt = x.updatedAt || 0;
+
           allUsers.push({
             id: d.id,
             email: x.email || '—',
@@ -291,7 +298,7 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
             planHistory: x.planHistory || [],
             planExpiresAt: x.planExpiresAt || null,
             updatedAt: x.updatedAt || 0,
-            createdAt: x.createdAt || x.updatedAt || 0,
+            createdAt: createdAt,
             data: x.data || {}
           });
         });
@@ -532,6 +539,7 @@ button.small:not(.active){background:#fff;color:#2a2520;border:1px solid #e4ddd3
         const planHistory = userData.planHistory || [];
         planHistory.push(historyEntry);
 
+        // Сохраняем с merge, чтобы не затирать createdAt
         await updateDoc(userRef, {
           plan: newPlan,
           planHistory: planHistory,

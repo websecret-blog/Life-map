@@ -665,7 +665,7 @@ textarea{min-height:70px;resize:vertical}
         <div class="profile-link" onclick="openPasswordModal()">Сменить пароль <span class="arrow">›</span></div>
         <div class="profile-link danger" onclick="openDeleteModal()">Удалить аккаунт <span class="arrow">›</span></div>
         <div class="profile-link" onclick="doLogout()">Выйти из аккаунта <span class="arrow">›</span></div>
-        <div class="app-footer">v3.7 · Карта жизни</div>
+        <div class="app-footer">v3.8 · Карта жизни</div>
       </div>
     </div>
   </section>
@@ -1138,7 +1138,7 @@ let currentTest = null;
 let currentQuestion = 0;
 let testAnswers = [];
 
-const KEY='space_v78';
+const KEY='space_v79';
 let activeFilter='all';
 let onbStep=0;
 let currentOnbKey='wheel';
@@ -1475,7 +1475,7 @@ function save(){
     saveDebounce = setTimeout(() => {
       S.updatedAt = Date.now();
       const payload = { data: S, updatedAt: S.updatedAt, email: userEmail, plan: userPlan };
-      // ВАЖНО: { merge: true } — не затирает createdAt, planHistory, planExpiresAt
+      // { merge: true } — не затирает createdAt, lastSignInAt, planHistory, planExpiresAt
       window.firebaseSetDoc(window.firebaseDoc(window.firebaseDb, 'users', userId), payload, { merge: true })
         .then(()=>{})
         .catch((err)=>console.error('Firebase save error:', err));
@@ -2711,7 +2711,7 @@ document.getElementById('authSignUpBtn').onclick = async () => {
   if(password.length < 6){setAuthStatus('Пароль минимум 6 символов','error');return;}
   setAuthStatus('Регистрация…','');
   try {
-    // Cloud Function onUserCreated сама запишет createdAt из Auth metadata
+    // Cloud Function / авто-синхронизация при входе запишет createdAt из Auth metadata
     await window.firebaseCreateUser(window.firebaseAuth, email, password);
     setAuthStatus('Аккаунт создан','success');
   }
@@ -2756,13 +2756,28 @@ function startFirebaseListener(){
             if(cloudData && cloudData.sectors){ S = cloudData; localStorage.setItem(KEY, JSON.stringify(S)); }
             const userData = snapshot.data();
             userPlan = userData.plan || 'free';
-            // НЕ синхронизируем createdAt из metadata — сервер (Cloud Function) уже записал
+
+            // === АВТОЗАПИСЬ createdAt И lastSignInAt ИЗ AUTH METADATA ===
+            if (user.metadata) {
+              const patch = { email: user.email };
+              if (!userData.createdAt && user.metadata.creationTime) {
+                patch.createdAt = user.metadata.creationTime;
+              }
+              if (user.metadata.lastSignInTime) {
+                patch.lastSignInAt = user.metadata.lastSignInTime;
+              }
+              window.firebaseSetDoc(
+                window.firebaseDoc(window.firebaseDb, 'users', userId),
+                patch,
+                { merge: true }
+              ).catch(err => console.error('Auth metadata sync:', err));
+            }
+
             if (userData.planExpiresAt) S.planExpiresAt = userData.planExpiresAt;
             if (userData.planHistory) S.planHistory = userData.planHistory;
           } else { userPlan = 'free'; }
           if(typeof S.onbDone === 'boolean'){ S.onbDone = S.onbDone ? {wheel:true} : {}; }
           showApp();
-          // Проверяем срок тарифа после загрузки
           checkPlanExpiry();
           if(!S.onbDone || !S.onbDone.wheel) setTimeout(() => showOnb('wheel'), 400);
         })

@@ -508,6 +508,23 @@ textarea{min-height:70px;resize:vertical}
 .test-history h4{font-family:'Cormorant Garamond',serif;font-size:var(--font-subhead);font-weight:600;color:var(--accent-soft);margin-bottom:10px}
 .test-history-item{background:var(--bg);border-radius:10px;padding:10px 12px;margin-bottom:6px;font-size:var(--font-caption-sm);color:var(--ink-soft);display:flex;justify-content:space-between;align-items:center}
 .test-history-item .score{font-weight:600;color:var(--accent-soft)}
+
+/* === ПРОФИЛЬ: ИНФОРМАЦИЯ О ТАРИФЕ === */
+.profile-info-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:10px}
+.profile-info-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.profile-info-row:last-child{border-bottom:0}
+.profile-info-label{font-size:var(--font-caption-sm);color:var(--ink-soft)}
+.profile-info-value{font-size:var(--font-caption);font-weight:500;color:var(--ink)}
+.profile-info-value.mono{font-family:monospace;font-size:11px}
+.profile-warning{background:#fff8e1;border:1px solid #ffe082;border-radius:12px;padding:12px;margin-top:12px;font-size:var(--font-caption-sm);color:#8a6a1a;line-height:1.5}
+.profile-warning strong{color:#c47a5a}
+.profile-history-item{background:var(--bg);border-radius:10px;padding:10px 12px;margin-bottom:6px;font-size:var(--font-caption-sm)}
+.profile-history-date{color:var(--ink-soft);font-size:var(--font-tiny);margin-bottom:4px}
+.profile-history-change{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.profile-history-change .arrow{color:var(--ink-light);font-size:12px}
+.profile-history-note{font-size:var(--font-tiny);color:var(--ink-soft);margin-top:4px;font-style:italic}
+.profile-history-exp{font-size:var(--font-tiny);color:var(--ink-soft);margin-top:2px}
+.profile-history-exp.expired{color:#c47a5a}
 </style>
 </head>
 <body>
@@ -659,13 +676,12 @@ textarea{min-height:70px;resize:vertical}
           </div>
         </div>
         <button class="btn" id="saveMe">Сохранить</button>
-        <div class="profile-section-title">Тариф</div>
-        <div id="planInfo" style="margin-bottom:12px"></div>
+        <div id="profileTariffInfo"></div>
         <div class="profile-section-title">Аккаунт</div>
         <div class="profile-link" onclick="openPasswordModal()">Сменить пароль <span class="arrow">›</span></div>
         <div class="profile-link danger" onclick="openDeleteModal()">Удалить аккаунт <span class="arrow">›</span></div>
         <div class="profile-link" onclick="doLogout()">Выйти из аккаунта <span class="arrow">›</span></div>
-        <div class="app-footer">v3.9 · Карта жизни</div>
+        <div class="app-footer">v3.10 · Карта жизни</div>
       </div>
     </div>
   </section>
@@ -1139,7 +1155,7 @@ let currentTest = null;
 let currentQuestion = 0;
 let testAnswers = [];
 
-const KEY='space_v80';
+const KEY='space_v81';
 let activeFilter='all';
 let onbStep=0;
 let currentOnbKey='wheel';
@@ -2591,9 +2607,141 @@ function showMentor(){
   const m=document.getElementById('modalContent');m.innerHTML=`<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">✕</button><h3>Совет наставника</h3><p style="font-size:14px;line-height:1.6;color:var(--ink-soft);margin-bottom:16px">${msg}</p><p class="hint" style="margin-bottom:16px">Подсказка, не приказ. Руль — у тебя.</p><button class="btn ghost" onclick="closeModal()">Понятно</button>`;document.getElementById('modalOverlay').classList.add('on');
 }
 function closeModal(){document.getElementById('modalOverlay').classList.remove('on');}
+
+// ===== НОВАЯ ФУНКЦИЯ: ОТОБРАЖЕНИЕ ИНФОРМАЦИИ О ТАРИФЕ В ПРОФИЛЕ =====
+async function renderProfileTariffInfo() {
+  const container = document.getElementById('profileTariffInfo');
+  if (!userId) {
+    container.innerHTML = '';
+    return;
+  }
+  
+  // Загружаем данные пользователя из Firestore
+  const userRef = window.firebaseDoc(window.firebaseDb, 'users', userId);
+  const snap = await window.firebaseGetDoc(userRef);
+  
+  if (!snap.exists()) {
+    container.innerHTML = '';
+    return;
+  }
+  
+  const userData = snap.data();
+  const createdAt = userData.createdAt || null;
+  const planHistory = userData.planHistory || [];
+  const planExpiresAt = userData.planExpiresAt || null;
+  
+  // Форматируем даты
+  const formatDate = (dateStr) => {
+    if (!dateStr) return '—';
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return '—';
+    return d.toLocaleString('ru-RU');
+  };
+  
+  // Проверяем, истёк ли срок
+  const isExpired = (dateStr) => {
+    if (!dateStr) return false;
+    const d = new Date(dateStr).getTime();
+    return !isNaN(d) && d < Date.now();
+  };
+  
+  // Считаем дни до окончания
+  const daysUntilExpiry = (dateStr) => {
+    if (!dateStr) return null;
+    const d = new Date(dateStr).getTime();
+    if (isNaN(d)) return null;
+    const diff = d - Date.now();
+    return Math.ceil(diff / (1000 * 60 * 60 * 24));
+  };
+  
+  const daysLeft = daysUntilExpiry(planExpiresAt);
+  
+  // Формируем HTML
+  let html = '<div class="profile-info-card">';
+  
+  // Дата регистрации
+  if (createdAt) {
+    html += `
+      <div class="profile-info-row">
+        <span class="profile-info-label">Дата регистрации</span>
+        <span class="profile-info-value">${formatDate(createdAt)}</span>
+      </div>
+    `;
+  }
+  
+  // Срок действия тарифа
+  if (planExpiresAt) {
+    const expired = isExpired(planExpiresAt);
+    html += `
+      <div class="profile-info-row">
+        <span class="profile-info-label">Срок тарифа</span>
+        <span class="profile-info-value" style="color:${expired ? '#c47a5a' : '#6b7f6b'}">
+          ${expired ? 'Истёк' : 'Действует до'}: ${formatDate(planExpiresAt)}
+        </span>
+      </div>
+    `;
+    
+    // Предупреждение если скоро истечёт
+    if (!expired && daysLeft !== null && daysLeft <= 7 && daysLeft > 0) {
+      html += `
+        <div class="profile-warning">
+          <strong>⚠️ Внимание:</strong> Срок действия тарифа истекает через ${daysLeft} ${daysLeft === 1 ? 'день' : daysLeft < 5 ? 'дня' : 'дней'}. 
+          Если не продлить, аккаунт автоматически перейдёт на <strong>Free</strong>.
+        </div>
+      `;
+    } else if (!expired && daysLeft !== null && daysLeft <= 0) {
+      html += `
+        <div class="profile-warning">
+          <strong>⚠️ Тариф истекает сегодня!</strong> Если не продлить, аккаунт автоматически перейдёт на <strong>Free</strong>.
+        </div>
+      `;
+    }
+  } else {
+    html += `
+      <div class="profile-info-row">
+        <span class="profile-info-label">Срок тарифа</span>
+        <span class="profile-info-value" style="color:#6b7f6b">Бессрочно</span>
+      </div>
+    `;
+  }
+  
+  // История изменений тарифа
+  if (planHistory.length > 0) {
+    html += '<div class="profile-section-title" style="margin-top:16px">История тарифов</div>';
+    html += '<div style="max-height:200px;overflow-y:auto">';
+    
+    // Показываем последние 5 записей в обратном порядке
+    const recentHistory = planHistory.slice(-5).reverse();
+    
+    recentHistory.forEach(h => {
+      const dateStr = h.date ? formatDate(h.date) : '—';
+      const expired = h.expiresAt ? isExpired(h.expiresAt) : false;
+      
+      html += `
+        <div class="profile-history-item">
+          <div class="profile-history-date">${dateStr}</div>
+          <div class="profile-history-change">
+            <span class="profile-plan-badge ${h.from}">${(h.from||'—').toUpperCase()}</span>
+            <span class="arrow">→</span>
+            <span class="profile-plan-badge ${h.to}">${(h.to||'—').toUpperCase()}</span>
+          </div>
+          ${h.expiresAt ? `<div class="profile-history-exp ${expired ? 'expired' : ''}">${expired ? 'Истёк' : 'Действует до'}: ${formatDate(h.expiresAt)}</div>` : '<div class="profile-history-exp">Бессрочно</div>'}
+          ${h.note ? `<div class="profile-history-note">«${h.note}»</div>` : ''}
+        </div>
+      `;
+    });
+    
+    html += '</div>';
+  }
+  
+  html += '</div>';
+  container.innerHTML = html;
+}
+
 function renderMe(){
   document.getElementById('inName').value = S.name || '';
   updateAvatar(); updateProfileEmail(); updatePlanInfo();
+  renderProfileTariffInfo(); // Загружаем информацию о тарифе
 }
 function updateAvatar(){
   const name = (S.name || 'Я').trim();
@@ -2629,8 +2777,6 @@ document.getElementById('saveMe').onclick = () => {
   S.name = document.getElementById('inName').value.trim() || 'Моя карта';
   save(); updateAvatar(); alert('Сохранено');
 };
-
-// ===== СМЕНА ПАРОЛЯ (исправлено: reauthenticateWithCredential как функция) =====
 function openPasswordModal(){
   const m = document.getElementById('modalContent');
   m.innerHTML = `<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">✕</button><h3>Сменить пароль</h3><p class="hint" style="margin-bottom:14px">Введи текущий пароль и новый (минимум 6 символов).</p><label class="hint">Текущий пароль</label><input id="oldPass" type="password" style="margin:6px 0 10px"><label class="hint">Новый пароль</label><input id="newPass" type="password" style="margin:6px 0 10px"><div id="passStatus" class="hint" style="margin-bottom:10px"></div><button class="btn" onclick="doChangePassword()">Сменить пароль</button>`;
@@ -2646,7 +2792,6 @@ async function doChangePassword(){
   try {
     const user = window.firebaseAuth.currentUser;
     const cred = window.firebaseEmailCred.credential(userEmail, oldP);
-    // ИСПРАВЛЕНО: в Firebase v10 modular SDK reauthenticateWithCredential — это отдельная функция
     await window.firebaseReauthenticate(user, cred);
     await window.firebaseUpdatePassword(user, newP);
     status.textContent='Пароль изменён ✓'; setTimeout(closeModal, 1200);
@@ -2654,8 +2799,6 @@ async function doChangePassword(){
     status.textContent = 'Ошибка: ' + (err.code==='auth/wrong-password' ? 'Неверный текущий пароль' : err.code==='auth/invalid-credential' ? 'Неверный пароль' : err.message);
   }
 }
-
-// ===== УДАЛЕНИЕ АККАУНТА (исправлено: reauthenticateWithCredential как функция) =====
 function openDeleteModal(){
   const m = document.getElementById('modalContent');
   m.innerHTML = `<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">✕</button><h3>Удалить аккаунт</h3><p class="hint" style="margin-bottom:14px">Это действие необратимо. Будут удалены:</p><ul style="font-size:13px;color:var(--ink-soft);margin:0 0 14px 20px;line-height:1.6"><li>Все данные в облаке (действия, цели, дневник)</li><li>Аккаунт ${userEmail || ''}</li></ul><p class="hint" style="margin-bottom:14px">Для подтверждения введи пароль:</p><input id="delPass" type="password" placeholder="Пароль" style="margin-bottom:10px"><div id="delStatus" class="hint" style="margin-bottom:10px"></div><button class="btn" style="background:#c47a5a" onclick="doDeleteAccount()">Удалить навсегда</button>`;
@@ -2669,20 +2812,12 @@ async function doDeleteAccount(){
   try {
     const user = window.firebaseAuth.currentUser;
     const cred = window.firebaseEmailCred.credential(userEmail, pass);
-    // ИСПРАВЛЕНО: вызываем как функцию, а не как метод объекта user
     await window.firebaseReauthenticate(user, cred);
-    // Удаляем документ из Firestore
     await window.firebaseDeleteDoc(window.firebaseDoc(window.firebaseDb, 'users', userId));
-    // Удаляем аккаунт из Firebase Auth
     await user.delete();
     status.textContent='Аккаунт удалён'; setTimeout(() => { closeModal(); location.reload(); }, 1500);
   } catch(err){
-    let msg = err.message;
-    if(err.code === 'auth/wrong-password') msg = 'Неверный пароль';
-    else if(err.code === 'auth/invalid-credential') msg = 'Неверный пароль';
-    else if(err.code === 'auth/requires-recent-login') msg = 'Выйди и войди заново, потом повтори удаление';
-    else if(err.code === 'auth/credential-in-use') msg = 'Этот аккаунт привязан к другому способу входа';
-    status.textContent = 'Ошибка: ' + msg;
+    status.textContent = 'Ошибка: ' + (err.code==='auth/wrong-password' ? 'Неверный пароль' : err.code==='auth/requires-recent-login' ? 'Выйди и войди заново, потом повтори' : err.message);
   }
 }
 async function doLogout(){
@@ -2753,7 +2888,6 @@ function startFirebaseListener(){
             const userData = snapshot.data();
             userPlan = userData.plan || 'free';
 
-            // === АВТОЗАПИСЬ createdAt И lastSignInAt ИЗ AUTH METADATA ===
             if (user.metadata) {
               const patch = { email: user.email };
               if (!userData.createdAt && user.metadata.creationTime) {
@@ -2771,7 +2905,40 @@ function startFirebaseListener(){
 
             if (userData.planExpiresAt) S.planExpiresAt = userData.planExpiresAt;
             if (userData.planHistory) S.planHistory = userData.planHistory;
-          } else { userPlan = 'free'; }
+          } else {
+            userPlan = 'free';
+            if (user.metadata) {
+              const initialDoc = {
+                email: user.email,
+                plan: 'free',
+                createdAt: user.metadata.creationTime,
+                lastSignInAt: user.metadata.lastSignInTime,
+                updatedAt: Date.now(),
+                data: {
+                  name: 'Моя карта',
+                  motto: '',
+                  sectors: {},
+                  actions: [],
+                  habits: [],
+                  goals: [],
+                  wishes: [],
+                  diary: [],
+                  summaries: [],
+                  rewards: [],
+                  history: {},
+                  questProgress: {},
+                  guideProgress: {},
+                  testResults: {},
+                  today: new Date().toDateString(),
+                  onbDone: {}
+                }
+              };
+              window.firebaseSetDoc(
+                window.firebaseDoc(window.firebaseDb, 'users', userId),
+                initialDoc
+              ).catch(err => console.error('Initial doc creation error:', err));
+            }
+          }
           if(typeof S.onbDone === 'boolean'){ S.onbDone = S.onbDone ? {wheel:true} : {}; }
           showApp();
           checkPlanExpiry();

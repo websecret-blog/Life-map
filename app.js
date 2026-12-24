@@ -1,5 +1,5 @@
 // ===== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ =====
-var KEY = 'space_v84';
+var KEY = 'space_v85';
 var activeFilter = 'all';
 var onbStep = 0;
 var currentOnbKey = 'wheel';
@@ -98,7 +98,7 @@ function showPlanExpiredToast(oldPlan) {
 function showPaywallModal(feature) {
   const titles = { diag:'Диагностика', base:'База знаний', program:'Программы', modules:'Модули', diary:'Дневник рефлексии' };
   const descriptions = {
-    diag: 'Полная диагностика: тесты на гормон и уровень ресурса.',
+    diag: 'Полная диагностика: тесты, инструменты и совет наставника.',
     base: 'Гайды по 12 сферам жизни и персональные советы наставника.',
     program: 'Квесты и дневник рефлексии от наставника.',
     modules: 'Модули программы наставника с материалами и практиками.',
@@ -1374,34 +1374,77 @@ function renderTools() {
   const c = document.getElementById('diagTools');
   const hero = `<div class="tips-hero"><div class="th-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><div><h3>Инструменты</h3><p>Рабочие техники постановки целей и принятия решений</p></div><button class="help-btn dark" onclick="showOnb('tools')">?</button></div>`;
 
-  const toolsResults = S.toolsResults || {};
+  const r = S.toolsResults || {};
   const fmtD = d => new Date(d).toLocaleDateString('ru-RU');
 
-  const cards = TOOLS.map(t => {
-    const locked = !canView(t);
-    const lastResult = toolsResults[t.id];
-    let resultHtml = '';
-    if (lastResult) {
-      const dateStr = fmtD(lastResult.date);
-      const preview = t.id === 'smart'
-        ? (lastResult.S || '').slice(0, 40)
-        : t.id === 'hard'
-        ? (lastResult.H || '').slice(0, 40)
-        : (lastResult.Q1 || '').slice(0, 40);
-      resultHtml = `<div style="font-size:var(--font-caption);color:var(--ink-soft);margin-top:6px">Последний: <b>${preview}${preview.length >= 40 ? '…' : ''}</b> · ${dateStr}</div>`;
-    }
-    return `<div class="test-card ${locked?'locked':''}" onclick="${locked?`showPaywallModal('diag')`:`openTool('${t.id}')`}">
-      <div class="test-ic">${t.icon}</div>
+  let smartRes = '';
+  if (r.smart) {
+    smartRes = `<div style="font-size:var(--font-caption);color:var(--ink-soft);margin-top:6px">Последний: <b>${(r.smart.S||'').slice(0,40)}${(r.smart.S||'').length>=40?'…':''}</b> · ${fmtD(r.smart.date)}</div>`;
+  }
+  let hardRes = '';
+  if (r.hard) {
+    const filledCount = TOOLS.find(t=>t.id==='hard').fields.filter(f => r.hard[f.key]).length;
+    const charge = Math.round((filledCount / 4) * 100);
+    hardRes = `<div style="font-size:var(--font-caption);color:var(--ink-soft);margin-top:6px">Заряд: <b style="color:${charge<50?'#c47a5a':'#6b7f6b'}">${charge}%</b> · ${fmtD(r.hard.date)}</div>`;
+  }
+  let descartesRes = '';
+  if (r.descartes) {
+    const topic = r.descartes.topic || '';
+    descartesRes = `<div style="font-size:var(--font-caption);color:var(--ink-soft);margin-top:6px">Тема: <b>${topic.slice(0,40)}${topic.length>=40?'…':''}</b> · ${fmtD(r.descartes.date)}</div>`;
+  }
+
+  const locked = !canView({isFree:false});
+
+  c.innerHTML = hero + `
+    <div class="test-card" onclick="openTool('smart')">
+      <div class="test-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
       <div class="test-meta">
-        <div class="test-title">${t.title}</div>
-        <div class="test-desc">${t.desc}</div>
-        ${resultHtml}
+        <div class="test-title">SMART-цель</div>
+        <div class="test-desc">Преврати размытое желание в чёткую цель по 5 критериям</div>
+        ${smartRes}
+      </div>
+    </div>
+    <div class="test-card ${locked?'locked':''}" onclick="${locked?`showPaywallModal('diag')`:`openTool('hard')`}">
+      <div class="test-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg></div>
+      <div class="test-meta">
+        <div class="test-title">HARD-метод</div>
+        <div class="test-desc">Цель, которая зажигает: от сердца, с картинкой, с причиной и вызовом</div>
+        ${hardRes}
       </div>
       ${locked ? '<span class="test-badge pro">PRO</span>' : ''}
+    </div>
+    <div class="test-card ${locked?'locked':''}" onclick="${locked?`showPaywallModal('diag')`:`openTool('descartes')`}">
+      <div class="test-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></div>
+      <div class="test-meta">
+        <div class="test-title">Квадрат Декарта</div>
+        <div class="test-desc">Принятие решений через 4 ключевых вопроса</div>
+        ${descartesRes}
+      </div>
+      ${locked ? '<span class="test-badge pro">PRO</span>' : ''}
+    </div>
+    <div class="test-card ${locked?'locked':''}" onclick="${locked?`showPaywallModal('diag')`:`openTool('eisenhower')`}">
+      <div class="test-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M3 12h18"/></svg></div>
+      <div class="test-meta">
+        <div class="test-title">Матрица Эйзенхауэра</div>
+        <div class="test-desc">Расставь приоритеты по срочности и важности</div>
+      </div>
+      ${locked ? '<span class="test-badge pro">PRO</span>' : ''}
+    </div>
+    <div class="test-card ${locked?'locked':''}" onclick="${locked?`showPaywallModal('diag')`:`openTool('maslow')`}">
+      <div class="test-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2L2 22h20L12 2z"/></svg></div>
+      <div class="test-meta">
+        <div class="test-title">Пирамида Маслоу</div>
+        <div class="test-desc">Найди, на каком уровне потребностей ты сейчас</div>
+      </div>
+      ${locked ? '<span class="test-badge pro">PRO</span>' : ''}
+    </div>
+    <div class="test-card" onclick="openTool('rule135')">
+      <div class="test-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 6h18M3 12h18M3 18h18"/></svg></div>
+      <div class="test-meta">
+        <div class="test-title">Правило 1-3-5</div>
+        <div class="test-desc">1 большая задача + 3 средних + 5 мелких на день</div>
+      </div>
     </div>`;
-  }).join('');
-
-  c.innerHTML = hero + cards;
 }
 
 function openTool(toolId) {
@@ -1409,7 +1452,25 @@ function openTool(toolId) {
   if (!tool) return;
   if (!canView(tool)) { showPaywallModal('diag'); return; }
 
-  const existing = (S.toolsResults && S.toolsResults[toolId]) || {};
+  if (toolId === 'smart') return openSmart();
+  if (toolId === 'hard') return openHard();
+  if (toolId === 'descartes') return openDescartes();
+  
+  // Заглушка для новых инструментов (Шаг 2)
+  document.getElementById('guideTopTitle').textContent = tool.title;
+  document.getElementById('guideBody').innerHTML = `
+    <div class="card empty" style="margin-top:20px">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+      <h3>Инструмент готовится</h3>
+      <p>Этот инструмент скоро появится. А пока попробуй SMART — он бесплатный.</p>
+      <button class="btn" style="margin-top:14px" onclick="openTool('smart')">Открыть SMART</button>
+    </div>`;
+  document.getElementById('guideOverlay').classList.add('on');
+}
+
+function openSmart() {
+  const tool = TOOLS.find(t => t.id === 'smart');
+  const existing = (S.toolsResults && S.toolsResults.smart) || {};
   const m = document.getElementById('modalContent');
 
   let fieldsHtml = tool.fields.map(f => {
@@ -1422,10 +1483,6 @@ function openTool(toolId) {
       </div>`;
   }).join('');
 
-  const transferBtn = toolId === 'smart'
-    ? `<button class="btn ghost" onclick="transferSmartToGoal()" style="margin-top:8px">Перенести в цели</button>`
-    : '';
-
   m.innerHTML = `
     <div class="modal-handle"></div>
     <button class="modal-close" onclick="closeModal()">✕</button>
@@ -1433,9 +1490,126 @@ function openTool(toolId) {
     <p class="hint" style="margin-bottom:14px">${tool.desc}</p>
     ${fieldsHtml}
     <div class="modal-actions" style="margin-top:16px">
-      <button class="btn" onclick="saveTool('${toolId}')">Сохранить</button>
-      ${transferBtn}
-      <button class="btn ghost" onclick="closeModal()">Отмена</button>
+      <button class="btn" onclick="saveTool('smart')">Сохранить</button>
+      <button class="btn ghost" onclick="transferSmartToGoal()">Перенести в цели</button>
+    </div>`;
+
+  document.getElementById('modalOverlay').classList.add('on');
+}
+
+function openHard() {
+  const tool = TOOLS.find(t => t.id === 'hard');
+  const existing = (S.toolsResults && S.toolsResults.hard) || {};
+  const m = document.getElementById('modalContent');
+
+  const filledCount = tool.fields.filter(f => existing[f.key]).length;
+  const charge = Math.round((filledCount / tool.fields.length) * 100);
+  const chargeColor = charge < 25 ? '#a89f95' : charge < 50 ? '#b89860' : charge < 75 ? '#c47a5a' : '#6b7f6b';
+  const circumference = 2 * Math.PI * 54;
+  const offset = circumference - (charge / 100) * circumference;
+
+  let fieldsHtml = tool.fields.map(f => {
+    const val = existing[f.key] || '';
+    const letter = f.key;
+    const letterColors = {H:'#c47a5a', A:'#8a6a1a', R:'#7a6b8a', D:'#5a6b4f'};
+    const letterBg = {H:'#fbeee9', A:'#f5f0e3', R:'#f0ecf5', D:'#eef5ee'};
+    return `
+      <div class="hard-field-card" style="border-color:${letterColors[letter]}40; background:${letterBg[letter]}">
+        <div class="hard-field-header">
+          <div class="hard-field-letter" style="background:${letterColors[letter]}">${letter}</div>
+          <div class="hard-field-title">${f.label}</div>
+        </div>
+        <div class="hard-field-hint">${f.hint}</div>
+        <textarea id="tool-${f.key}" class="hard-field-textarea" placeholder="Ваш ответ..." oninput="updateHardCharge()">${val}</textarea>
+      </div>`;
+  }).join('');
+
+  m.innerHTML = `
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>${tool.title}</h3>
+    <p class="hint" style="margin-bottom:14px">${tool.desc}</p>
+    <div class="hard-charge-wrap">
+      <svg class="hard-charge-svg" width="140" height="140" viewBox="0 0 140 140">
+        <circle cx="70" cy="70" r="54" fill="none" stroke="#e4ddd3" stroke-width="8"/>
+        <circle id="hard-charge-circle" cx="70" cy="70" r="54" fill="none" stroke="${chargeColor}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${circumference}" stroke-dashoffset="${offset}" transform="rotate(-90 70 70)" style="transition:stroke-dashoffset 0.4s, stroke 0.4s"/>
+      </svg>
+      <div class="hard-charge-text">
+        <div class="hard-charge-num" id="hard-charge-num" style="color:${chargeColor}">${charge}%</div>
+        <div class="hard-charge-label">заряд</div>
+      </div>
+    </div>
+    <div class="hard-charge-title">Заряженность цели</div>
+    ${fieldsHtml}
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="btn" onclick="saveTool('hard')">Сохранить</button>
+      <button class="btn ghost" onclick="transferHardToGoal()">Создать цель</button>
+    </div>`;
+
+  document.getElementById('modalOverlay').classList.add('on');
+}
+
+window.updateHardCharge = function() {
+  const tool = TOOLS.find(t => t.id === 'hard');
+  const filledCount = tool.fields.filter(f => {
+    const el = document.getElementById(`tool-${f.key}`);
+    return el && el.value.trim().length > 0;
+  }).length;
+  const charge = Math.round((filledCount / tool.fields.length) * 100);
+  const chargeColor = charge < 25 ? '#a89f95' : charge < 50 ? '#b89860' : charge < 75 ? '#c47a5a' : '#6b7f6b';
+  const circumference = 2 * Math.PI * 54;
+  const offset = circumference - (charge / 100) * circumference;
+
+  const circle = document.getElementById('hard-charge-circle');
+  const num = document.getElementById('hard-charge-num');
+  if (circle) {
+    circle.setAttribute('stroke-dashoffset', offset);
+    circle.setAttribute('stroke', chargeColor);
+  }
+  if (num) {
+    num.textContent = charge + '%';
+    num.style.color = chargeColor;
+  }
+};
+
+function openDescartes() {
+  const tool = TOOLS.find(t => t.id === 'descartes');
+  const existing = (S.toolsResults && S.toolsResults.descartes) || {};
+  const m = document.getElementById('modalContent');
+
+  const topic = existing.topic || '';
+
+  let blocksHtml = tool.blocks.map(b => {
+    const val = existing[b.key] || '';
+    const colorMap = {
+      green: {bg:'#eef5ee', border:'#8a9a7b', text:'#5a6b4f'},
+      red: {bg:'#fbeee9', border:'#c47a5a', text:'#8a4a3a'},
+      beige: {bg:'#f5f0e3', border:'#b89860', text:'#7a5a10'}
+    };
+    const c = colorMap[b.color];
+    return `
+      <div class="descartes-block" style="background:${c.bg}; border-color:${c.border}">
+        <div class="descartes-block-label" style="color:${c.text}">${b.label}</div>
+        <div class="descartes-block-sublabel">${b.sublabel}</div>
+        <textarea id="tool-${b.key}" class="descartes-block-textarea" placeholder="Ответ...">${val}</textarea>
+      </div>`;
+  }).join('');
+
+  m.innerHTML = `
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>${tool.title}</h3>
+    <p class="hint" style="margin-bottom:14px">${tool.desc}</p>
+    <div class="descartes-topic">
+      <div class="descartes-topic-label">ТЕМА РЕШЕНИЯ</div>
+      <input id="tool-topic" value="${topic.replace(/"/g,'&quot;')}" placeholder="${tool.topic}">
+    </div>
+    <div class="descartes-grid">
+      ${blocksHtml}
+    </div>
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="btn" onclick="saveTool('descartes')">Сохранить в историю</button>
+      <button class="btn ghost" onclick="transferDescartesToGoal()">Создать цель</button>
     </div>`;
 
   document.getElementById('modalOverlay').classList.add('on');
@@ -1448,8 +1622,15 @@ window.saveTool = (toolId) => {
   const result = { date: Date.now() };
   let allFilled = true;
 
+  if (tool.isDescartes) {
+    const topic = document.getElementById('tool-topic').value.trim();
+    result.topic = topic;
+    if (!topic) allFilled = false;
+  }
+
   tool.fields.forEach(f => {
-    const val = document.getElementById(`tool-${f.key}`).value.trim();
+    const el = document.getElementById(`tool-${f.key}`);
+    const val = el ? el.value.trim() : '';
     if (!val) allFilled = false;
     result[f.key] = val;
   });
@@ -1471,16 +1652,77 @@ window.transferSmartToGoal = () => {
     alert('Сначала заполни и сохрани SMART-цель');
     return;
   }
-  const goalText = result.S;
-  const criterion = result.M || '';
-  const deadline = result.T || '';
   S.goals.push({
     id: 'g' + Date.now(),
-    text: goalText,
+    text: result.S,
     sect: 'grow',
-    deadline: deadline,
-    criterion: criterion,
-    progress: 0
+    deadline: result.T || '',
+    criterion: result.M || '',
+    progress: 0,
+    priority: 'medium',
+    sourceTool: 'smart',
+    sourceNote: `A: ${result.A || ''}\nR: ${result.R || ''}`,
+    subgoals: [],
+    tasks: [],
+    createdAt: Date.now(),
+    completedAt: null
+  });
+  save();
+  alert('Цель добавлена в раздел «План → Цели»');
+  closeModal();
+  go('plan');
+  document.querySelector('[data-s=goals]').click();
+};
+
+window.transferHardToGoal = () => {
+  const result = S.toolsResults && S.toolsResults.hard;
+  if (!result || !result.H) {
+    alert('Сначала заполни и сохрани HARD-цель');
+    return;
+  }
+  S.goals.push({
+    id: 'g' + Date.now(),
+    text: result.H,
+    sect: 'grow',
+    deadline: '',
+    criterion: result.R || '',
+    progress: 0,
+    priority: 'high',
+    sourceTool: 'hard',
+    sourceNote: `A: ${result.A || ''}\nR: ${result.R || ''}\nD: ${result.D || ''}`,
+    subgoals: [],
+    tasks: [],
+    createdAt: Date.now(),
+    completedAt: null
+  });
+  save();
+  alert('Цель добавлена в раздел «План → Цели»');
+  closeModal();
+  go('plan');
+  document.querySelector('[data-s=goals]').click();
+};
+
+window.transferDescartesToGoal = () => {
+  const result = S.toolsResults && S.toolsResults.descartes;
+  if (!result || !result.topic) {
+    alert('Сначала заполни и сохрани Квадрат Декарта');
+    return;
+  }
+  const note = `Q1: ${result.Q1 || ''}\nQ2: ${result.Q2 || ''}\nQ3: ${result.Q3 || ''}\nQ4: ${result.Q4 || ''}`;
+  S.goals.push({
+    id: 'g' + Date.now(),
+    text: result.topic,
+    sect: 'grow',
+    deadline: '',
+    criterion: '',
+    progress: 0,
+    priority: 'medium',
+    sourceTool: 'descartes',
+    sourceNote: note,
+    subgoals: [],
+    tasks: [],
+    createdAt: Date.now(),
+    completedAt: null
   });
   save();
   alert('Цель добавлена в раздел «План → Цели»');
@@ -1760,6 +2002,7 @@ function renderProfileTariffInfo() {
   container.innerHTML = html;
 }
 
+// ===== ПАРОЛЬ И УДАЛЕНИЕ =====
 function openPasswordModal(){
   const m = document.getElementById('modalContent');
   m.innerHTML = `<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">✕</button><h3>Сменить пароль</h3><p class="hint" style="margin-bottom:14px">Введи текущий пароль и новый (минимум 6 символов).</p><label class="hint">Текущий пароль</label><input id="oldPass" type="password" style="margin:6px 0 10px"><label class="hint">Новый пароль</label><input id="newPass" type="password" style="margin:6px 0 10px"><div id="passStatus" class="hint" style="margin-bottom:10px"></div><button class="btn" onclick="doChangePassword()">Сменить пароль</button>`;
@@ -1812,6 +2055,7 @@ async function doLogout(){
   if(!confirm('Выйти из аккаунта? Данные останутся в облаке.')) return;
   await window.firebaseSignOut(window.firebaseAuth);
 }
+
 function setAuthStatus(text, type){
   const el = document.getElementById('authStatus');
   el.textContent = text; el.className = 'auth-status' + (type ? ' ' + type : '');
@@ -1837,6 +2081,7 @@ document.getElementById('authSignUpBtn').onclick = async () => {
   catch(err){ setAuthStatus('Ошибка: ' + (err.code === 'auth/email-already-in-use' ? 'Email уже зарегистрирован. Войди.' : err.message),'error'); }
 };
 
+// ===== ОНБОРДИНГ =====
 function showOnb(key){
   currentOnbKey = key || 'wheel';
   onbStep = 0;
@@ -1863,6 +2108,7 @@ document.getElementById('onbNext').onclick=()=>{
 function closeOnb(){document.getElementById('onbOverlay').classList.remove('on');}
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>go(t.dataset.t));
 
+// ===== FIREBASE LISTENER =====
 function startFirebaseListener(){
   if(!window.firebaseOnAuth) return;
   window.firebaseOnAuth(window.firebaseAuth, (user) => {

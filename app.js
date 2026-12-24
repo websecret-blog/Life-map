@@ -1,5 +1,5 @@
 // ===== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ =====
-var KEY = 'space_v83';
+var KEY = 'space_v84';
 var activeFilter = 'all';
 var onbStep = 0;
 var currentOnbKey = 'wheel';
@@ -228,7 +228,7 @@ function fresh(){
       {id:'w2',text:'Хочу новую работу',sect:'work',status:'active',createdAt:Date.now()-864e5*10,note:''},
       {id:'w3',text:'Хочу выучить итальянский',sect:'learn',status:'fulfilled',createdAt:Date.now()-864e5*120,note:'Записалась на курсы!'}
     ],
-    diary:[],summaries:[],rewards:[],history:{},questProgress:{},guideProgress:{},testResults:{},today:new Date().toDateString(),onbDone:{}};
+    diary:[],summaries:[],rewards:[],history:{},questProgress:{},guideProgress:{},testResults:{},toolsResults:{},today:new Date().toDateString(),onbDone:{}};
 }
 function migrateHabits(){
   if(!S.habits) S.habits = [];
@@ -274,6 +274,7 @@ function showApp(){
   if(!S.questProgress) S.questProgress = {};
   if(!S.guideProgress) S.guideProgress = {};
   if(!S.testResults) S.testResults = {};
+  if(!S.toolsResults) S.toolsResults = {};
   updateTabLocks();
   show();
 }
@@ -1108,16 +1109,14 @@ function renderDiag() {
     return;
   }
   if(sub === 'tests') { renderTests(); }
-  else if(sub === 'tools') {
-    document.getElementById('diagTools').innerHTML = '<div class="card empty"><button class="help-btn" onclick="showOnb(\'tools\')">?</button><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><h3>Инструменты</h3><p>SMART, HARD, Квадрат Декарта и другие инструменты постановки целей.</p></div>';
-  }
+  else if(sub === 'tools') { renderTools(); }
 }
 
-// ===== СПИСОК ТЕСТОВ (результат под каждой карточкой) =====
+// ===== ТЕСТЫ =====
 function renderTests() {
   const c = document.getElementById('diagTests');
   const hero = `<div class="tips-hero"><div class="th-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div><h3>Тесты</h3><p>Честный взгляд на своё состояние</p></div><button class="help-btn dark" onclick="showOnb('tests')">?</button></div>`;
-
+  
   const r = S.testResults || {};
   const fmtD = d => new Date(d).toLocaleDateString('ru-RU');
 
@@ -1175,19 +1174,18 @@ function startTest(testId) {
   testAnswers = [];
   renderTestQuestion();
 }
-
 function renderTestQuestion() {
   let q, total;
   if (currentTest === 'burnout') { q = BURNOUT_QUESTIONS[currentQuestion]; total = BURNOUT_QUESTIONS.length; }
   else if (currentTest === 'hormone') { q = HORMONE_QUESTIONS[currentQuestion]; total = HORMONE_QUESTIONS.length; }
   else if (currentTest === 'resource') { q = RESOURCE_QUESTIONS[currentQuestion]; total = RESOURCE_QUESTIONS.length; }
-
+  
   const pct = ((currentQuestion) / total) * 100;
   const selected = testAnswers[currentQuestion];
-
+  
   const testTitles = { burnout: 'Тест на выгорание', hormone: 'Тест на гормон', resource: 'Тест на ресурс' };
   document.getElementById('guideTopTitle').textContent = testTitles[currentTest] || 'Тест';
-
+  
   document.getElementById('guideBody').innerHTML = `
     <div class="test-screen">
       <div class="test-progress"><div class="test-progress-fill" style="width:${pct}%"></div></div>
@@ -1204,7 +1202,6 @@ function renderTestQuestion() {
   document.getElementById('guideOverlay').classList.add('on');
   document.getElementById('guideOverlay').scrollTop = 0;
 }
-
 function answerQuestion(i) { testAnswers[currentQuestion] = i; renderTestQuestion(); }
 function nextQuestion() {
   if(testAnswers[currentQuestion] === undefined) return;
@@ -1213,7 +1210,6 @@ function nextQuestion() {
   else { finishTest(); }
 }
 function prevQuestion() { if(currentQuestion > 0) { currentQuestion--; renderTestQuestion(); } }
-
 function finishTest() {
   if (currentTest === 'burnout') {
     let score = 0;
@@ -1245,7 +1241,6 @@ function finishTest() {
     renderResourceResult(score, level);
   }
 }
-
 function renderTestHistoryBlock() {
   const titles = { burnout: 'Выгорание', hormone: 'Гормон', resource: 'Ресурс' };
   return Object.keys(S.testResults || {}).map(k => {
@@ -1263,7 +1258,6 @@ function renderTestHistoryBlock() {
     return `<div class="test-history-item"><span>${titles[k] || k} · ${new Date(r.date).toLocaleDateString('ru-RU')}</span><span class="score">${scoreText}</span></div>`;
   }).join('');
 }
-
 function renderBurnoutResult(score, level) {
   document.getElementById('guideBody').innerHTML = `
     <div class="test-result">
@@ -1286,7 +1280,6 @@ function renderBurnoutResult(score, level) {
     </div>`;
   document.getElementById('guideOverlay').scrollTop = 0;
 }
-
 function renderHormoneResult(result, totals) {
   const maxPossible = 15;
   document.getElementById('guideBody').innerHTML = `
@@ -1326,7 +1319,6 @@ function renderHormoneResult(result, totals) {
     </div>`;
   document.getElementById('guideOverlay').scrollTop = 0;
 }
-
 function renderResourceResult(score, level) {
   document.getElementById('guideBody').innerHTML = `
     <div class="test-result">
@@ -1376,6 +1368,126 @@ function showPaywall(feature, title, description) {
       </p>
     </div>`;
 }
+
+// ===== ИНСТРУМЕНТЫ =====
+function renderTools() {
+  const c = document.getElementById('diagTools');
+  const hero = `<div class="tips-hero"><div class="th-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><div><h3>Инструменты</h3><p>Рабочие техники постановки целей и принятия решений</p></div><button class="help-btn dark" onclick="showOnb('tools')">?</button></div>`;
+
+  const toolsResults = S.toolsResults || {};
+  const fmtD = d => new Date(d).toLocaleDateString('ru-RU');
+
+  const cards = TOOLS.map(t => {
+    const locked = !canView(t);
+    const lastResult = toolsResults[t.id];
+    let resultHtml = '';
+    if (lastResult) {
+      const dateStr = fmtD(lastResult.date);
+      const preview = t.id === 'smart'
+        ? (lastResult.S || '').slice(0, 40)
+        : t.id === 'hard'
+        ? (lastResult.H || '').slice(0, 40)
+        : (lastResult.Q1 || '').slice(0, 40);
+      resultHtml = `<div style="font-size:var(--font-caption);color:var(--ink-soft);margin-top:6px">Последний: <b>${preview}${preview.length >= 40 ? '…' : ''}</b> · ${dateStr}</div>`;
+    }
+    return `<div class="test-card ${locked?'locked':''}" onclick="${locked?`showPaywallModal('diag')`:`openTool('${t.id}')`}">
+      <div class="test-ic">${t.icon}</div>
+      <div class="test-meta">
+        <div class="test-title">${t.title}</div>
+        <div class="test-desc">${t.desc}</div>
+        ${resultHtml}
+      </div>
+      ${locked ? '<span class="test-badge pro">PRO</span>' : ''}
+    </div>`;
+  }).join('');
+
+  c.innerHTML = hero + cards;
+}
+
+function openTool(toolId) {
+  const tool = TOOLS.find(t => t.id === toolId);
+  if (!tool) return;
+  if (!canView(tool)) { showPaywallModal('diag'); return; }
+
+  const existing = (S.toolsResults && S.toolsResults[toolId]) || {};
+  const m = document.getElementById('modalContent');
+
+  let fieldsHtml = tool.fields.map(f => {
+    const val = existing[f.key] || '';
+    return `
+      <div class="modal-field">
+        <label class="hint">${f.label}</label>
+        <input id="tool-${f.key}" value="${val.replace(/"/g,'&quot;')}" placeholder="${f.placeholder}" style="margin-top:6px">
+        <div class="hint" style="margin-top:4px;font-size:11px">${f.hint}</div>
+      </div>`;
+  }).join('');
+
+  const transferBtn = toolId === 'smart'
+    ? `<button class="btn ghost" onclick="transferSmartToGoal()" style="margin-top:8px">Перенести в цели</button>`
+    : '';
+
+  m.innerHTML = `
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>${tool.title}</h3>
+    <p class="hint" style="margin-bottom:14px">${tool.desc}</p>
+    ${fieldsHtml}
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="btn" onclick="saveTool('${toolId}')">Сохранить</button>
+      ${transferBtn}
+      <button class="btn ghost" onclick="closeModal()">Отмена</button>
+    </div>`;
+
+  document.getElementById('modalOverlay').classList.add('on');
+}
+
+window.saveTool = (toolId) => {
+  const tool = TOOLS.find(t => t.id === toolId);
+  if (!tool) return;
+
+  const result = { date: Date.now() };
+  let allFilled = true;
+
+  tool.fields.forEach(f => {
+    const val = document.getElementById(`tool-${f.key}`).value.trim();
+    if (!val) allFilled = false;
+    result[f.key] = val;
+  });
+
+  if (!allFilled) {
+    if (!confirm('Не все поля заполнены. Сохранить как есть?')) return;
+  }
+
+  if (!S.toolsResults) S.toolsResults = {};
+  S.toolsResults[toolId] = result;
+  save();
+  closeModal();
+  renderTools();
+};
+
+window.transferSmartToGoal = () => {
+  const result = S.toolsResults && S.toolsResults.smart;
+  if (!result || !result.S) {
+    alert('Сначала заполни и сохрани SMART-цель');
+    return;
+  }
+  const goalText = result.S;
+  const criterion = result.M || '';
+  const deadline = result.T || '';
+  S.goals.push({
+    id: 'g' + Date.now(),
+    text: goalText,
+    sect: 'grow',
+    deadline: deadline,
+    criterion: criterion,
+    progress: 0
+  });
+  save();
+  alert('Цель добавлена в раздел «План → Цели»');
+  closeModal();
+  go('plan');
+  document.querySelector('[data-s=goals]').click();
+};
 
 // ===== БАЗА =====
 function renderBase() {
@@ -1507,6 +1619,7 @@ function addTipToHabit(id) {
   save();
   alert('Добавлено в привычки ✓');
 }
+
 function showMentor(){
   if(!hasAccess('mentor')) { showPaywallModal('diag'); return; }
   const drains=SECTORS.filter(s=>S.sectors[s.id].score<=-5).map(s=>s.n);
@@ -1647,7 +1760,6 @@ function renderProfileTariffInfo() {
   container.innerHTML = html;
 }
 
-// ===== ПАРОЛЬ И УДАЛЕНИЕ =====
 function openPasswordModal(){
   const m = document.getElementById('modalContent');
   m.innerHTML = `<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">✕</button><h3>Сменить пароль</h3><p class="hint" style="margin-bottom:14px">Введи текущий пароль и новый (минимум 6 символов).</p><label class="hint">Текущий пароль</label><input id="oldPass" type="password" style="margin:6px 0 10px"><label class="hint">Новый пароль</label><input id="newPass" type="password" style="margin:6px 0 10px"><div id="passStatus" class="hint" style="margin-bottom:10px"></div><button class="btn" onclick="doChangePassword()">Сменить пароль</button>`;
@@ -1725,7 +1837,6 @@ document.getElementById('authSignUpBtn').onclick = async () => {
   catch(err){ setAuthStatus('Ошибка: ' + (err.code === 'auth/email-already-in-use' ? 'Email уже зарегистрирован. Войди.' : err.message),'error'); }
 };
 
-// ===== ОНБОРДИНГ =====
 function showOnb(key){
   currentOnbKey = key || 'wheel';
   onbStep = 0;
@@ -1752,7 +1863,6 @@ document.getElementById('onbNext').onclick=()=>{
 function closeOnb(){document.getElementById('onbOverlay').classList.remove('on');}
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>go(t.dataset.t));
 
-// ===== FIREBASE LISTENER =====
 function startFirebaseListener(){
   if(!window.firebaseOnAuth) return;
   window.firebaseOnAuth(window.firebaseAuth, (user) => {
@@ -1810,6 +1920,7 @@ function startFirebaseListener(){
                   questProgress: {},
                   guideProgress: {},
                   testResults: {},
+                  toolsResults: {},
                   today: new Date().toDateString(),
                   onbDone: {}
                 }

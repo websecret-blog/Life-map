@@ -1,5 +1,5 @@
 // ===== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ =====
-var KEY = 'space_v85';
+var KEY = 'space_v86';
 var activeFilter = 'all';
 var onbStep = 0;
 var currentOnbKey = 'wheel';
@@ -228,7 +228,7 @@ function fresh(){
       {id:'w2',text:'Хочу новую работу',sect:'work',status:'active',createdAt:Date.now()-864e5*10,note:''},
       {id:'w3',text:'Хочу выучить итальянский',sect:'learn',status:'fulfilled',createdAt:Date.now()-864e5*120,note:'Записалась на курсы!'}
     ],
-    diary:[],summaries:[],rewards:[],history:{},questProgress:{},guideProgress:{},testResults:{},toolsResults:{},today:new Date().toDateString(),onbDone:{}};
+    diary:[],summaries:[],rewards:[],history:{},questProgress:{},guideProgress:{},testResults:{},toolsResults:{},dayTasks:{},today:new Date().toDateString(),onbDone:{}};
 }
 function migrateHabits(){
   if(!S.habits) S.habits = [];
@@ -275,6 +275,7 @@ function showApp(){
   if(!S.guideProgress) S.guideProgress = {};
   if(!S.testResults) S.testResults = {};
   if(!S.toolsResults) S.toolsResults = {};
+  if(!S.dayTasks) S.dayTasks = {};
   updateTabLocks();
   show();
 }
@@ -1372,7 +1373,7 @@ function showPaywall(feature, title, description) {
 // ===== ИНСТРУМЕНТЫ =====
 function renderTools() {
   const c = document.getElementById('diagTools');
-  const hero = `<div class="tips-hero"><div class="th-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><div><h3>Инструменты</h3><p>Рабочие техники постановки целей и принятия решений</p></div><button class="help-btn dark" onclick="showOnb('tools')">?</button></div>`;
+  const hero = `<div class="tips-hero"><div class="th-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><div><h3>Инструменты</h3><p>7 рабочих техник постановки целей и принятия решений</p></div><button class="help-btn dark" onclick="showOnb('tools')">?</button></div>`;
 
   const r = S.toolsResults || {};
   const fmtD = d => new Date(d).toLocaleDateString('ru-RU');
@@ -1391,6 +1392,27 @@ function renderTools() {
   if (r.descartes) {
     const topic = r.descartes.topic || '';
     descartesRes = `<div style="font-size:var(--font-caption);color:var(--ink-soft);margin-top:6px">Тема: <b>${topic.slice(0,40)}${topic.length>=40?'…':''}</b> · ${fmtD(r.descartes.date)}</div>`;
+  }
+  let eisenhowerRes = '';
+  if (r.eisenhower) {
+    const ctx = r.eisenhower.context || '';
+    eisenhowerRes = `<div style="font-size:var(--font-caption);color:var(--ink-soft);margin-top:6px">Контекст: <b>${ctx.slice(0,40)}${ctx.length>=40?'…':''}</b> · ${fmtD(r.eisenhower.date)}</div>`;
+  }
+  let rule135Res = '';
+  if (r.rule135) {
+    const big = r.rule135.big_0 || '';
+    rule135Res = `<div style="font-size:var(--font-caption);color:var(--ink-soft);margin-top:6px">Главная: <b>${big.slice(0,40)}${big.length>=40?'…':''}</b> · ${fmtD(r.rule135.date)}</div>`;
+  }
+  let maslowRes = '';
+  if (r.maslow && r.maslow.selected) {
+    const tool = TOOLS.find(t => t.id === 'maslow');
+    const level = tool.levels.find(l => l.key === r.maslow.selected);
+    maslowRes = `<div style="font-size:var(--font-caption);color:var(--ink-soft);margin-top:6px">Уровень: <b>${level ? level.label : ''}</b> · ${fmtD(r.maslow.date)}</div>`;
+  }
+  let why5Res = '';
+  if (r.why5) {
+    const root = r.why5.why5 || '';
+    why5Res = `<div style="font-size:var(--font-caption);color:var(--ink-soft);margin-top:6px">Корень: <b>${root.slice(0,40)}${root.length>=40?'…':''}</b> · ${fmtD(r.why5.date)}</div>`;
   }
 
   const locked = !canView({isFree:false});
@@ -1427,6 +1449,7 @@ function renderTools() {
       <div class="test-meta">
         <div class="test-title">Матрица Эйзенхауэра</div>
         <div class="test-desc">Расставь приоритеты по срочности и важности</div>
+        ${eisenhowerRes}
       </div>
       ${locked ? '<span class="test-badge pro">PRO</span>' : ''}
     </div>
@@ -1435,6 +1458,7 @@ function renderTools() {
       <div class="test-meta">
         <div class="test-title">Пирамида Маслоу</div>
         <div class="test-desc">Найди, на каком уровне потребностей ты сейчас</div>
+        ${maslowRes}
       </div>
       ${locked ? '<span class="test-badge pro">PRO</span>' : ''}
     </div>
@@ -1443,7 +1467,17 @@ function renderTools() {
       <div class="test-meta">
         <div class="test-title">Правило 1-3-5</div>
         <div class="test-desc">1 большая задача + 3 средних + 5 мелких на день</div>
+        ${rule135Res}
       </div>
+    </div>
+    <div class="test-card ${locked?'locked':''}" onclick="${locked?`showPaywallModal('diag')`:`openTool('why5')`}">
+      <div class="test-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+      <div class="test-meta">
+        <div class="test-title">5 Почему</div>
+        <div class="test-desc">Найди корневую причину любой проблемы</div>
+        ${why5Res}
+      </div>
+      ${locked ? '<span class="test-badge pro">PRO</span>' : ''}
     </div>`;
 }
 
@@ -1455,17 +1489,10 @@ function openTool(toolId) {
   if (toolId === 'smart') return openSmart();
   if (toolId === 'hard') return openHard();
   if (toolId === 'descartes') return openDescartes();
-  
-  // Заглушка для новых инструментов (Шаг 2)
-  document.getElementById('guideTopTitle').textContent = tool.title;
-  document.getElementById('guideBody').innerHTML = `
-    <div class="card empty" style="margin-top:20px">
-      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
-      <h3>Инструмент готовится</h3>
-      <p>Этот инструмент скоро появится. А пока попробуй SMART — он бесплатный.</p>
-      <button class="btn" style="margin-top:14px" onclick="openTool('smart')">Открыть SMART</button>
-    </div>`;
-  document.getElementById('guideOverlay').classList.add('on');
+  if (toolId === 'eisenhower') return openEisenhower();
+  if (toolId === 'maslow') return openMaslow();
+  if (toolId === 'rule135') return openRule135();
+  if (toolId === 'why5') return openWhy5();
 }
 
 function openSmart() {
@@ -1615,6 +1642,373 @@ function openDescartes() {
   document.getElementById('modalOverlay').classList.add('on');
 }
 
+// ===== ЭЙЗЕНХАУЭР =====
+function openEisenhower() {
+  const tool = TOOLS.find(t => t.id === 'eisenhower');
+  const existing = (S.toolsResults && S.toolsResults.eisenhower) || {};
+  const m = document.getElementById('modalContent');
+
+  const context = existing.context || '';
+  const today = new Date().toISOString().split('T')[0];
+  const dateVal = existing.saveDate || today;
+
+  let quadsHtml = tool.quadrants.map(q => {
+    const val = existing[q.key] || '';
+    const colorMap = {
+      red: {bg:'#fbeee9', border:'#c47a5a', text:'#8a4a3a'},
+      green: {bg:'#eef5ee', border:'#8a9a7b', text:'#5a6b4f'},
+      beige: {bg:'#f5f0e3', border:'#b89860', text:'#7a5a10'},
+      gray: {bg:'#f0f0f0', border:'#a89f95', text:'#7a7068'}
+    };
+    const c = colorMap[q.color];
+    return `
+      <div class="eisenhower-quad" style="background:${c.bg}; border-color:${c.border}">
+        <div class="eisenhower-quad-label" style="color:${c.text}">${q.label}</div>
+        <div class="eisenhower-quad-sublabel">${q.sublabel}</div>
+        <textarea id="quad-${q.key}" class="eisenhower-quad-textarea" placeholder="Задача (каждая с новой строки)...">${val}</textarea>
+      </div>`;
+  }).join('');
+
+  m.innerHTML = `
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>${tool.title}</h3>
+    <p class="hint" style="margin-bottom:14px">${tool.desc}</p>
+    <div class="eisenhower-context">
+      <div class="eisenhower-context-label">КОНТЕКСТ</div>
+      <input id="eisenhower-context" value="${context.replace(/"/g,'&quot;')}" placeholder="${tool.context}">
+    </div>
+    <div class="eisenhower-date-row">
+      <div class="eisenhower-date-label">ДАТА</div>
+      <input id="eisenhower-date" type="date" value="${dateVal}">
+    </div>
+    <div class="eisenhower-grid">
+      ${quadsHtml}
+    </div>
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="btn" onclick="saveEisenhower()">Сохранить в историю</button>
+      <button class="btn ghost" onclick="closeModal()">Отмена</button>
+    </div>`;
+
+  document.getElementById('modalOverlay').classList.add('on');
+}
+
+window.saveEisenhower = () => {
+  const tool = TOOLS.find(t => t.id === 'eisenhower');
+  const context = document.getElementById('eisenhower-context').value.trim();
+  const date = document.getElementById('eisenhower-date').value || new Date().toISOString().split('T')[0];
+  const result = { date: Date.now(), context: context, saveDate: date };
+
+  tool.quadrants.forEach(q => {
+    const el = document.getElementById(`quad-${q.key}`);
+    const raw = el ? el.value.trim() : '';
+    result[q.key] = raw;
+  });
+
+  if (!context && !result.do && !result.plan && !result.delegate && !result.delete) {
+    alert('Заполни хотя бы контекст или один квадрант');
+    return;
+  }
+
+  if (!S.toolsResults) S.toolsResults = {};
+  S.toolsResults.eisenhower = result;
+
+  if (!S.dayTasks) S.dayTasks = {};
+  if (!S.dayTasks[date]) S.dayTasks[date] = [];
+
+  const addTasks = (raw, size) => {
+    if (!raw) return;
+    raw.split('\n').forEach(line => {
+      const text = line.trim();
+      if (!text) return;
+      S.dayTasks[date].push({
+        id: 'dt' + Date.now() + Math.random().toString(36).slice(2,6),
+        text: text,
+        size: size,
+        done: false,
+        goalId: null,
+        sourceTool: 'eisenhower',
+        createdAt: Date.now()
+      });
+    });
+  };
+
+  addTasks(result.do, 'big');
+  addTasks(result.plan, 'medium');
+  addTasks(result.delegate, 'small');
+
+  save();
+  closeModal();
+  renderTools();
+};
+
+// ===== ПРАВИЛО 1-3-5 =====
+function openRule135() {
+  const tool = TOOLS.find(t => t.id === 'rule135');
+  const existing = (S.toolsResults && S.toolsResults.rule135) || {};
+  const m = document.getElementById('modalContent');
+
+  const today = new Date().toISOString().split('T')[0];
+  const dateVal = existing.saveDate || today;
+
+  let sectionsHtml = tool.sections.map(sec => {
+    const colorMap = {
+      '#c47a5a': {bg:'#fbeee9', border:'#c47a5a', text:'#8a4a3a'},
+      '#b89860': {bg:'#f5f0e3', border:'#b89860', text:'#7a5a10'},
+      '#5a8a7a': {bg:'#eef5ee', border:'#5a8a7a', text:'#4a6b5a'}
+    };
+    const c = colorMap[sec.color] || {bg:'#f5f0e3', border:sec.color, text:'#7a5a10'};
+    const inputs = [];
+    for (let i = 0; i < sec.count; i++) {
+      const key = `${sec.key}_${i}`;
+      const val = existing[key] || '';
+      inputs.push(`<input id="rule-${key}" class="rule-input" value="${val.replace(/"/g,'&quot;')}" placeholder="${i===0?sec.placeholder:`Задача ${i+1}...`}">`);
+    }
+    return `
+      <div class="rule-section" style="border-color:${sec.color}">
+        <div class="rule-section-header">
+          <div class="rule-section-num" style="background:${sec.color}">${sec.count}</div>
+          <div>
+            <div class="rule-section-title" style="color:${sec.color}">${sec.label}</div>
+            <div class="rule-section-sub">${sec.sublabel}</div>
+          </div>
+        </div>
+        <div class="rule-inputs">
+          ${inputs.join('')}
+        </div>
+      </div>`;
+  }).join('');
+
+  m.innerHTML = `
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>${tool.title}</h3>
+    <p class="hint" style="margin-bottom:14px">${tool.desc}</p>
+    <div class="eisenhower-date-row">
+      <div class="eisenhower-date-label">ДАТА</div>
+      <input id="rule-date" type="date" value="${dateVal}">
+    </div>
+    ${sectionsHtml}
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="btn" onclick="saveRule135()">Сохранить на день</button>
+      <button class="btn ghost" onclick="closeModal()">Отмена</button>
+    </div>`;
+
+  document.getElementById('modalOverlay').classList.add('on');
+}
+
+window.saveRule135 = () => {
+  const tool = TOOLS.find(t => t.id === 'rule135');
+  const date = document.getElementById('rule-date').value || new Date().toISOString().split('T')[0];
+  const result = { date: Date.now(), saveDate: date };
+
+  tool.sections.forEach(sec => {
+    for (let i = 0; i < sec.count; i++) {
+      const key = `${sec.key}_${i}`;
+      const el = document.getElementById(`rule-${key}`);
+      const val = el ? el.value.trim() : '';
+      result[key] = val;
+    }
+  });
+
+  if (!S.toolsResults) S.toolsResults = {};
+  S.toolsResults.rule135 = result;
+
+  if (!S.dayTasks) S.dayTasks = {};
+  if (!S.dayTasks[date]) S.dayTasks[date] = [];
+
+  tool.sections.forEach(sec => {
+    const sizeMap = {big:'big', medium:'medium', small:'small'};
+    const size = sizeMap[sec.key] || 'small';
+    for (let i = 0; i < sec.count; i++) {
+      const key = `${sec.key}_${i}`;
+      const val = result[key];
+      if (!val) continue;
+      S.dayTasks[date].push({
+        id: 'dt' + Date.now() + Math.random().toString(36).slice(2,6),
+        text: val,
+        size: size,
+        done: false,
+        goalId: null,
+        sourceTool: 'rule135',
+        createdAt: Date.now()
+      });
+    }
+  });
+
+  save();
+  closeModal();
+  renderTools();
+};
+
+// ===== ПИРАМИДА МАСЛОУ =====
+function openMaslow() {
+  const tool = TOOLS.find(t => t.id === 'maslow');
+  const existing = (S.toolsResults && S.toolsResults.maslow) || {};
+  const m = document.getElementById('modalContent');
+
+  let pyramidHtml = tool.levels.map((lv, idx) => {
+    const widthPct = 40 + (idx * 12);
+    const isSelected = existing.selected === lv.key;
+    return `
+      <div class="maslow-level" style="width:${widthPct}%; background:${lv.color}; ${isSelected?'border:3px solid var(--ink);':''}" onclick="selectMaslowLevel('${lv.key}')">
+        <div class="maslow-level-label">${lv.label}</div>
+      </div>`;
+  }).reverse().join('');
+
+  const selectedKey = existing.selected || '';
+  const selectedLevel = tool.levels.find(l => l.key === selectedKey);
+  const reflection = selectedKey ? (existing[`${selectedKey}_reflection`] || '') : '';
+
+  let reflectionHtml = '';
+  if (selectedLevel) {
+    reflectionHtml = `
+      <div class="maslow-reflection">
+        <div class="maslow-reflection-title" style="color:${selectedLevel.color}">${selectedLevel.label}</div>
+        <div class="maslow-reflection-desc">${selectedLevel.desc}</div>
+        <div class="maslow-reflection-label">МОЯ РЕФЛЕКСИЯ</div>
+        <textarea id="maslow-reflection-text" class="maslow-reflection-textarea" placeholder="Что я думаю об этом уровне в своей жизни?">${reflection}</textarea>
+        <button class="btn" onclick="saveMaslowReflection()" style="margin-top:10px">💾 Сохранить рефлексию</button>
+      </div>`;
+  }
+
+  m.innerHTML = `
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>${tool.title}</h3>
+    <p class="hint" style="margin-bottom:14px">Нажмите на уровень для рефлексии</p>
+    <div class="maslow-pyramid">
+      ${pyramidHtml}
+    </div>
+    ${reflectionHtml}
+    <div class="modal-actions" style="margin-top:16px">
+      ${selectedLevel ? `<button class="btn ghost" onclick="transferMaslowToGoal()">Создать цель</button>` : ''}
+      <button class="btn ghost" onclick="closeModal()">Закрыть</button>
+    </div>`;
+
+  document.getElementById('modalOverlay').classList.add('on');
+}
+
+window.selectMaslowLevel = (key) => {
+  if (!S.toolsResults) S.toolsResults = {};
+  if (!S.toolsResults.maslow) S.toolsResults.maslow = { date: Date.now() };
+  S.toolsResults.maslow.selected = key;
+  save();
+  openMaslow();
+};
+
+window.saveMaslowReflection = () => {
+  const text = document.getElementById('maslow-reflection-text').value.trim();
+  const key = S.toolsResults && S.toolsResults.maslow && S.toolsResults.maslow.selected;
+  if (!key) return;
+  if (!S.toolsResults.maslow) S.toolsResults.maslow = { date: Date.now() };
+  S.toolsResults.maslow[`${key}_reflection`] = text;
+  S.toolsResults.maslow.date = Date.now();
+  save();
+  alert('Рефлексия сохранена');
+  openMaslow();
+};
+
+window.transferMaslowToGoal = () => {
+  const result = S.toolsResults && S.toolsResults.maslow;
+  if (!result || !result.selected) {
+    alert('Сначала выбери уровень пирамиды');
+    return;
+  }
+  const tool = TOOLS.find(t => t.id === 'maslow');
+  const level = tool.levels.find(l => l.key === result.selected);
+  const reflection = result[`${result.selected}_reflection`] || '';
+  const text = reflection || `Цель по уровню: ${level.label}`;
+  S.goals.push({
+    id: 'g' + Date.now(),
+    text: text,
+    sect: 'grow',
+    deadline: '',
+    criterion: '',
+    progress: 0,
+    priority: 'medium',
+    sourceTool: 'maslow',
+    sourceNote: `Уровень: ${level.label} — ${level.desc}`,
+    subgoals: [],
+    tasks: [],
+    createdAt: Date.now(),
+    completedAt: null
+  });
+  save();
+  alert('Цель добавлена в раздел «План → Цели»');
+  closeModal();
+  go('plan');
+  document.querySelector('[data-s=goals]').click();
+};
+
+// ===== 5 ПОЧЕМУ =====
+function openWhy5() {
+  const tool = TOOLS.find(t => t.id === 'why5');
+  const existing = (S.toolsResults && S.toolsResults.why5) || {};
+  const m = document.getElementById('modalContent');
+
+  let fieldsHtml = tool.fields.map((f, idx) => {
+    const val = existing[f.key] || '';
+    const colors = ['#c47a5a', '#b89860', '#7a9ab8', '#7a6b8a', '#5a6b4f', '#8a5a5a'];
+    const color = colors[idx] || '#8a9a7b';
+    const isRoot = idx === tool.fields.length - 1;
+    return `
+      <div class="why5-field" style="border-left:4px solid ${color}; padding-left:12px; margin-bottom:12px">
+        <label class="hint" style="color:${color}; font-weight:600">${f.label}</label>
+        <div class="hint" style="font-size:11px; margin-bottom:6px">${f.hint}</div>
+        <textarea id="tool-${f.key}" class="why5-textarea" placeholder="${f.placeholder}" style="${isRoot?'border-color:'+color+';font-weight:500;':''}">${val}</textarea>
+      </div>`;
+  }).join('');
+
+  m.innerHTML = `
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>${tool.title}</h3>
+    <p class="hint" style="margin-bottom:14px">${tool.desc}</p>
+    ${fieldsHtml}
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="btn" onclick="saveTool('why5')">Сохранить</button>
+      <button class="btn ghost" onclick="transferWhy5ToGoal()">Создать цель из корня</button>
+    </div>`;
+
+  document.getElementById('modalOverlay').classList.add('on');
+}
+
+window.transferWhy5ToGoal = () => {
+  const result = S.toolsResults && S.toolsResults.why5;
+  if (!result || !result.why5) {
+    alert('Сначала заполни и сохрани «5 Почему», особенно корневую причину');
+    return;
+  }
+  const problem = result.problem || '';
+  const root = result.why5;
+  const chain = [result.problem, result.why1, result.why2, result.why3, result.why4, result.why5]
+    .filter(x => x)
+    .map((x, i) => `${i+1}. ${x}`)
+    .join('\n');
+  S.goals.push({
+    id: 'g' + Date.now(),
+    text: `Решить: ${root}`,
+    sect: 'grow',
+    deadline: '',
+    criterion: '',
+    progress: 0,
+    priority: 'high',
+    sourceTool: 'why5',
+    sourceNote: `Проблема: ${problem}\n\nЦепочка:\n${chain}`,
+    subgoals: [],
+    tasks: [],
+    createdAt: Date.now(),
+    completedAt: null
+  });
+  save();
+  alert('Цель создана из корневой причины. Проверь раздел «План → Цели»');
+  closeModal();
+  go('plan');
+  document.querySelector('[data-s=goals]').click();
+};
+
+// ===== ОБЩИЙ saveTool =====
 window.saveTool = (toolId) => {
   const tool = TOOLS.find(t => t.id === toolId);
   if (!tool) return;
@@ -1628,12 +2022,14 @@ window.saveTool = (toolId) => {
     if (!topic) allFilled = false;
   }
 
-  tool.fields.forEach(f => {
-    const el = document.getElementById(`tool-${f.key}`);
-    const val = el ? el.value.trim() : '';
-    if (!val) allFilled = false;
-    result[f.key] = val;
-  });
+  if (tool.fields) {
+    tool.fields.forEach(f => {
+      const el = document.getElementById(`tool-${f.key}`);
+      const val = el ? el.value.trim() : '';
+      if (!val) allFilled = false;
+      result[f.key] = val;
+    });
+  }
 
   if (!allFilled) {
     if (!confirm('Не все поля заполнены. Сохранить как есть?')) return;
@@ -1646,6 +2042,7 @@ window.saveTool = (toolId) => {
   renderTools();
 };
 
+// ===== ПЕРЕНОС В ЦЕЛИ (SMART, HARD, Декарт) =====
 window.transferSmartToGoal = () => {
   const result = S.toolsResults && S.toolsResults.smart;
   if (!result || !result.S) {
@@ -2167,6 +2564,7 @@ function startFirebaseListener(){
                   guideProgress: {},
                   testResults: {},
                   toolsResults: {},
+                  dayTasks: {},
                   today: new Date().toDateString(),
                   onbDone: {}
                 }

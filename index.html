@@ -28,6 +28,8 @@
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
+
+<!-- ===== АВТОРИЗАЦИЯ ===== -->
 <div class="auth-overlay on" id="authOverlay">
   <div class="auth-card">
     <img class="auth-logo-icon" src="./logo.png" alt="Карта жизни">
@@ -42,17 +44,20 @@
     <div class="auth-status" id="authStatus"></div>
   </div>
 </div>
+
+<!-- ===== ОСНОВНОЙ КОНТЕНТ ===== -->
 <div class="wrap" id="mainWrap" style="display:none">
   <div class="header">
     <div class="hbtn" onclick="go('me')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
     <h1 id="headerTitle">Состояние</h1>
     <div class="hbtn" onclick="showMentor()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></div>
   </div>
+
+  <!-- СОСТОЯНИЕ -->
   <section class="panel on" data-p="state">
     <div class="seg" data-group="state">
       <button class="on" data-s="wheel">Колесо баланса</button>
       <button data-s="wmap">Карта желаний</button>
-      <button data-s="tracker">Трекер привычек</button>
     </div>
     <div class="sub on" data-s="wheel">
       <div class="card">
@@ -74,10 +79,23 @@
       <div class="card" id="wMapDetail"></div>
       <div class="card" id="wMapList"></div>
     </div>
-    <div class="sub" data-s="tracker">
-      <div id="rhythmContent"></div>
-    </div>
   </section>
+
+  <!-- ДЕНЬ -->
+  <section class="panel" data-p="day">
+    <div class="seg" data-group="day">
+      <button class="on" data-s="today">Сегодня</button>
+      <button data-s="diary">Дневник</button>
+      <button data-s="tree">Дерево</button>
+      <button data-s="calendar">Календарь</button>
+    </div>
+    <div class="sub on" data-s="today"><div id="dayTodayContent"></div></div>
+    <div class="sub" data-s="diary"><div id="dayDiaryContent"></div></div>
+    <div class="sub" data-s="tree"><div id="dayTreeContent"></div></div>
+    <div class="sub" data-s="calendar"><div id="dayCalendarContent"></div></div>
+  </section>
+
+  <!-- ПЛАН -->
   <section class="panel" data-p="plan">
     <div class="seg" data-group="plan">
       <button class="on" data-s="actions">Действия</button>
@@ -139,6 +157,8 @@
       <div class="sec"><div class="sec-head"><h2>Желания</h2><span class="link" id="wishCount">0</span></div><div id="wishList"></div></div>
     </div>
   </section>
+
+  <!-- ДИАГНОСТИКА -->
   <section class="panel" data-p="diag">
     <div class="seg" data-group="diag">
       <button class="on" data-s="tests">Тесты</button>
@@ -147,24 +167,32 @@
     <div class="sub on" data-s="tests" id="diagTests"></div>
     <div class="sub" data-s="tools" id="diagTools"></div>
   </section>
+
+  <!-- ПРОГРАММЫ -->
   <section class="panel" data-p="programs">
     <div class="seg" data-group="programs">
       <button class="on" data-s="quests">Квесты</button>
       <button data-s="modules">Модули</button>
-      <button data-s="diary">Дневник</button>
+      <button data-s="practices">Практики</button>
     </div>
     <div class="sub on" data-s="quests" id="progQuests"></div>
     <div class="sub" data-s="modules" id="progModules"></div>
-    <div class="sub" data-s="diary" id="progDiary"></div>
+    <div class="sub" data-s="practices" id="progPractices"></div>
   </section>
+
+  <!-- БАЗА -->
   <section class="panel" data-p="base">
     <div class="seg" data-group="base">
       <button class="on" data-s="guides">Гайды</button>
       <button data-s="tips">Советы</button>
+      <button data-s="products">Продукты</button>
     </div>
     <div class="sub on" data-s="guides" id="baseGuides"></div>
     <div class="sub" data-s="tips" id="baseTips"></div>
+    <div class="sub" data-s="products" id="baseProducts"></div>
   </section>
+
+  <!-- ПРОФИЛЬ -->
   <section class="panel" data-p="me">
     <div class="sec"><div class="sec-head"><h2>Профиль</h2></div>
       <div class="card">
@@ -183,18 +211,23 @@
         <div class="profile-link" onclick="openPasswordModal()">Сменить пароль <span class="arrow">›</span></div>
         <div class="profile-link danger" onclick="openDeleteModal()">Удалить аккаунт <span class="arrow">›</span></div>
         <div class="profile-link" onclick="doLogout()">Выйти из аккаунта <span class="arrow">›</span></div>
-        <div class="app-footer">v4.0 · Карта жизни</div>
+        <div class="app-footer">v5.0 · Карта жизни</div>
       </div>
     </div>
   </section>
 </div>
+
+<!-- ===== НИЖНЕЕ МЕНЮ ===== -->
 <div class="tabs" id="mainTabs" style="display:none">
   <div class="tab on" data-t="state"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></div><div class="lbl">Состояние</div></div>
+  <div class="tab" data-t="day"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div class="lbl">День</div></div>
   <div class="tab" data-t="plan"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><div class="lbl">План</div></div>
   <div class="tab" data-t="diag" id="tabDiag"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div class="lbl">Диагностика</div></div>
   <div class="tab" data-t="programs" id="tabPrograms"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><div class="lbl">Программы</div></div>
   <div class="tab" data-t="base" id="tabBase"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div><div class="lbl">База</div></div>
 </div>
+
+<!-- ===== ОНБОРДИНГ ===== -->
 <div class="onb-overlay" id="onbOverlay">
   <div class="onb-card">
     <button class="skip" onclick="closeOnb()">Пропустить</button>
@@ -205,10 +238,13 @@
     <button class="btn" id="onbNext">Далее</button>
   </div>
 </div>
+
+<!-- ===== МОДАЛКИ ===== -->
 <div class="modal-overlay" id="sectorModal"><div class="modal" id="sectorModalContent"><div class="modal-handle"></div><button class="modal-close" onclick="closeSectorModal()">✕</button><div id="sectorModalBody"></div></div></div>
 <div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()"><div class="modal" id="modalContent"></div></div>
 <div class="guide-overlay" id="guideOverlay"><div class="guide-topbar"><button class="guide-back" onclick="closeGuide()">‹</button><div class="guide-topbar-title" id="guideTopTitle">Гайд</div><div class="guide-topbar-spacer"></div></div><div class="guide-inner" id="guideBody"></div></div>
 
+<!-- ===== FIREBASE ===== -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
   import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, EmailAuthProvider, updatePassword, reauthenticateWithCredential } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";

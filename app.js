@@ -1,5 +1,7 @@
+// app.js v5.0
+
 // ===== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ =====
-var KEY = 'space_v86';
+var KEY = 'space_v5';
 var activeFilter = 'all';
 var onbStep = 0;
 var currentOnbKey = 'wheel';
@@ -11,15 +13,17 @@ var appReady = false;
 var wishFilter = 'all';
 var wishMapFilter = 'all';
 var calendarMonth = new Date();
+var goalsCalendarMonth = new Date();
 var diaryHandlersAttached = false;
+var productFilter = 'all';
 
 var ADMIN_UID = 'Ky8RVPWU6RcnvMN8awqFuWxskvr1';
 function isAdmin() { return userId === ADMIN_UID; }
 
 var PLAN_ACCESS = {
-  free:    ['wheel','wmap','tracker','actions','habits','goals','wishes','diag'],
-  pro:     ['wheel','wmap','tracker','actions','habits','goals','wishes','diag','base','mentor'],
-  premium: ['wheel','wmap','tracker','actions','habits','goals','wishes','diag','base','mentor','modules','program','diary']
+  free:    ['wheel','wmap','tracker','actions','habits','goals','wishes','diag','day','diary'],
+  pro:     ['wheel','wmap','tracker','actions','habits','goals','wishes','diag','base','mentor','practices_why5'],
+  premium: ['wheel','wmap','tracker','actions','habits','goals','wishes','diag','base','mentor','modules','program','diary','practices_maslow']
 };
 
 function hasAccess(feature) {
@@ -38,7 +42,7 @@ function canViewPremium(item) {
   return userPlan === 'premium';
 }
 
-// ===== ПЛЮРАЛИЗАЦИЯ И ФОРМАТИРОВАНИЕ =====
+// ===== ВСПОМОГАТЕЛЬНЫЕ =====
 function plural(n, forms) {
   const mod10 = n % 10, mod100 = n % 100;
   if (mod10 === 1 && mod100 !== 11) return forms[0];
@@ -50,6 +54,10 @@ function fmtDate(dateStr) {
   const d = new Date(dateStr);
   return isNaN(d.getTime()) ? '—' : d.toLocaleString('ru-RU');
 }
+function todayStr(){return new Date().toDateString();}
+function dateKey(d){ return d.toISOString().split('T')[0]; }
+function getTodayKey(){ return dateKey(new Date()); }
+function getDayKey(offset){ const d = new Date(); d.setDate(d.getDate()+offset); return dateKey(d); }
 
 // ===== АВТО-СБРОС ТАРИФА =====
 async function checkPlanExpiry() {
@@ -202,7 +210,7 @@ function showTariffComparison() {
 }
 
 // ===== ДАННЫЕ И СОСТОЯНИЕ =====
-var S = fresh(), curTab = 'state', curSub = {state:'wheel',plan:'actions',diag:'tests',programs:'quests',base:'guides'};
+var S = fresh(), curTab = 'state', curSub = {state:'wheel',day:'today',plan:'actions',diag:'tests',programs:'quests',base:'guides'};
 
 function fresh(){
   const sec={};SECTORS.forEach(s=>sec[s.id]={sign:'empty',score:0,dominantFuel:null});
@@ -222,14 +230,18 @@ function fresh(){
       {id:'h2',text:'Учить 5 слов',sect:'learn',streak:7,lastDone:new Date().toDateString(),completedDates:[],bestStreak:7},
       {id:'h3',text:'Выпить горячую воду утром',sect:'health',streak:5,lastDone:new Date().toDateString(),completedDates:[],bestStreak:5}
     ],
-    goals:[{id:'g1',text:'Английский до B1',sect:'learn',deadline:'2026-09-01',criterion:'Сдать тест на B1',progress:33}],
+    goals:[{id:'g1',text:'Английский до B1',sect:'learn',deadline:'2026-09-01',criterion:'Сдать тест на B1',progress:33,priority:'medium',subgoals:[],tasks:[],createdAt:Date.now(),completedAt:null}],
     wishes:[
-      {id:'w1',text:'Хочу на море',sect:'pleasure',status:'active',createdAt:Date.now()-864e5*30,note:''},
-      {id:'w2',text:'Хочу новую работу',sect:'work',status:'active',createdAt:Date.now()-864e5*10,note:''},
-      {id:'w3',text:'Хочу выучить итальянский',sect:'learn',status:'fulfilled',createdAt:Date.now()-864e5*120,note:'Записалась на курсы!'}
+      {id:'w1',text:'Хочу на море',sect:'pleasure',status:'active',createdAt:Date.now()-864e5*30,note:'',maslowLevel:null},
+      {id:'w2',text:'Хочу новую работу',sect:'work',status:'active',createdAt:Date.now()-864e5*10,note:'',maslowLevel:null},
+      {id:'w3',text:'Хочу выучить итальянский',sect:'learn',status:'fulfilled',createdAt:Date.now()-864e5*120,note:'Записалась на курсы!',maslowLevel:'knowledge'}
     ],
-    diary:[],summaries:[],rewards:[],history:{},questProgress:{},guideProgress:{},testResults:{},toolsResults:{},dayTasks:{},today:new Date().toDateString(),onbDone:{}};
+    diary:[],
+    dayTasks:{},
+    summaries:[],rewards:[],history:{},questProgress:{},guideProgress:{},testResults:{},toolsResults:{},
+    today:new Date().toDateString(),onbDone:{}};
 }
+
 function migrateHabits(){
   if(!S.habits) S.habits = [];
   S.habits.forEach(h => {
@@ -246,7 +258,21 @@ function migrateWishes(){
     if(!w.status) w.status = 'active';
     if(!w.createdAt) w.createdAt = Date.now();
     if(!w.note) w.note = '';
+    if(!w.maslowLevel) w.maslowLevel = null;
   });
+}
+function migrateGoals(){
+  if(!S.goals) S.goals = [];
+  S.goals.forEach(g => {
+    if(!g.priority) g.priority = 'medium';
+    if(!g.subgoals) g.subgoals = [];
+    if(!g.tasks) g.tasks = [];
+    if(!g.createdAt) g.createdAt = Date.now();
+    if(!g.sourceTool) g.sourceTool = 'manual';
+  });
+}
+function migrateDiary(){
+  if(!S.diary) S.diary = [];
 }
 
 function save(){
@@ -264,6 +290,7 @@ function save(){
     }, 1000);
   }
 }
+
 function showApp(){
   document.getElementById('authOverlay').classList.remove('on');
   document.getElementById('mainWrap').style.display = 'block';
@@ -271,6 +298,8 @@ function showApp(){
   appReady = true;
   migrateWishes();
   migrateHabits();
+  migrateGoals();
+  migrateDiary();
   if(!S.questProgress) S.questProgress = {};
   if(!S.guideProgress) S.guideProgress = {};
   if(!S.testResults) S.testResults = {};
@@ -289,8 +318,6 @@ function updateTabLocks() {
   const diagTab = document.getElementById('tabDiag');
   if(diagTab) diagTab.classList.toggle('locked', !hasAccess('diag'));
 }
-function todayStr(){return new Date().toDateString();}
-function dateKey(d){ return d.toISOString().split('T')[0]; }
 
 function rollDay(){
   if(S.today!==todayStr()){
@@ -309,6 +336,7 @@ function rollDay(){
     save();
   }
 }
+
 function determineFuel(action){
   if(action.pleasant&&action.social)return 'oxytocin';
   if(action.pleasant&&action.active)return 'endorphin';
@@ -323,17 +351,21 @@ function getVerdict(score){
   if(score<=5)return{label:'Положительный баланс',cls:'verdict-positive'};
   return{label:'Высокий баланс энергии',cls:'verdict-high'};
 }
-var TITLES={state:'Состояние',plan:'План',diag:'Диагностика',programs:'Программы',base:'База знаний',me:'Профиль'};
+
+var TITLES={state:'Состояние',day:'День',plan:'План',diag:'Диагностика',programs:'Программы',base:'База знаний',me:'Профиль'};
+
 function go(t){
   if(t === 'diag' && !hasAccess('diag')) { showPaywallModal('diag'); return; }
   curTab=t;show();
 }
+
 function show(){
   if(!appReady) return;
   document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.dataset.p===curTab));
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.t===curTab));
   document.getElementById('headerTitle').textContent=TITLES[curTab]||'Состояние';
   if(curTab==='state')renderState();
+  if(curTab==='day')renderDay();
   if(curTab==='plan')renderPlan();
   if(curTab==='diag')renderDiag();
   if(curTab==='programs')renderPrograms();
@@ -349,12 +381,13 @@ document.querySelectorAll('.seg').forEach(seg=>{
     panel.querySelectorAll('.sub').forEach(s=>s.classList.toggle('on',s.dataset.s===b.dataset.s));
     if(g==='base'){ tipOpen=null; renderBase(); }
     if(g==='diag') renderDiag();
-    if(g==='programs'){ if(b.dataset.s==='quests') renderQuests(); if(b.dataset.s==='modules') renderModules(); if(b.dataset.s==='diary') renderReflectionDiary(); }
+    if(g==='programs'){ if(b.dataset.s==='quests') renderQuests(); if(b.dataset.s==='modules') renderModules(); if(b.dataset.s==='practices') renderPractices(); }
     if(g==='state' && b.dataset.s==='wmap') renderWishMap();
-    if(g==='state' && b.dataset.s==='tracker') renderTracker();
+    if(g==='day'){ if(b.dataset.s==='today') renderDayToday(); if(b.dataset.s==='diary') renderDayDiary(); if(b.dataset.s==='tree') renderDayTree(); if(b.dataset.s==='calendar') renderDayCalendar(); }
   });
 });
 
+// ===== СОСТОЯНИЕ =====
 function computeFilteredScores(){
   const scores={};const fuels={};
   SECTORS.forEach(s=>{
@@ -373,7 +406,7 @@ function computeFilteredScores(){
 function renderState(){
   const {scores,fuels}=computeFilteredScores();
   SECTORS.forEach(s=>{S.sectors[s.id].score=scores[s.id];S.sectors[s.id].dominantFuel=fuels[s.id];});
-  renderBalance();renderRadar();renderSectList();renderWishMap();renderTracker();renderFilters();
+  renderBalance();renderRadar();renderSectList();renderWishMap();renderFilters();
 }
 function renderFilters(){
   const filters=[
@@ -468,6 +501,7 @@ function openSectorModal(sectId){
 }
 function closeSectorModal(){document.getElementById('sectorModal').classList.remove('on');}
 
+// ===== КАРТА ЖЕЛАНИЙ =====
 function renderWishMap(){
   migrateWishes();
   const by = {};
@@ -577,9 +611,10 @@ function renderWishListSection(){
       <h4>Желания</h4>
       ${sortedWishes.length ? sortedWishes.map(w => {
         const s = SECTORS.find(x => x.id === w.sect);
+        const maslowLevel = MASLOW_LEVELS.find(l => l.key === w.maslowLevel);
         return `<div class="wish-list-item ${w.status==='fulfilled'?'fulfilled':''}" data-wish="${w.id}">
           <div class="w-icon ${w.status==='fulfilled'?'fulfilled':''}">${w.status==='fulfilled' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>' : icon(s?s.ic:'leaf')}</div>
-          <div style="flex:1;min-width:0"><div class="w-text ${w.status==='fulfilled'?'fulfilled':''}">${w.text}</div><div class="w-age">${s?s.n:''} · ${ageText(w.createdAt)}${w.note ? ' · ' + w.note : ''}</div></div>
+          <div style="flex:1;min-width:0"><div class="w-text ${w.status==='fulfilled'?'fulfilled':''}">${w.text}</div><div class="w-age">${s?s.n:''}${maslowLevel ? ' · '+maslowLevel.label : ''} · ${ageText(w.createdAt)}${w.note ? ' · ' + w.note : ''}</div></div>
           <span class="w-status ${w.status}">${statusLabels[w.status] || w.status}</span>
         </div>`;
       }).join('') : '<p class="empty">Нет желаний' + (wishFilter !== 'all' ? ' в этой сфере' : '') + '</p>'}
@@ -597,7 +632,7 @@ function renderWishListSection(){
     const text = document.getElementById('wishQuickText').value.trim();
     const sect = document.getElementById('wishQuickSect').value;
     if(!text) return;
-    S.wishes.push({id:'w'+Date.now(), text, sect, status:'active', createdAt:Date.now(), note:''});
+    S.wishes.push({id:'w'+Date.now(), text, sect, status:'active', createdAt:Date.now(), note:'', maslowLevel:null});
     save(); renderWishMap();
   }); }
 }
@@ -632,7 +667,7 @@ window.changeWishStatus = (wishId, newStatus) => {
   const w = S.wishes.find(x => x.id === wishId);
   if(!w) return;
   if(newStatus === 'goal'){
-    S.goals.push({id:'g'+Date.now(), text:w.text, sect:w.sect, deadline:'', criterion:'', progress:0});
+    S.goals.push({id:'g'+Date.now(), text:w.text, sect:w.sect, deadline:'', criterion:'', progress:0, priority:'medium', subgoals:[], tasks:[], createdAt:Date.now(), completedAt:null});
     S.wishes = S.wishes.filter(x => x.id !== wishId);
   } else { w.status = newStatus; }
   save(); closeModal(); renderWishMap();
@@ -649,6 +684,11 @@ function openEditWishModal(wishId){
     <input id="editWishText" value="${w.text.replace(/"/g,'&quot;')}" style="margin:6px 0 10px">
     <label class="hint">Сфера</label>
     <select id="editWishSect" style="margin-bottom:10px">${SECTORS.map(s=>`<option value="${s.id}" ${s.id===w.sect?'selected':''}>${s.n}</option>`).join('')}</select>
+    <label class="hint">Уровень Маслоу (опционально)</label>
+    <select id="editWishMaslow" style="margin-bottom:10px">
+      <option value="">Не указан</option>
+      ${MASLOW_LEVELS.map(l=>`<option value="${l.key}" ${w.maslowLevel===l.key?'selected':''}>${l.label}</option>`).join('')}
+    </select>
     <label class="hint">Заметка (необязательно)</label>
     <textarea id="editWishNote" placeholder="Детали, почему это важно…" style="margin-bottom:10px">${w.note || ''}</textarea>
     <label class="hint">Статус</label>
@@ -669,7 +709,10 @@ window.saveEditWish = (wishId) => {
   if(!w) return;
   const text = document.getElementById('editWishText').value.trim();
   if(!text){alert('Введи текст желания');return;}
-  w.text = text; w.sect = document.getElementById('editWishSect').value; w.note = document.getElementById('editWishNote').value.trim(); w.status = document.querySelector('#editWishStatusToggle button.on').dataset.val;
+  w.text = text; w.sect = document.getElementById('editWishSect').value;
+  w.maslowLevel = document.getElementById('editWishMaslow').value || null;
+  w.note = document.getElementById('editWishNote').value.trim();
+  w.status = document.querySelector('#editWishStatusToggle button.on').dataset.val;
   save(); closeModal(); renderWishMap();
 };
 window.deleteWish = (wishId) => {
@@ -678,8 +721,425 @@ window.deleteWish = (wishId) => {
   save(); closeModal(); renderWishMap();
 };
 
-function getTodayKey(){ return dateKey(new Date()); }
-function getDayKey(offset){ const d = new Date(); d.setDate(d.getDate()+offset); return dateKey(d); }
+// ===== ДЕНЬ =====
+function renderDay(){
+  if(curSub.day === 'today') renderDayToday();
+  else if(curSub.day === 'diary') renderDayDiary();
+  else if(curSub.day === 'tree') renderDayTree();
+  else if(curSub.day === 'calendar') renderDayCalendar();
+}
+
+function renderDayToday(){
+  const container = document.getElementById('dayTodayContent');
+  if(!container) return;
+  const today = getTodayKey();
+  const progress = getTodayProgress();
+  const weekDays = getWeekGrid();
+  const perfectDays = getPerfectDaysCount();
+  const radius = 62; const circumference = 2 * Math.PI * radius; const offset = circumference - (progress.pct / 100) * circumference;
+  const isComplete = progress.pct === 100 && progress.total > 0;
+  const circleClass = isComplete ? 'rhythm-circle-fill complete' : 'rhythm-circle-fill';
+  const dateStr = new Date().toLocaleDateString('ru-RU', { weekday:'short', day:'numeric', month:'short' }).toUpperCase().replace('.','');
+
+  // Задачи дня
+  const dayTasks = S.dayTasks && S.dayTasks[today] ? S.dayTasks[today] : [];
+  const tasksHtml = dayTasks.length ? dayTasks.map(t => `
+    <div class="day-task ${t.size} ${t.done?'done':''}" data-task="${t.id}">
+      <div class="day-task-check ${t.done?'done':''}" onclick="toggleDayTask('${t.id}')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17l-5-5"/></svg>
+      </div>
+      <div class="day-task-text">${t.text}</div>
+      <div class="day-task-size">${t.size==='big'?'Большая':t.size==='medium'?'Средняя':'Мелкая'}</div>
+    </div>
+  `).join('') : '<div style="padding:20px;text-align:center;color:var(--ink-soft)">Нет задач на сегодня. Используй «Правило 1-3-5» или «Матрицу Эйзенхауэра» в Диагностика → Инструменты.</div>';
+
+  let html = `
+    <div class="rhythm-today">
+      <div style="display:flex;justify-content:space-between;align-items:center"><div class="rhythm-date">${dateStr}</div><button class="help-btn" onclick="showOnb('tracker')" style="position:static">?</button></div>
+      <div class="rhythm-circle-wrap">
+        <svg class="rhythm-circle" width="160" height="160" viewBox="0 0 160 160"><circle class="rhythm-circle-bg" cx="80" cy="80" r="${radius}"/><circle class="${circleClass}" cx="80" cy="80" r="${radius}" stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"/></svg>
+        <div class="rhythm-circle-text"><div class="rhythm-circle-num">${progress.pct}%</div></div>
+      </div>
+      <div class="rhythm-habit-list">
+        ${S.habits.length ? S.habits.map(h => {
+          const done = h.completedDates.includes(today); const s = SECTORS.find(x => x.id === h.sect);
+          const streakHtml = h.streak >= 1 ? `<span class="rh-streak">${STREAK_ICON} ${h.streak}</span>` : '';
+          return `<div class="rhythm-habit ${done?'done':''}" data-habit="${h.id}"><div class="rh-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17l-5-5"/></svg></div><div class="rh-body"><div class="rh-text">${h.text}</div><div class="rh-sect">${s?s.n:''}</div></div>${streakHtml}</div>`;
+        }).join('') : '<div style="padding:20px;text-align:center;color:var(--ink-soft)">Нет привычек. Добавь ниже.</div>'}
+      </div>
+      ${progress.total > 0 && progress.done < progress.total ? `<button class="rhythm-mark-all" id="markAllBtn">Отметить всё выполненное</button>` : ''}
+    </div>`;
+
+  if(perfectDays > 0){
+    html += `<div class="rhythm-perfect"><div class="rp-icon">${STAR_ICON}</div><div class="rp-text"><div class="rp-title">${perfectDays} идеальных ${perfectDays===1?'день':perfectDays<5?'дня':'дней'} за месяц</div><div class="rp-sub">Когда все привычки выполнены — день считается идеальным</div></div></div>`;
+  }
+
+  html += `<div class="day-tasks"><h4>📋 Задачи на сегодня (${dayTasks.length})</h4>${tasksHtml}</div>`;
+
+  html += `<div class="rhythm-add"><h4>Добавить привычку</h4><div class="rhythm-add-row"><input id="rhythmHabitText" placeholder="Название привычки"><select id="rhythmHabitSect">${SECTORS.map(s => `<option value="${s.id}">${s.n}</option>`).join('')}</select><button class="btn circle" id="rhythmHabitAdd">+</button></div></div>`;
+
+  html += `<div class="rhythm-week"><div class="rhythm-week-head"><h4>Неделя</h4><span class="hint">тап по точке — отметить</span></div><div class="week-grid"><div class="week-row"><div></div>${weekDays.map(d => `<div class="wh ${d.isToday?'today':''}">${d.label}</div>`).join('')}</div>${S.habits.map(h => `<div class="week-row"><div class="wh-name" title="${h.text}">${h.text}</div>${weekDays.map(d => { const done = h.completedDates.includes(d.key); const classes = ['week-dot']; if(done) classes.push('done'); if(d.isToday) classes.push('today'); if(h.frozen && d.key === getDayKey(-1) && !done) classes.push('frozen'); return `<div class="${classes.join(' ')}" data-habit="${h.id}" data-day="${d.key}"></div>`; }).join('')}</div>`).join('')}</div></div>`;
+
+  const sortedHabits = [...S.habits].sort((a,b) => (b.streak||0) - (a.streak||0));
+  const maxStreak = Math.max(1, ...S.habits.map(h => h.bestStreak || h.streak || 0));
+  html += `<div class="rhythm-streaks"><h4>Серии</h4>${sortedHabits.length ? sortedHabits.map(h => { const pct = maxStreak > 0 ? Math.min(100, (h.streak / maxStreak) * 100) : 0; return `<div class="streak-item"><div class="streak-head"><div class="streak-name">${h.text}${h.frozen ? ' <span style="font-size:11px;color:#7a6b8a;font-weight:400">· заморожена</span>' : ''}</div><div class="streak-num">${h.streak} дн.</div></div><div class="streak-bar"><div class="streak-bar-fill" style="width:${pct}%"></div></div></div>`; }).join('') : '<div style="text-align:center;color:var(--ink-soft)">Нет привычек</div>'}</div>`;
+
+  container.innerHTML = html;
+  container.querySelectorAll('.rhythm-habit').forEach(el => { el.addEventListener('click', () => toggleHabitToday(el.dataset.habit)); });
+  container.querySelectorAll('.week-dot').forEach(el => { el.addEventListener('click', () => toggleHabitOnDate(el.dataset.habit, el.dataset.day)); });
+  const markAllBtn = document.getElementById('markAllBtn');
+  if(markAllBtn){ markAllBtn.addEventListener('click', () => {
+    S.habits.forEach(h => { if(!h.completedDates.includes(today)){ h.completedDates.push(today); if(h.frozen){ h.frozen = false; h.frozenUntil = null; } recalcStreak(h); } });
+    checkPerfectDay(); save(); renderDayToday();
+  }); }
+  const addBtn = document.getElementById('rhythmHabitAdd');
+  if(addBtn){ addBtn.addEventListener('click', () => {
+    const text = document.getElementById('rhythmHabitText').value.trim(); const sect = document.getElementById('rhythmHabitSect').value;
+    if(!text) return;
+    S.habits.push({id:'h'+Date.now(), text, sect, streak:0, lastDone:'', completedDates:[], bestStreak:0});
+    save(); renderDayToday();
+  }); }
+}
+
+window.toggleDayTask = (taskId) => {
+  const today = getTodayKey();
+  if(!S.dayTasks || !S.dayTasks[today]) return;
+  const task = S.dayTasks[today].find(t => t.id === taskId);
+  if(task){ task.done = !task.done; save(); renderDayToday(); }
+};
+
+// ===== ДНЕВНИК (новый, с нуля) =====
+function renderDayDiary(){
+  const container = document.getElementById('dayDiaryContent');
+  if(!container) return;
+
+  // Статистика
+  const totalEntries = S.diary.length;
+  const avgMood = totalEntries > 0 ? Math.round(S.diary.reduce((sum,e) => sum + (e.mood||0), 0) / totalEntries) : 0;
+  const thisWeek = S.diary.filter(e => (Date.now() - e.date) < 7*864e5).length;
+
+  let html = `
+    <div class="diary-stats">
+      <h4>📊 Статистика</h4>
+      <div class="diary-stats-grid">
+        <div class="diary-stat"><div class="num">${totalEntries}</div><div class="lbl">Записей</div></div>
+        <div class="diary-stat"><div class="num">${avgMood||'—'}</div><div class="lbl">Среднее настроение</div></div>
+        <div class="diary-stat"><div class="num">${thisWeek}</div><div class="lbl">На этой неделе</div></div>
+      </div>
+    </div>
+
+    <div class="diary-form">
+      <h4>✍️ Новая запись</h4>
+      <div class="diary-field">
+        <label>Инсайты</label>
+        <textarea id="diary-insights" placeholder="Что я поняла сегодня..."></textarea>
+      </div>
+      <div class="diary-field">
+        <label>Проблемы / тревоги</label>
+        <textarea id="diary-problems" placeholder="Что беспокоит..."></textarea>
+      </div>
+      <div class="diary-field">
+        <label>Благодарности</label>
+        <textarea id="diary-gratitude" placeholder="За что я благодарна сегодня..."></textarea>
+      </div>
+      <div class="diary-field">
+        <label>Награды себе</label>
+        <textarea id="diary-rewards" placeholder="Чем я себя порадовала..."></textarea>
+      </div>
+      <div class="diary-field">
+        <label>Настроение (1-10)</label>
+        <div class="diary-mood" id="diary-mood">
+          ${[1,2,3,4,5,6,7,8,9,10].map(n => `<button data-mood="${n}">${n}</button>`).join('')}
+        </div>
+      </div>
+      <div class="diary-field">
+        <label>Сфера (опционально)</label>
+        <select id="diary-sect">
+          <option value="">—</option>
+          ${SECTORS.map(s => `<option value="${s.id}">${s.n}</option>`).join('')}
+        </select>
+      </div>
+      <div class="diary-actions">
+        <button class="btn" onclick="saveDiaryEntry()">Сохранить запись</button>
+      </div>
+    </div>
+
+    <div class="sec"><div class="sec-head"><h2>История записей</h2></div><div id="diary-list"></div></div>
+  `;
+
+  container.innerHTML = html;
+
+  // Обработчик настроения
+  container.querySelectorAll('#diary-mood button').forEach(btn => {
+    btn.onclick = () => {
+      container.querySelectorAll('#diary-mood button').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+    };
+  });
+
+  // Рендер ленты
+  renderDiaryList();
+}
+
+function renderDiaryList(){
+  const list = document.getElementById('diary-list');
+  if(!list) return;
+
+  if(S.diary.length === 0){
+    list.innerHTML = '<div class="card empty"><h3>Пока пусто</h3><p>Запиши свой первый инсайт выше</p></div>';
+    return;
+  }
+
+  list.innerHTML = S.diary.slice().reverse().map(e => {
+    const s = SECTORS.find(x => x.id === e.s);
+    const moodHtml = e.mood ? `<div class="diary-entry-mood">${e.mood}/10</div>` : '';
+    const sectHtml = s ? `<div class="diary-entry-sect">${s.n}</div>` : '';
+    const analysisHtml = e.problemAnalysis ? `
+      <div class="diary-entry-analysis">
+        <div class="diary-entry-block-title">📎 Разобрано через ${e.problemAnalysis.tool === 'descartes' ? 'Квадрат Декарта' : '5 Почему'}</div>
+        <div class="diary-entry-block-text">${e.problemAnalysis.summary || 'Смотри детали в Практиках'}</div>
+      </div>
+    ` : '';
+
+    return `
+      <div class="diary-entry">
+        <div class="diary-entry-header">
+          <div>
+            <div class="diary-entry-date">${new Date(e.date).toLocaleDateString('ru-RU', {day:'numeric', month:'long', year:'numeric'})}</div>
+            ${sectHtml}
+          </div>
+          ${moodHtml}
+        </div>
+        ${e.insights ? `<div class="diary-entry-body"><strong>Инсайты:</strong> ${e.insights}</div>` : ''}
+        ${e.problems ? `<div class="diary-entry-problems"><div class="diary-entry-block-title">⚠️ Проблемы</div><div class="diary-entry-block-text">${e.problems}</div></div>` : ''}
+        ${e.gratitude ? `<div class="diary-entry-block"><div class="diary-entry-block-title">🙏 Благодарности</div><div class="diary-entry-block-text">${e.gratitude}</div></div>` : ''}
+        ${e.rewards ? `<div class="diary-entry-block"><div class="diary-entry-block-title">🎁 Награды</div><div class="diary-entry-block-text">${e.rewards}</div></div>` : ''}
+        ${analysisHtml}
+        <div class="diary-entry-footer">
+          ${e.problems ? `<button class="btn-analysis" onclick="analyzeProblem('${e.id}')">🔍 Разобрать</button>` : ''}
+          <button class="btn-del" onclick="deleteDiaryEntry('${e.id}')">Удалить</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+window.saveDiaryEntry = () => {
+  const insights = document.getElementById('diary-insights').value.trim();
+  const problems = document.getElementById('diary-problems').value.trim();
+  const gratitude = document.getElementById('diary-gratitude').value.trim();
+  const rewards = document.getElementById('diary-rewards').value.trim();
+  const moodBtn = document.querySelector('#diary-mood button.on');
+  const mood = moodBtn ? parseInt(moodBtn.dataset.mood) : null;
+  const s = document.getElementById('diary-sect').value;
+
+  if(!insights && !problems && !gratitude && !rewards){
+    alert('Заполни хотя бы одно поле');
+    return;
+  }
+
+  S.diary.push({
+    id: 'd' + Date.now(),
+    date: Date.now(),
+    insights, problems, gratitude, rewards, mood, s,
+    problemAnalysis: null,
+    createdAt: Date.now()
+  });
+
+  save();
+  renderDayDiary();
+};
+
+window.deleteDiaryEntry = (entryId) => {
+  if(!confirm('Удалить запись?')) return;
+  S.diary = S.diary.filter(e => e.id !== entryId);
+  save();
+  renderDayDiary();
+};
+
+window.analyzeProblem = (entryId) => {
+  const entry = S.diary.find(e => e.id === entryId);
+  if(!entry || !entry.problems) return;
+
+  const m = document.getElementById('modalContent');
+  m.innerHTML = `
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>Разобрать проблему</h3>
+    <p class="hint" style="margin-bottom:14px">Выбери инструмент для анализа:</p>
+    <p style="font-size:13px;color:var(--ink-soft);margin-bottom:14px;padding:10px;background:var(--bg);border-radius:8px"><strong>Проблема:</strong> ${entry.problems}</p>
+    <div class="modal-actions" style="flex-direction:column;gap:8px">
+      <button class="btn" onclick="openPracticeFromDiary('descartes','${entryId}')">Квадрат Декарта (Free)</button>
+      <button class="btn ghost" onclick="openPracticeFromDiary('why5','${entryId}')">5 Почему (PRO)</button>
+    </div>
+  `;
+  document.getElementById('modalOverlay').classList.add('on');
+};
+
+window.openPracticeFromDiary = (practiceId, entryId) => {
+  closeModal();
+  // Открываем практику с предзаполненной проблемой
+  openPracticeWithProblem(practiceId, entryId);
+};
+
+function openPracticeWithProblem(practiceId, entryId){
+  const entry = S.diary.find(e => e.id === entryId);
+  if(!entry) return;
+
+  if(practiceId === 'descartes'){
+    openDescartesWithProblem(entry.problems, entryId);
+  } else if(practiceId === 'why5'){
+    openWhy5WithProblem(entry.problems, entryId);
+  }
+}
+
+// ===== ДЕРЕВО ЦЕЛЕЙ =====
+function renderDayTree(){
+  const container = document.getElementById('dayTreeContent');
+  if(!container) return;
+
+  if(S.goals.length === 0){
+    container.innerHTML = '<div class="card empty"><h3>Нет целей</h3><p>Добавь первую цель в План → Цели</p></div>';
+    return;
+  }
+
+  let html = '<div class="goal-tree"><h4>🌳 Дерево целей</h4>';
+
+  S.goals.forEach(g => {
+    const s = SECTORS.find(x => x.id === g.sect);
+    const progress = g.progress || 0;
+    html += `
+      <div class="goal-node root">
+        <div class="goal-node-head">
+          <div class="goal-node-title">${g.text}</div>
+          <div class="goal-node-priority ${g.priority||'medium'}">${g.priority==='high'?'Высокий':g.priority==='low'?'Низкий':'Средний'}</div>
+        </div>
+        <div class="goal-node-meta">
+          <span>${s?s.n:''}</span>
+          <span>${progress}%</span>
+          ${g.deadline ? `<span>до ${g.deadline}</span>` : ''}
+        </div>
+        <div class="goal-node-progress"><div class="goal-node-progress-fill" style="width:${progress}%"></div></div>
+    `;
+
+    // Подцели
+    if(g.subgoals && g.subgoals.length){
+      g.subgoals.forEach(sg => {
+        html += `
+          <div class="goal-node sub">
+            <div class="goal-node-head">
+              <div class="goal-node-title">${sg.text}</div>
+            </div>
+            <div class="goal-node-progress"><div class="goal-node-progress-fill" style="width:${sg.progress||0}%"></div></div>
+        `;
+        // Задачи подцели
+        if(sg.tasks && sg.tasks.length){
+          sg.tasks.forEach(t => {
+            html += `<div class="goal-task ${t.done?'done':''}"><div class="goal-task-check ${t.done?'done':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17l-5-5"/></svg></div><div class="goal-task-text ${t.done?'done':''}">${t.text}</div></div>`;
+          });
+        }
+        html += `</div>`;
+      });
+    }
+
+    // Корневые задачи
+    if(g.tasks && g.tasks.length){
+      g.tasks.forEach(t => {
+        html += `<div class="goal-task ${t.done?'done':''}"><div class="goal-task-check ${t.done?'done':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17l-5-5"/></svg></div><div class="goal-task-text ${t.done?'done':''}">${t.text}</div></div>`;
+      });
+    }
+
+    html += `</div>`;
+  });
+
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+// ===== КАЛЕНДАРЬ ЦЕЛЕЙ =====
+function renderDayCalendar(){
+  const container = document.getElementById('dayCalendarContent');
+  if(!container) return;
+
+  const year = goalsCalendarMonth.getFullYear();
+  const month = goalsCalendarMonth.getMonth();
+  const monthNames = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+  const firstDay = new Date(year, month, 1);
+  const lastDay = new Date(year, month + 1, 0);
+  const daysInMonth = lastDay.getDate();
+  let startWeekday = firstDay.getDay() - 1;
+  if(startWeekday < 0) startWeekday = 6;
+  const today = new Date();
+  const todayKey = dateKey(today);
+
+  // Собираем дедлайны целей и задач
+  const deadlines = {};
+  S.goals.forEach(g => {
+    if(g.deadline){
+      if(!deadlines[g.deadline]) deadlines[g.deadline] = [];
+      deadlines[g.deadline].push({type:'goal', text:g.text, priority:g.priority||'medium'});
+    }
+    if(g.tasks) g.tasks.forEach(t => {
+      if(t.deadline){
+        if(!deadlines[t.deadline]) deadlines[t.deadline] = [];
+        deadlines[t.deadline].push({type:'task', text:t.text, priority:'task'});
+      }
+    });
+  });
+  Object.keys(S.dayTasks||{}).forEach(date => {
+    S.dayTasks[date].forEach(t => {
+      if(!deadlines[date]) deadlines[date] = [];
+      deadlines[date].push({type:'daytask', text:t.text, priority:'task'});
+    });
+  });
+
+  let daysHtml = '';
+  for(let i=0;i<startWeekday;i++){ daysHtml += '<div class="goals-cal-day empty"></div>'; }
+  for(let d=1;d<=daysInMonth;d++){
+    const date = new Date(year, month, d);
+    const dk = dateKey(date);
+    const isToday = dk === todayKey;
+    const isFuture = date > today;
+    const dayDeadlines = deadlines[dk] || [];
+    const classes = ['goals-cal-day'];
+    if(isToday) classes.push('today');
+    if(isFuture) classes.push('future');
+    const dotsHtml = dayDeadlines.slice(0,4).map(dl => `<div class="dot ${dl.priority}"></div>`).join('');
+    daysHtml += `<div class="${classes.join(' ')}" data-day="${dk}" title="${dayDeadlines.map(dl=>dl.text).join(', ')}">${d}${dotsHtml?`<div class="dots">${dotsHtml}</div>`:''}</div>`;
+  }
+
+  container.innerHTML = `
+    <div class="goals-calendar">
+      <h4>📅 Календарь целей</h4>
+      <div class="goals-cal-head">
+        <div class="goals-cal-nav"><button onclick="changeGoalsMonth(-1)">‹</button></div>
+        <div class="goals-cal-title">${monthNames[month]} ${year}</div>
+        <div class="goals-cal-nav"><button onclick="changeGoalsMonth(1)">›</button></div>
+      </div>
+      <div class="goals-cal-weekdays"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div></div>
+      <div class="goals-cal-days">${daysHtml}</div>
+      <div class="goals-cal-legend">
+        <span><span class="cdot" style="background:#c47a5a"></span>Высокий приоритет</span>
+        <span><span class="cdot" style="background:var(--energy-soft)"></span>Средний</span>
+        <span><span class="cdot" style="background:var(--accent)"></span>Низкий</span>
+        <span><span class="cdot" style="background:var(--accent-soft)"></span>Задача дня</span>
+      </div>
+    </div>
+  `;
+}
+
+window.changeGoalsMonth = (dir) => {
+  goalsCalendarMonth.setMonth(goalsCalendarMonth.getMonth() + dir);
+  renderDayCalendar();
+};
+
+// ===== ТРЕКЕР (переехал в День) =====
+function getTodayProgress(){ const today = getTodayKey(); const done = S.habits.filter(h => h.completedDates.includes(today)).length; const total = S.habits.length; return { done, total, pct: total ? Math.round(done/total*100) : 0 }; }
+function getWeekGrid(){ const days = []; const dayNames = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб']; for(let i=6;i>=0;i--){ const d = new Date(); d.setDate(d.getDate()-i); days.push({ key: dateKey(d), label: dayNames[d.getDay()], isToday: i === 0 }); } return days; }
+function getPerfectDaysCount(){ let count = 0; for(let i=0;i<30;i++){ const dk = getDayKey(-i); if(S.habits.length > 0 && S.habits.every(h => h.completedDates.includes(dk))) count++; } return count; }
+function getDayCompletion(dayKey){ if(S.habits.length === 0) return 0; const done = S.habits.filter(h => h.completedDates.includes(dayKey)).length; return Math.round(done / S.habits.length * 100); }
+function getDayColor(pct){ if(pct === 0) return '#e4ddd3'; if(pct < 50) return '#dce3d5'; if(pct < 80) return '#b5c4a8'; if(pct < 100) return '#8a9a7b'; return '#5a6b4f'; }
+
 function toggleHabitToday(habitId){
   const h = S.habits.find(x => x.id === habitId);
   if(!h) return;
@@ -687,14 +1147,14 @@ function toggleHabitToday(habitId){
   const idx = h.completedDates.indexOf(today);
   if(idx >= 0){ h.completedDates.splice(idx, 1); }
   else { h.completedDates.push(today); if(h.frozen){ h.frozen = false; h.frozenUntil = null; } }
-  recalcStreak(h); checkPerfectDay(); save(); renderTracker();
+  recalcStreak(h); checkPerfectDay(); save(); renderDayToday();
 }
 function toggleHabitOnDate(habitId, dayKey){
   const h = S.habits.find(x => x.id === habitId);
   if(!h) return;
   const idx = h.completedDates.indexOf(dayKey);
   if(idx >= 0){ h.completedDates.splice(idx, 1); } else { h.completedDates.push(dayKey); }
-  recalcStreak(h); save(); renderTracker();
+  recalcStreak(h); save(); renderDayToday();
 }
 function recalcStreak(h){
   let streak = 0;
@@ -713,82 +1173,8 @@ function checkPerfectDay(){
   if(S.rewards.some(r => r.perfectDay === today)) return;
   S.rewards.push({ id: 'r' + Date.now(), date: Date.now(), text: 'Идеальный день — все привычки выполнены', perfectDay: today });
 }
-function getTodayProgress(){ const today = getTodayKey(); const done = S.habits.filter(h => h.completedDates.includes(today)).length; const total = S.habits.length; return { done, total, pct: total ? Math.round(done/total*100) : 0 }; }
-function getWeekGrid(){ const days = []; const dayNames = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб']; for(let i=6;i>=0;i--){ const d = new Date(); d.setDate(d.getDate()-i); days.push({ key: dateKey(d), label: dayNames[d.getDay()], isToday: i === 0 }); } return days; }
-function getPerfectDaysCount(){ let count = 0; for(let i=0;i<30;i++){ const dk = getDayKey(-i); if(S.habits.length > 0 && S.habits.every(h => h.completedDates.includes(dk))) count++; } return count; }
-function getDayCompletion(dayKey){ if(S.habits.length === 0) return 0; const done = S.habits.filter(h => h.completedDates.includes(dayKey)).length; return Math.round(done / S.habits.length * 100); }
-function getDayColor(pct){ if(pct === 0) return '#e4ddd3'; if(pct < 50) return '#dce3d5'; if(pct < 80) return '#b5c4a8'; if(pct < 100) return '#8a9a7b'; return '#5a6b4f'; }
-function renderTracker(){
-  const container = document.getElementById('rhythmContent');
-  if(!container) return;
-  const today = getTodayKey();
-  const progress = getTodayProgress();
-  const weekDays = getWeekGrid();
-  const perfectDays = getPerfectDaysCount();
-  const radius = 62; const circumference = 2 * Math.PI * radius; const offset = circumference - (progress.pct / 100) * circumference;
-  const isComplete = progress.pct === 100 && progress.total > 0;
-  const circleClass = isComplete ? 'rhythm-circle-fill complete' : 'rhythm-circle-fill';
-  const dateStr = new Date().toLocaleDateString('ru-RU', { weekday:'short', day:'numeric', month:'short' }).toUpperCase().replace('.','');
-  let html = `
-    <div class="rhythm-today">
-      <div style="display:flex;justify-content:space-between;align-items:center"><div class="rhythm-date">${dateStr}</div><button class="help-btn" onclick="showOnb('tracker')" style="position:static">?</button></div>
-      <div class="rhythm-circle-wrap">
-        <svg class="rhythm-circle" width="160" height="160" viewBox="0 0 160 160"><circle class="rhythm-circle-bg" cx="80" cy="80" r="${radius}"/><circle class="${circleClass}" cx="80" cy="80" r="${radius}" stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"/></svg>
-        <div class="rhythm-circle-text"><div class="rhythm-circle-num">${progress.pct}%</div></div>
-      </div>
-      <div class="rhythm-habit-list">
-        ${S.habits.length ? S.habits.map(h => {
-          const done = h.completedDates.includes(today); const s = SECTORS.find(x => x.id === h.sect);
-          const streakHtml = h.streak >= 1 ? `<span class="rh-streak">${STREAK_ICON} ${h.streak}</span>` : '';
-          return `<div class="rhythm-habit ${done?'done':''}" data-habit="${h.id}"><div class="rh-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17l-5-5"/></svg></div><div class="rh-body"><div class="rh-text">${h.text}</div><div class="rh-sect">${s?s.n:''}</div></div>${streakHtml}</div>`;
-        }).join('') : '<div style="padding:20px;text-align:center;color:var(--ink-soft)">Нет привычек. Добавь ниже.</div>'}
-      </div>
-      ${progress.total > 0 && progress.done < progress.total ? `<button class="rhythm-mark-all" id="markAllBtn">Отметить всё выполненное</button>` : ''}
-    </div>`;
-  if(perfectDays > 0){
-    html += `<div class="rhythm-perfect"><div class="rp-icon">${STAR_ICON}</div><div class="rp-text"><div class="rp-title">${perfectDays} идеальных ${perfectDays===1?'день':perfectDays<5?'дня':'дней'} за месяц</div><div class="rp-sub">Когда все привычки выполнены — день считается идеальным</div></div></div>`;
-  }
-  html += `<div class="rhythm-add"><h4>Добавить привычку</h4><div class="rhythm-add-row"><input id="rhythmHabitText" placeholder="Название привычки"><select id="rhythmHabitSect">${SECTORS.map(s => `<option value="${s.id}">${s.n}</option>`).join('')}</select><button class="btn circle" id="rhythmHabitAdd">+</button></div></div>`;
-  html += `<div class="rhythm-week"><div class="rhythm-week-head"><h4>Неделя</h4><span class="hint">тап по точке — отметить</span></div><div class="week-grid"><div class="week-row"><div></div>${weekDays.map(d => `<div class="wh ${d.isToday?'today':''}">${d.label}</div>`).join('')}</div>${S.habits.map(h => `<div class="week-row"><div class="wh-name" title="${h.text}">${h.text}</div>${weekDays.map(d => { const done = h.completedDates.includes(d.key); const classes = ['week-dot']; if(done) classes.push('done'); if(d.isToday) classes.push('today'); if(h.frozen && d.key === getDayKey(-1) && !done) classes.push('frozen'); return `<div class="${classes.join(' ')}" data-habit="${h.id}" data-day="${d.key}"></div>`; }).join('')}</div>`).join('')}</div></div>`;
-  const sortedHabits = [...S.habits].sort((a,b) => (b.streak||0) - (a.streak||0));
-  const maxStreak = Math.max(1, ...S.habits.map(h => h.bestStreak || h.streak || 0));
-  html += `<div class="rhythm-streaks"><h4>Серии</h4>${sortedHabits.length ? sortedHabits.map(h => { const pct = maxStreak > 0 ? Math.min(100, (h.streak / maxStreak) * 100) : 0; return `<div class="streak-item"><div class="streak-head"><div class="streak-name">${h.text}${h.frozen ? ' <span style="font-size:11px;color:#7a6b8a;font-weight:400">· заморожена</span>' : ''}</div><div class="streak-num">${h.streak} дн.</div></div><div class="streak-bar"><div class="streak-bar-fill" style="width:${pct}%"></div></div></div>`; }).join('') : '<div style="text-align:center;color:var(--ink-soft)">Нет привычек</div>'}</div>`;
-  html += renderMonthCalendar();
-  container.innerHTML = html;
-  container.querySelectorAll('.rhythm-habit').forEach(el => { el.addEventListener('click', () => toggleHabitToday(el.dataset.habit)); });
-  container.querySelectorAll('.week-dot').forEach(el => { el.addEventListener('click', () => toggleHabitOnDate(el.dataset.habit, el.dataset.day)); });
-  const markAllBtn = document.getElementById('markAllBtn');
-  if(markAllBtn){ markAllBtn.addEventListener('click', () => {
-    S.habits.forEach(h => { if(!h.completedDates.includes(today)){ h.completedDates.push(today); if(h.frozen){ h.frozen = false; h.frozenUntil = null; } recalcStreak(h); } });
-    checkPerfectDay(); save(); renderTracker();
-  }); }
-  const addBtn = document.getElementById('rhythmHabitAdd');
-  if(addBtn){ addBtn.addEventListener('click', () => {
-    const text = document.getElementById('rhythmHabitText').value.trim(); const sect = document.getElementById('rhythmHabitSect').value;
-    if(!text) return;
-    S.habits.push({id:'h'+Date.now(), text, sect, streak:0, lastDone:'', completedDates:[], bestStreak:0});
-    save(); renderTracker();
-  }); }
-  container.querySelectorAll('.cal-nav-btn').forEach(btn => { btn.addEventListener('click', () => { calendarMonth.setMonth(calendarMonth.getMonth() + parseInt(btn.dataset.dir)); renderTracker(); }); });
-}
-function renderMonthCalendar(){
-  const year = calendarMonth.getFullYear(); const month = calendarMonth.getMonth();
-  const monthNames = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
-  const firstDay = new Date(year, month, 1); const lastDay = new Date(year, month + 1, 0); const daysInMonth = lastDay.getDate();
-  let startWeekday = firstDay.getDay() - 1; if(startWeekday < 0) startWeekday = 6;
-  const today = new Date(); const todayKey = dateKey(today);
-  let daysHtml = '';
-  for(let i=0;i<startWeekday;i++){ daysHtml += '<div class="cal-day empty"></div>'; }
-  for(let d=1;d<=daysInMonth;d++){
-    const date = new Date(year, month, d); const dk = dateKey(date);
-    const isToday = dk === todayKey; const isFuture = date > today;
-    const pct = isFuture ? 0 : getDayCompletion(dk); const color = isFuture ? 'transparent' : getDayColor(pct);
-    const classes = ['cal-day']; if(isToday) classes.push('today'); if(isFuture) classes.push('future');
-    daysHtml += `<div class="${classes.join(' ')}" style="background:${color}" data-day="${dk}" title="${dk}: ${pct}%">${d}</div>`;
-  }
-  return `<div class="rhythm-calendar"><div class="cal-head"><div class="cal-nav"><button class="cal-nav-btn" data-dir="-1">‹</button></div><div class="cal-title">${monthNames[month]} ${year}</div><div class="cal-nav"><button class="cal-nav-btn" data-dir="1">›</button></div></div><div class="cal-weekdays"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div></div><div class="cal-days">${daysHtml}</div><div class="cal-legend"><span><span class="cdot" style="background:#e4ddd3"></span>0%</span><span><span class="cdot" style="background:#dce3d5"></span>&lt;50%</span><span><span class="cdot" style="background:#b5c4a8"></span>50–80%</span><span><span class="cdot" style="background:#8a9a7b"></span>80–99%</span><span><span class="cdot" style="background:#5a6b4f"></span>100%</span></div></div>`;
-}
 
+// ===== ПЛАН =====
 function renderPlan(){renderActions();renderHabits();renderGoals();renderWishes();}
 function renderActions(){
   document.getElementById('actionSect').innerHTML=SECTORS.map(s=>`<option value="${s.id}">${s.n}</option>`).join('');
@@ -837,7 +1223,7 @@ function renderHabits(){
   document.getElementById('habitSect').innerHTML=SECTORS.map(s=>`<option value="${s.id}">${s.n}</option>`).join('');
   document.getElementById('habitList').innerHTML=S.habits.length?S.habits.map(h=>{const s=SECTORS.find(x=>x.id===h.sect);return `<div class="item"><div class="item-head"><div style="width:28px;color:var(--ink-soft)">${icon(s?s.ic:'leaf')}</div><div class="item-grow"><div class="item-text">${h.text}</div><div class="item-meta">${s?s.n:''} · <span style="display:inline-flex;align-items:center;gap:3px;vertical-align:middle">${STREAK_ICON} ${h.streak} дн.</span></div></div></div><div class="item-actions"><button class="item-btn" data-edit-habit="${h.id}">Редактировать</button><button class="item-btn" data-del-habit="${h.id}" style="color:#7a6b8a">Удалить</button></div></div>`;}).join(''):'<div class="card empty"><h3>Нет привычек</h3><p>Добавьте повторяющиеся действия</p></div>';
   document.querySelectorAll('[data-edit-habit]').forEach(b=>b.onclick=()=>openEditHabitModal(b.dataset.editHabit));
-  document.querySelectorAll('[data-del-habit]').forEach(b=>b.onclick=()=>{const id=b.dataset.delHabit;if(confirm('Удалить?')){S.habits=S.habits.filter(x=>x.id!==id);save();renderHabits();renderTracker();}});
+  document.querySelectorAll('[data-del-habit]').forEach(b=>b.onclick=()=>{const id=b.dataset.delHabit;if(confirm('Удалить?')){S.habits=S.habits.filter(x=>x.id!==id);save();renderHabits();renderDayToday();}});
 }
 function openEditHabitModal(habitId){
   const h = S.habits.find(x => x.id === habitId);
@@ -860,7 +1246,7 @@ function saveEditHabit(habitId){
   const text = document.getElementById('editHabitText').value.trim();
   if(!text){alert('Введи текст');return;}
   h.text = text; h.sect = document.getElementById('editHabitSect').value;
-  save(); closeModal(); renderHabits(); renderTracker();
+  save(); closeModal(); renderHabits(); renderDayToday();
 }
 document.getElementById('addHabitBtn').onclick=()=>{const t=document.getElementById('habitText').value.trim();if(!t)return;S.habits.push({id:'h'+Date.now(),text:t,sect:document.getElementById('habitSect').value,streak:0,lastDone:'',completedDates:[],bestStreak:0});document.getElementById('habitText').value='';save();renderHabits();};
 
@@ -869,7 +1255,7 @@ function renderGoals(){
   const goalList = document.getElementById('goalList');
   goalList.innerHTML = S.goals.length ? S.goals.map(g=>{
     const s=SECTORS.find(x=>x.id===g.sect);
-    return `<div class="item"><div class="item-head"><div style="width:28px;color:var(--ink-soft)">${icon(s?s.ic:'leaf')}</div><div class="item-grow"><div class="item-text">${g.text}</div><div class="item-meta">${s?s.n:''} · ${g.progress}% · до ${g.deadline||'—'}</div></div></div><div class="item-actions"><button class="item-btn" data-edit-goal="${g.id}">Редактировать</button><button class="item-btn" data-del-goal="${g.id}" style="color:#7a6b8a">Удалить</button></div></div>`;
+    return `<div class="item"><div class="item-head"><div style="width:28px;color:var(--ink-soft)">${icon(s?s.ic:'leaf')}</div><div class="item-grow"><div class="item-text">${g.text}</div><div class="item-meta">${s?s.n:''} · ${g.progress||0}% · до ${g.deadline||'—'}</div></div></div><div class="item-actions"><button class="item-btn" data-edit-goal="${g.id}">Редактировать</button><button class="item-btn" data-del-goal="${g.id}" style="color:#7a6b8a">Удалить</button></div></div>`;
   }).join('') : '<div class="card empty"><h3>Нет целей</h3><p>Оформите желания в цели</p></div>';
   goalList.onclick = (e) => {
     const editBtn = e.target.closest('[data-edit-goal]');
@@ -890,6 +1276,11 @@ function openEditGoalModal(goalId){
     <div class="modal-field"><label class="hint">Сфера</label><select id="editGoalSect" style="margin-top:6px">${SECTORS.map(s=>`<option value="${s.id}" ${s.id===g.sect?'selected':''}>${s.n}</option>`).join('')}</select></div>
     <div class="modal-field"><label class="hint">Дедлайн</label><input id="editGoalDeadline" type="date" value="${g.deadline||''}" style="margin-top:6px"></div>
     <div class="modal-field"><label class="hint">Критерий достижения</label><textarea id="editGoalCriterion" style="margin-top:6px">${g.criterion||''}</textarea></div>
+    <div class="modal-field"><label class="hint">Приоритет</label><select id="editGoalPriority" style="margin-top:6px">
+      <option value="low" ${g.priority==='low'?'selected':''}>Низкий</option>
+      <option value="medium" ${g.priority==='medium'?'selected':''}>Средний</option>
+      <option value="high" ${g.priority==='high'?'selected':''}>Высокий</option>
+    </select></div>
     <div class="modal-field"><label class="hint">Прогресс: <span id="editGoalProgressVal">${g.progress||0}</span>%</label><input id="editGoalProgress" type="range" min="0" max="100" value="${g.progress||0}" style="margin-top:6px;width:100%"></div>
     <div class="modal-actions" style="margin-top:16px"><button class="btn" onclick="saveEditGoal('${g.id}')">Сохранить</button><button class="btn ghost" onclick="closeModal()">Отмена</button></div>`;
   document.getElementById('modalOverlay').classList.add('on');
@@ -900,10 +1291,10 @@ window.saveEditGoal = (goalId) => {
   if(!g) return;
   const text = document.getElementById('editGoalText').value.trim();
   if(!text){alert('Введи текст цели');return;}
-  g.text = text; g.sect = document.getElementById('editGoalSect').value; g.deadline = document.getElementById('editGoalDeadline').value; g.criterion = document.getElementById('editGoalCriterion').value.trim(); g.progress = parseInt(document.getElementById('editGoalProgress').value) || 0;
+  g.text = text; g.sect = document.getElementById('editGoalSect').value; g.deadline = document.getElementById('editGoalDeadline').value; g.criterion = document.getElementById('editGoalCriterion').value.trim(); g.priority = document.getElementById('editGoalPriority').value; g.progress = parseInt(document.getElementById('editGoalProgress').value) || 0;
   save(); closeModal(); renderGoals();
 };
-document.getElementById('addGoalBtn').onclick=()=>{const t=document.getElementById('goalText').value.trim();if(!t)return;S.goals.push({id:'g'+Date.now(),text:t,sect:document.getElementById('goalSect').value,deadline:document.getElementById('goalDeadline').value,criterion:document.getElementById('goalCriterion').value,progress:0});document.getElementById('goalText').value='';document.getElementById('goalDeadline').value='';document.getElementById('goalCriterion').value='';save();renderGoals();};
+document.getElementById('addGoalBtn').onclick=()=>{const t=document.getElementById('goalText').value.trim();if(!t)return;S.goals.push({id:'g'+Date.now(),text:t,sect:document.getElementById('goalSect').value,deadline:document.getElementById('goalDeadline').value,criterion:document.getElementById('goalCriterion').value,progress:0,priority:'medium',subgoals:[],tasks:[],createdAt:Date.now(),completedAt:null});document.getElementById('goalText').value='';document.getElementById('goalDeadline').value='';document.getElementById('goalCriterion').value='';save();renderGoals();};
 
 function renderWishes(){
   document.getElementById('wishSect').innerHTML=SECTORS.map(s=>`<option value="${s.id}">${s.n}</option>`).join('');
@@ -912,12 +1303,13 @@ function renderWishes(){
   document.querySelectorAll('[data-edit-wish]').forEach(b=>b.onclick=()=>openEditWishModal(b.dataset.editWish));
   document.querySelectorAll('[data-del-wish]').forEach(b=>b.onclick=()=>{const id=b.dataset.delWish;if(confirm('Удалить?')){S.wishes=S.wishes.filter(x=>x.id!==id);save();renderWishes();renderWishMap();}});
 }
-document.getElementById('addWishBtn').onclick=()=>{const t=document.getElementById('wishText').value.trim();if(!t)return;S.wishes.push({id:'w'+Date.now(),text:t,sect:document.getElementById('wishSect').value,status:'active',createdAt:Date.now(),note:''});document.getElementById('wishText').value='';save();renderWishes();renderWishMap();};
+document.getElementById('addWishBtn').onclick=()=>{const t=document.getElementById('wishText').value.trim();if(!t)return;S.wishes.push({id:'w'+Date.now(),text:t,sect:document.getElementById('wishSect').value,status:'active',createdAt:Date.now(),note:'',maslowLevel:null});document.getElementById('wishText').value='';save();renderWishes();renderWishMap();};
 
+// ===== ПРОГРАММЫ =====
 function renderPrograms(){
   if(curSub.programs === 'quests') renderQuests();
   if(curSub.programs === 'modules') renderModules();
-  if(curSub.programs === 'diary') renderReflectionDiary();
+  if(curSub.programs === 'practices') renderPractices();
 }
 function questDoneCount(q){ const p = S.questProgress[q.id] || {}; return q.steps.filter(st => p[st.num]).length; }
 function renderQuests(){
@@ -1027,79 +1419,39 @@ function openModule(n){
   document.getElementById('guideOverlay').scrollTop = 0;
 }
 
-function renderReflectionDiary(){
-  const container = document.getElementById('progDiary');
-  if(!isPremium()){
-    container.innerHTML = showPaywall('diary', 'Дневник рефлексии', 'Личный раздел для записей, итогов и наград. Доступен в тарифе Premium.');
-    return;
-  }
-  let html = '';
-  html += `<div class="tips-hero"><div class="th-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div><div><h3>Дневник рефлексии</h3><p>Записи, итоги и награды — твой разговор с собой</p></div><button class="help-btn dark" onclick="showOnb('diary')">?</button></div>`;
-  html += `<div class="reflection-section"><h4><span class="r-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></span>Записи дневника</h4><div class="card" style="margin-bottom:10px"><textarea id="dText" placeholder="Инсайт, наблюдение…"></textarea><div class="grid2" style="margin-top:8px"><select id="dSect"></select><input id="dReward" placeholder="Награда себе"></div><button class="btn" id="dAdd" style="margin-top:10px">Сохранить запись</button></div><div id="dList"></div></div>`;
-  html += `<div class="reflection-section"><h4><span class="r-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>Итоги</h4><div class="card" style="margin-bottom:10px"><textarea id="sText" placeholder="Что изменилось?"></textarea><div class="grid2" style="margin-top:8px"><select id="sPeriod"><option value="week">Неделя</option><option value="month">Месяц</option></select><input id="sDate" type="date"></div><button class="btn" id="sAdd" style="margin-top:10px">Сохранить итог</button></div><div id="sList"></div></div>`;
-  html += `<div class="reflection-section"><h4><span class="r-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="7"/><path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12"/></svg></span>Награды</h4><div class="card" style="margin-bottom:10px"><input id="rText" placeholder="Чем себя порадовала?"><button class="btn" id="rAdd" style="margin-top:10px">Добавить награду</button></div><div id="rList"></div></div>`;
-  container.innerHTML = html;
-  document.getElementById('dSect').innerHTML = SECTORS.map(s=>`<option value="${s.id}">${s.n}</option>`).join('');
-  document.getElementById('dList').innerHTML = S.diary.length ? S.diary.slice().reverse().map(d=>{
-    const s=SECTORS.find(x=>x.id===d.s);
-    return `<div class="diary-item"><div class="d-date">${new Date(d.date).toLocaleDateString('ru-RU')} · ${s?s.n:''}</div><div class="d-text">${d.text}</div>${d.reward?`<div class="d-reward">Награда: ${d.reward}</div>`:''}<div class="item-actions-row"><button class="btn-edit" data-edit-diary="${d.date}">Редактировать</button><button class="btn-del" data-del-diary="${d.date}">Удалить</button></div></div>`;
-  }).join('') : '<div class="card empty"><h3>Пока пусто</h3><p>Записывайте инсайты</p></div>';
-  document.getElementById('dAdd').onclick = () => {
-    const t = document.getElementById('dText').value.trim(); if(!t) return;
-    S.diary.push({date:Date.now(), text:t, s:document.getElementById('dSect').value, reward:document.getElementById('dReward').value.trim()});
-    document.getElementById('dText').value=''; document.getElementById('dReward').value=''; save(); renderReflectionDiary();
-  };
-  document.getElementById('sList').innerHTML = S.summaries.length ? S.summaries.slice().reverse().map(s=>`<div class="summary-item"><div class="s-period">${s.period==='week'?'Неделя':'Месяц'} · ${new Date(s.date).toLocaleDateString('ru-RU')}</div><div class="s-text">${s.text}</div><div class="item-actions-row"><button class="btn-edit" data-edit-summary="${s.date}-${s.period}">Редактировать</button><button class="btn-del" data-del-summary="${s.date}-${s.period}">Удалить</button></div></div>`).join('') : '<div class="card empty"><h3>Нет итогов</h3><p>Записывайте итоги</p></div>';
-  document.getElementById('sAdd').onclick = () => {
-    const t = document.getElementById('sText').value.trim(); if(!t) return;
-    S.summaries.push({date:document.getElementById('sDate').value||new Date().toISOString().split('T')[0], period:document.getElementById('sPeriod').value, text:t});
-    document.getElementById('sText').value=''; save(); renderReflectionDiary();
-  };
-  document.getElementById('rList').innerHTML = S.rewards.length ? S.rewards.slice().reverse().map(r=>`<div class="reward-item"><div class="r-text">${r.text}</div><div class="r-date">${new Date(r.date).toLocaleDateString('ru-RU')}</div><div class="item-actions-row"><button class="btn-edit" data-edit-reward="${r.date}">Редактировать</button><button class="btn-del" data-del-reward="${r.date}">Удалить</button></div></div>`).join('') : '<div class="card empty"><h3>Нет наград</h3><p>Записывайте, чем себя порадовали</p></div>';
-  document.getElementById('rAdd').onclick = () => {
-    const t = document.getElementById('rText').value.trim(); if(!t) return;
-    S.rewards.push({date:Date.now(), text:t}); document.getElementById('rText').value=''; save(); renderReflectionDiary();
-  };
-  if(!diaryHandlersAttached){
-    diaryHandlersAttached = true;
-    container.addEventListener('click', (e) => {
-      const editDiary = e.target.closest('[data-edit-diary]');
-      const delDiary = e.target.closest('[data-del-diary]');
-      const editSummary = e.target.closest('[data-edit-summary]');
-      const delSummary = e.target.closest('[data-del-summary]');
-      const editReward = e.target.closest('[data-edit-reward]');
-      const delReward = e.target.closest('[data-del-reward]');
-      if(editDiary){ openEditDiaryModal(parseInt(editDiary.dataset.editDiary)); }
-      if(delDiary){ const date = parseInt(delDiary.dataset.delDiary); if(confirm('Удалить запись?')){ S.diary = S.diary.filter(x => x.date !== date); save(); renderReflectionDiary(); } }
-      if(editSummary){ const key = editSummary.dataset.editSummary; const [date,period] = key.split('-'); const s = S.summaries.find(x => x.date === date && x.period === period); if(!s) return; const newText = prompt('Редактировать итог:', s.text); if(newText !== null){ s.text = newText; save(); renderReflectionDiary(); } }
-      if(delSummary){ const key = delSummary.dataset.delSummary; const [date,period] = key.split('-'); if(confirm('Удалить итог?')){ S.summaries = S.summaries.filter(x => !(x.date === date && x.period === period)); save(); renderReflectionDiary(); } }
-      if(editReward){ const date = parseInt(editReward.dataset.editReward); const r = S.rewards.find(x => x.date === date); if(!r) return; const newText = prompt('Редактировать награду:', r.text); if(newText !== null){ r.text = newText; save(); renderReflectionDiary(); } }
-      if(delReward){ const date = parseInt(delReward.dataset.delReward); if(confirm('Удалить награду?')){ S.rewards = S.rewards.filter(x => x.date !== date); save(); renderReflectionDiary(); } }
-    });
-  }
+// ===== ПРАКТИКИ =====
+function renderPractices(){
+  const c = document.getElementById('progPractices');
+  const hero = `<div class="tips-hero"><div class="th-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><div><h3>Практики</h3><p>Глубокая работа с собой: анализ решений, поиск корневых причин, работа с потребностями</p></div><button class="help-btn dark" onclick="showOnb('practices')">?</button></div>`;
+
+  const cards = PRACTICES.map(p => {
+    const locked = !canView(p);
+    const badge = p.isFree ? 'free' : (p.id === 'why5' ? 'pro' : 'premium');
+    const badgeText = p.isFree ? 'Free' : (p.id === 'why5' ? 'PRO' : 'Premium');
+    return `<div class="practice-card ${locked?'locked':''}" onclick="${locked?`showPaywallModal('diag')`:`openPractice('${p.id}')`}">
+      <div class="practice-card-head">
+        <div class="practice-card-ic">${p.icon}</div>
+        <div style="flex:1">
+          <div class="practice-card-title">${p.title}</div>
+          <div class="practice-card-desc">${p.desc}</div>
+        </div>
+        <span class="practice-card-badge ${badge}">${badgeText}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  c.innerHTML = hero + cards;
 }
-function openEditDiaryModal(date){
-  const d = S.diary.find(x => x.date === date);
-  if(!d) return;
-  const m = document.getElementById('modalContent');
-  m.innerHTML = `
-    <div class="modal-handle"></div>
-    <button class="modal-close" onclick="closeModal()">✕</button>
-    <h3>Редактировать запись</h3>
-    <div class="modal-field"><label class="hint">Текст записи</label><textarea id="editDiaryText" style="margin-top:6px;min-height:100px">${d.text||''}</textarea></div>
-    <div class="modal-field"><label class="hint">Сфера</label><select id="editDiarySect" style="margin-top:6px">${SECTORS.map(s=>`<option value="${s.id}" ${s.id===d.s?'selected':''}>${s.n}</option>`).join('')}</select></div>
-    <div class="modal-field"><label class="hint">Награда себе (необязательно)</label><input id="editDiaryReward" value="${d.reward||''}" style="margin-top:6px" placeholder="Чем себя порадовала?"></div>
-    <div class="modal-actions" style="margin-top:16px"><button class="btn" onclick="saveEditDiary(${d.date})">Сохранить</button><button class="btn ghost" onclick="closeModal()">Отмена</button></div>`;
-  document.getElementById('modalOverlay').classList.add('on');
+
+function openPractice(practiceId){
+  const p = PRACTICES.find(x => x.id === practiceId);
+  if(!p) return;
+  if(!canView(p)) { showPaywallModal('diag'); return; }
+
+  if(practiceId === 'descartes') return openDescartes();
+  if(practiceId === 'why5') return openWhy5();
+  if(practiceId === 'maslow') return openMaslowPractice();
 }
-window.saveEditDiary = (date) => {
-  const d = S.diary.find(x => x.date === date);
-  if(!d) return;
-  const text = document.getElementById('editDiaryText').value.trim();
-  if(!text){alert('Введи текст записи');return;}
-  d.text = text; d.s = document.getElementById('editDiarySect').value; d.reward = document.getElementById('editDiaryReward').value.trim();
-  save(); closeModal(); renderReflectionDiary();
-};
 
 // ===== ДИАГНОСТИКА =====
 function renderDiag() {
@@ -1373,7 +1725,7 @@ function showPaywall(feature, title, description) {
 // ===== ИНСТРУМЕНТЫ =====
 function renderTools() {
   const c = document.getElementById('diagTools');
-  const hero = `<div class="tips-hero"><div class="th-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><div><h3>Инструменты</h3><p>7 рабочих техник постановки целей и принятия решений</p></div><button class="help-btn dark" onclick="showOnb('tools')">?</button></div>`;
+  const hero = `<div class="tips-hero"><div class="th-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><div><h3>Инструменты</h3><p>4 техники постановки целей</p></div><button class="help-btn dark" onclick="showOnb('tools')">?</button></div>`;
 
   const r = S.toolsResults || {};
   const fmtD = d => new Date(d).toLocaleDateString('ru-RU');
@@ -1388,11 +1740,6 @@ function renderTools() {
     const charge = Math.round((filledCount / 4) * 100);
     hardRes = `<div style="font-size:var(--font-caption);color:var(--ink-soft);margin-top:6px">Заряд: <b style="color:${charge<50?'#c47a5a':'#6b7f6b'}">${charge}%</b> · ${fmtD(r.hard.date)}</div>`;
   }
-  let descartesRes = '';
-  if (r.descartes) {
-    const topic = r.descartes.topic || '';
-    descartesRes = `<div style="font-size:var(--font-caption);color:var(--ink-soft);margin-top:6px">Тема: <b>${topic.slice(0,40)}${topic.length>=40?'…':''}</b> · ${fmtD(r.descartes.date)}</div>`;
-  }
   let eisenhowerRes = '';
   if (r.eisenhower) {
     const ctx = r.eisenhower.context || '';
@@ -1402,17 +1749,6 @@ function renderTools() {
   if (r.rule135) {
     const big = r.rule135.big_0 || '';
     rule135Res = `<div style="font-size:var(--font-caption);color:var(--ink-soft);margin-top:6px">Главная: <b>${big.slice(0,40)}${big.length>=40?'…':''}</b> · ${fmtD(r.rule135.date)}</div>`;
-  }
-  let maslowRes = '';
-  if (r.maslow && r.maslow.selected) {
-    const tool = TOOLS.find(t => t.id === 'maslow');
-    const level = tool.levels.find(l => l.key === r.maslow.selected);
-    maslowRes = `<div style="font-size:var(--font-caption);color:var(--ink-soft);margin-top:6px">Уровень: <b>${level ? level.label : ''}</b> · ${fmtD(r.maslow.date)}</div>`;
-  }
-  let why5Res = '';
-  if (r.why5) {
-    const root = r.why5.why5 || '';
-    why5Res = `<div style="font-size:var(--font-caption);color:var(--ink-soft);margin-top:6px">Корень: <b>${root.slice(0,40)}${root.length>=40?'…':''}</b> · ${fmtD(r.why5.date)}</div>`;
   }
 
   const locked = !canView({isFree:false});
@@ -1435,30 +1771,12 @@ function renderTools() {
       </div>
       ${locked ? '<span class="test-badge pro">PRO</span>' : ''}
     </div>
-    <div class="test-card ${locked?'locked':''}" onclick="${locked?`showPaywallModal('diag')`:`openTool('descartes')`}">
-      <div class="test-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></div>
-      <div class="test-meta">
-        <div class="test-title">Квадрат Декарта</div>
-        <div class="test-desc">Принятие решений через 4 ключевых вопроса</div>
-        ${descartesRes}
-      </div>
-      ${locked ? '<span class="test-badge pro">PRO</span>' : ''}
-    </div>
     <div class="test-card ${locked?'locked':''}" onclick="${locked?`showPaywallModal('diag')`:`openTool('eisenhower')`}">
       <div class="test-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M3 12h18"/></svg></div>
       <div class="test-meta">
         <div class="test-title">Матрица Эйзенхауэра</div>
         <div class="test-desc">Расставь приоритеты по срочности и важности</div>
         ${eisenhowerRes}
-      </div>
-      ${locked ? '<span class="test-badge pro">PRO</span>' : ''}
-    </div>
-    <div class="test-card ${locked?'locked':''}" onclick="${locked?`showPaywallModal('diag')`:`openTool('maslow')`}">
-      <div class="test-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2L2 22h20L12 2z"/></svg></div>
-      <div class="test-meta">
-        <div class="test-title">Пирамида Маслоу</div>
-        <div class="test-desc">Найди, на каком уровне потребностей ты сейчас</div>
-        ${maslowRes}
       </div>
       ${locked ? '<span class="test-badge pro">PRO</span>' : ''}
     </div>
@@ -1469,15 +1787,6 @@ function renderTools() {
         <div class="test-desc">1 большая задача + 3 средних + 5 мелких на день</div>
         ${rule135Res}
       </div>
-    </div>
-    <div class="test-card ${locked?'locked':''}" onclick="${locked?`showPaywallModal('diag')`:`openTool('why5')`}">
-      <div class="test-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
-      <div class="test-meta">
-        <div class="test-title">5 Почему</div>
-        <div class="test-desc">Найди корневую причину любой проблемы</div>
-        ${why5Res}
-      </div>
-      ${locked ? '<span class="test-badge pro">PRO</span>' : ''}
     </div>`;
 }
 
@@ -1488,11 +1797,8 @@ function openTool(toolId) {
 
   if (toolId === 'smart') return openSmart();
   if (toolId === 'hard') return openHard();
-  if (toolId === 'descartes') return openDescartes();
   if (toolId === 'eisenhower') return openEisenhower();
-  if (toolId === 'maslow') return openMaslow();
   if (toolId === 'rule135') return openRule135();
-  if (toolId === 'why5') return openWhy5();
 }
 
 function openSmart() {
@@ -1599,50 +1905,6 @@ window.updateHardCharge = function() {
   }
 };
 
-function openDescartes() {
-  const tool = TOOLS.find(t => t.id === 'descartes');
-  const existing = (S.toolsResults && S.toolsResults.descartes) || {};
-  const m = document.getElementById('modalContent');
-
-  const topic = existing.topic || '';
-
-  let blocksHtml = tool.blocks.map(b => {
-    const val = existing[b.key] || '';
-    const colorMap = {
-      green: {bg:'#eef5ee', border:'#8a9a7b', text:'#5a6b4f'},
-      red: {bg:'#fbeee9', border:'#c47a5a', text:'#8a4a3a'},
-      beige: {bg:'#f5f0e3', border:'#b89860', text:'#7a5a10'}
-    };
-    const c = colorMap[b.color];
-    return `
-      <div class="descartes-block" style="background:${c.bg}; border-color:${c.border}">
-        <div class="descartes-block-label" style="color:${c.text}">${b.label}</div>
-        <div class="descartes-block-sublabel">${b.sublabel}</div>
-        <textarea id="tool-${b.key}" class="descartes-block-textarea" placeholder="Ответ...">${val}</textarea>
-      </div>`;
-  }).join('');
-
-  m.innerHTML = `
-    <div class="modal-handle"></div>
-    <button class="modal-close" onclick="closeModal()">✕</button>
-    <h3>${tool.title}</h3>
-    <p class="hint" style="margin-bottom:14px">${tool.desc}</p>
-    <div class="descartes-topic">
-      <div class="descartes-topic-label">ТЕМА РЕШЕНИЯ</div>
-      <input id="tool-topic" value="${topic.replace(/"/g,'&quot;')}" placeholder="${tool.topic}">
-    </div>
-    <div class="descartes-grid">
-      ${blocksHtml}
-    </div>
-    <div class="modal-actions" style="margin-top:16px">
-      <button class="btn" onclick="saveTool('descartes')">Сохранить в историю</button>
-      <button class="btn ghost" onclick="transferDescartesToGoal()">Создать цель</button>
-    </div>`;
-
-  document.getElementById('modalOverlay').classList.add('on');
-}
-
-// ===== ЭЙЗЕНХАУЭР =====
 function openEisenhower() {
   const tool = TOOLS.find(t => t.id === 'eisenhower');
   const existing = (S.toolsResults && S.toolsResults.eisenhower) || {};
@@ -1742,7 +2004,6 @@ window.saveEisenhower = () => {
   renderTools();
 };
 
-// ===== ПРАВИЛО 1-3-5 =====
 function openRule135() {
   const tool = TOOLS.find(t => t.id === 'rule135');
   const existing = (S.toolsResults && S.toolsResults.rule135) || {};
@@ -1841,94 +2102,158 @@ window.saveRule135 = () => {
   renderTools();
 };
 
-// ===== ПИРАМИДА МАСЛОУ =====
-function openMaslow() {
-  const tool = TOOLS.find(t => t.id === 'maslow');
-  const existing = (S.toolsResults && S.toolsResults.maslow) || {};
+// ===== ПРАКТИКИ: ДЕКАРТ, 5 ПОЧЕМУ, МАСЛОУ =====
+function openDescartes() {
+  const tool = PRACTICES.find(t => t.id === 'descartes');
+  const existing = (S.toolsResults && S.toolsResults.descartes) || {};
   const m = document.getElementById('modalContent');
 
-  let pyramidHtml = tool.levels.map((lv, idx) => {
-    const widthPct = 40 + (idx * 12);
-    const isSelected = existing.selected === lv.key;
+  const topic = existing.topic || '';
+
+  let blocksHtml = tool.blocks.map(b => {
+    const val = existing[b.key] || '';
+    const colorMap = {
+      green: {bg:'#eef5ee', border:'#8a9a7b', text:'#5a6b4f'},
+      red: {bg:'#fbeee9', border:'#c47a5a', text:'#8a4a3a'},
+      beige: {bg:'#f5f0e3', border:'#b89860', text:'#7a5a10'}
+    };
+    const c = colorMap[b.color];
     return `
-      <div class="maslow-level" style="width:${widthPct}%; background:${lv.color}; ${isSelected?'border:3px solid var(--ink);':''}" onclick="selectMaslowLevel('${lv.key}')">
-        <div class="maslow-level-label">${lv.label}</div>
+      <div class="descartes-block" style="background:${c.bg}; border-color:${c.border}">
+        <div class="descartes-block-label" style="color:${c.text}">${b.label}</div>
+        <div class="descartes-block-sublabel">${b.sublabel}</div>
+        <textarea id="tool-${b.key}" class="descartes-block-textarea" placeholder="Ответ...">${val}</textarea>
       </div>`;
-  }).reverse().join('');
-
-  const selectedKey = existing.selected || '';
-  const selectedLevel = tool.levels.find(l => l.key === selectedKey);
-  const reflection = selectedKey ? (existing[`${selectedKey}_reflection`] || '') : '';
-
-  let reflectionHtml = '';
-  if (selectedLevel) {
-    reflectionHtml = `
-      <div class="maslow-reflection">
-        <div class="maslow-reflection-title" style="color:${selectedLevel.color}">${selectedLevel.label}</div>
-        <div class="maslow-reflection-desc">${selectedLevel.desc}</div>
-        <div class="maslow-reflection-label">МОЯ РЕФЛЕКСИЯ</div>
-        <textarea id="maslow-reflection-text" class="maslow-reflection-textarea" placeholder="Что я думаю об этом уровне в своей жизни?">${reflection}</textarea>
-        <button class="btn" onclick="saveMaslowReflection()" style="margin-top:10px">💾 Сохранить рефлексию</button>
-      </div>`;
-  }
+  }).join('');
 
   m.innerHTML = `
     <div class="modal-handle"></div>
     <button class="modal-close" onclick="closeModal()">✕</button>
     <h3>${tool.title}</h3>
-    <p class="hint" style="margin-bottom:14px">Нажмите на уровень для рефлексии</p>
-    <div class="maslow-pyramid">
-      ${pyramidHtml}
+    <p class="hint" style="margin-bottom:14px">${tool.desc}</p>
+    <div class="descartes-topic">
+      <div class="descartes-topic-label">ТЕМА РЕШЕНИЯ</div>
+      <input id="tool-topic" value="${topic.replace(/"/g,'&quot;')}" placeholder="${tool.topic}">
     </div>
-    ${reflectionHtml}
+    <div class="descartes-grid">
+      ${blocksHtml}
+    </div>
     <div class="modal-actions" style="margin-top:16px">
-      ${selectedLevel ? `<button class="btn ghost" onclick="transferMaslowToGoal()">Создать цель</button>` : ''}
-      <button class="btn ghost" onclick="closeModal()">Закрыть</button>
+      <button class="btn" onclick="saveDescartes()">Сохранить в историю</button>
+      <button class="btn ghost" onclick="transferDescartesToGoal()">Создать цель</button>
     </div>`;
 
   document.getElementById('modalOverlay').classList.add('on');
 }
 
-window.selectMaslowLevel = (key) => {
+function openDescartesWithProblem(problem, entryId){
+  const tool = PRACTICES.find(t => t.id === 'descartes');
+  const m = document.getElementById('modalContent');
+
+  let blocksHtml = tool.blocks.map(b => {
+    const colorMap = {
+      green: {bg:'#eef5ee', border:'#8a9a7b', text:'#5a6b4f'},
+      red: {bg:'#fbeee9', border:'#c47a5a', text:'#8a4a3a'},
+      beige: {bg:'#f5f0e3', border:'#b89860', text:'#7a5a10'}
+    };
+    const c = colorMap[b.color];
+    return `
+      <div class="descartes-block" style="background:${c.bg}; border-color:${c.border}">
+        <div class="descartes-block-label" style="color:${c.text}">${b.label}</div>
+        <div class="descartes-block-sublabel">${b.sublabel}</div>
+        <textarea id="tool-${b.key}" class="descartes-block-textarea" placeholder="Ответ..."></textarea>
+      </div>`;
+  }).join('');
+
+  m.innerHTML = `
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>${tool.title}</h3>
+    <p class="hint" style="margin-bottom:14px">${tool.desc}</p>
+    <div class="descartes-topic">
+      <div class="descartes-topic-label">ТЕМА РЕШЕНИЯ</div>
+      <input id="tool-topic" value="${problem.replace(/"/g,'&quot;')}" placeholder="${tool.topic}">
+    </div>
+    <div class="descartes-grid">
+      ${blocksHtml}
+    </div>
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="btn" onclick="saveDescartesToDiary('${entryId}')">💾 Сохранить в дневник</button>
+      <button class="btn ghost" onclick="transferDescartesToGoal()">Создать цель</button>
+    </div>`;
+
+  document.getElementById('modalOverlay').classList.add('on');
+}
+
+window.saveDescartes = () => {
+  const tool = PRACTICES.find(t => t.id === 'descartes');
+  const topic = document.getElementById('tool-topic').value.trim();
+  const result = { date: Date.now(), topic: topic };
+
+  tool.blocks.forEach(b => {
+    const el = document.getElementById(`tool-${b.key}`);
+    const val = el ? el.value.trim() : '';
+    result[b.key] = val;
+  });
+
+  if (!topic) { alert('Заполни тему решения'); return; }
+
   if (!S.toolsResults) S.toolsResults = {};
-  if (!S.toolsResults.maslow) S.toolsResults.maslow = { date: Date.now() };
-  S.toolsResults.maslow.selected = key;
+  S.toolsResults.descartes = result;
   save();
-  openMaslow();
+  closeModal();
+  renderPractices();
 };
 
-window.saveMaslowReflection = () => {
-  const text = document.getElementById('maslow-reflection-text').value.trim();
-  const key = S.toolsResults && S.toolsResults.maslow && S.toolsResults.maslow.selected;
-  if (!key) return;
-  if (!S.toolsResults.maslow) S.toolsResults.maslow = { date: Date.now() };
-  S.toolsResults.maslow[`${key}_reflection`] = text;
-  S.toolsResults.maslow.date = Date.now();
+window.saveDescartesToDiary = (entryId) => {
+  const tool = PRACTICES.find(t => t.id === 'descartes');
+  const topic = document.getElementById('tool-topic').value.trim();
+  const result = { date: Date.now(), topic: topic };
+
+  tool.blocks.forEach(b => {
+    const el = document.getElementById(`tool-${b.key}`);
+    const val = el ? el.value.trim() : '';
+    result[b.key] = val;
+  });
+
+  if (!topic) { alert('Заполни тему решения'); return; }
+
+  // Сохраняем в toolsResults
+  if (!S.toolsResults) S.toolsResults = {};
+  S.toolsResults.descartes = result;
+
+  // Обновляем запись дневника
+  const entry = S.diary.find(e => e.id === entryId);
+  if(entry){
+    entry.problemAnalysis = {
+      tool: 'descartes',
+      result: result,
+      summary: `Тема: ${topic}. Плюсы: ${result.Q1||'—'}. Минусы бездействия: ${result.Q2||'—'}. Потери: ${result.Q3||'—'}. Сохранится: ${result.Q4||'—'}.`
+    };
+  }
+
   save();
-  alert('Рефлексия сохранена');
-  openMaslow();
+  closeModal();
+  renderDayDiary();
 };
 
-window.transferMaslowToGoal = () => {
-  const result = S.toolsResults && S.toolsResults.maslow;
-  if (!result || !result.selected) {
-    alert('Сначала выбери уровень пирамиды');
+window.transferDescartesToGoal = () => {
+  const result = S.toolsResults && S.toolsResults.descartes;
+  if (!result || !result.topic) {
+    alert('Сначала заполни и сохрани Квадрат Декарта');
     return;
   }
-  const tool = TOOLS.find(t => t.id === 'maslow');
-  const level = tool.levels.find(l => l.key === result.selected);
-  const reflection = result[`${result.selected}_reflection`] || '';
-  const text = reflection || `Цель по уровню: ${level.label}`;
+  const note = `Q1: ${result.Q1 || ''}\nQ2: ${result.Q2 || ''}\nQ3: ${result.Q3 || ''}\nQ4: ${result.Q4 || ''}`;
   S.goals.push({
     id: 'g' + Date.now(),
-    text: text,
+    text: result.topic,
     sect: 'grow',
     deadline: '',
     criterion: '',
     progress: 0,
     priority: 'medium',
-    sourceTool: 'maslow',
-    sourceNote: `Уровень: ${level.label} — ${level.desc}`,
+    sourceTool: 'descartes',
+    sourceNote: note,
     subgoals: [],
     tasks: [],
     createdAt: Date.now(),
@@ -1941,9 +2266,8 @@ window.transferMaslowToGoal = () => {
   document.querySelector('[data-s=goals]').click();
 };
 
-// ===== 5 ПОЧЕМУ =====
 function openWhy5() {
-  const tool = TOOLS.find(t => t.id === 'why5');
+  const tool = PRACTICES.find(t => t.id === 'why5');
   const existing = (S.toolsResults && S.toolsResults.why5) || {};
   const m = document.getElementById('modalContent');
 
@@ -1967,12 +2291,93 @@ function openWhy5() {
     <p class="hint" style="margin-bottom:14px">${tool.desc}</p>
     ${fieldsHtml}
     <div class="modal-actions" style="margin-top:16px">
-      <button class="btn" onclick="saveTool('why5')">Сохранить</button>
+      <button class="btn" onclick="saveWhy5()">Сохранить</button>
       <button class="btn ghost" onclick="transferWhy5ToGoal()">Создать цель из корня</button>
     </div>`;
 
   document.getElementById('modalOverlay').classList.add('on');
 }
+
+function openWhy5WithProblem(problem, entryId){
+  const tool = PRACTICES.find(t => t.id === 'why5');
+  const m = document.getElementById('modalContent');
+
+  let fieldsHtml = tool.fields.map((f, idx) => {
+    const colors = ['#c47a5a', '#b89860', '#7a9ab8', '#7a6b8a', '#5a6b4f', '#8a5a5a'];
+    const color = colors[idx] || '#8a9a7b';
+    const isRoot = idx === tool.fields.length - 1;
+    const val = idx === 0 ? problem : '';
+    return `
+      <div class="why5-field" style="border-left:4px solid ${color}; padding-left:12px; margin-bottom:12px">
+        <label class="hint" style="color:${color}; font-weight:600">${f.label}</label>
+        <div class="hint" style="font-size:11px; margin-bottom:6px">${f.hint}</div>
+        <textarea id="tool-${f.key}" class="why5-textarea" placeholder="${f.placeholder}" style="${isRoot?'border-color:'+color+';font-weight:500;':''}">${val}</textarea>
+      </div>`;
+  }).join('');
+
+  m.innerHTML = `
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>${tool.title}</h3>
+    <p class="hint" style="margin-bottom:14px">${tool.desc}</p>
+    ${fieldsHtml}
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="btn" onclick="saveWhy5ToDiary('${entryId}')">💾 Сохранить в дневник</button>
+      <button class="btn ghost" onclick="transferWhy5ToGoal()">Создать цель из корня</button>
+    </div>`;
+
+  document.getElementById('modalOverlay').classList.add('on');
+}
+
+window.saveWhy5 = () => {
+  const tool = PRACTICES.find(t => t.id === 'why5');
+  const result = { date: Date.now() };
+  let allFilled = true;
+
+  tool.fields.forEach(f => {
+    const el = document.getElementById(`tool-${f.key}`);
+    const val = el ? el.value.trim() : '';
+    if (!val) allFilled = false;
+    result[f.key] = val;
+  });
+
+  if (!allFilled) {
+    if (!confirm('Не все поля заполнены. Сохранить как есть?')) return;
+  }
+
+  if (!S.toolsResults) S.toolsResults = {};
+  S.toolsResults.why5 = result;
+  save();
+  closeModal();
+  renderPractices();
+};
+
+window.saveWhy5ToDiary = (entryId) => {
+  const tool = PRACTICES.find(t => t.id === 'why5');
+  const result = { date: Date.now() };
+
+  tool.fields.forEach(f => {
+    const el = document.getElementById(`tool-${f.key}`);
+    const val = el ? el.value.trim() : '';
+    result[f.key] = val;
+  });
+
+  if (!S.toolsResults) S.toolsResults = {};
+  S.toolsResults.why5 = result;
+
+  const entry = S.diary.find(e => e.id === entryId);
+  if(entry){
+    entry.problemAnalysis = {
+      tool: 'why5',
+      result: result,
+      summary: `Проблема: ${result.problem||'—'}. Корень: ${result.why5||'—'}.`
+    };
+  }
+
+  save();
+  closeModal();
+  renderDayDiary();
+};
 
 window.transferWhy5ToGoal = () => {
   const result = S.toolsResults && S.toolsResults.why5;
@@ -2008,6 +2413,105 @@ window.transferWhy5ToGoal = () => {
   document.querySelector('[data-s=goals]').click();
 };
 
+function openMaslowPractice() {
+  const tool = PRACTICES.find(t => t.id === 'maslow');
+  const existing = (S.toolsResults && S.toolsResults.maslow) || {};
+  const m = document.getElementById('modalContent');
+
+  let pyramidHtml = tool.levels.map((lv, idx) => {
+    const widthPct = 40 + (idx * 8);
+    const isSelected = existing.selected === lv.key;
+    return `
+      <div class="maslow-level" style="width:${widthPct}%; background:${lv.color}; ${isSelected?'border:3px solid var(--ink);':''}" onclick="selectMaslowLevel('${lv.key}')">
+        <div class="maslow-level-label">${lv.icon} ${lv.label}</div>
+      </div>`;
+  }).reverse().join('');
+
+  const selectedKey = existing.selected || '';
+  const selectedLevel = tool.levels.find(l => l.key === selectedKey);
+  const reflection = selectedKey ? (existing[`${selectedKey}_reflection`] || '') : '';
+
+  let reflectionHtml = '';
+  if (selectedLevel) {
+    reflectionHtml = `
+      <div class="maslow-reflection">
+        <div class="maslow-reflection-title" style="color:${selectedLevel.color}">${selectedLevel.icon} ${selectedLevel.label}</div>
+        <div class="maslow-reflection-desc">${selectedLevel.desc}</div>
+        <div class="maslow-reflection-label">МОЯ РЕФЛЕКСИЯ</div>
+        <textarea id="maslow-reflection-text" class="maslow-reflection-textarea" placeholder="Что я думаю об этом уровне в своей жизни?">${reflection}</textarea>
+        <button class="btn" onclick="saveMaslowReflection()" style="margin-top:10px">💾 Сохранить рефлексию</button>
+      </div>`;
+  }
+
+  m.innerHTML = `
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>${tool.title}</h3>
+    <p class="hint" style="margin-bottom:14px">Нажмите на уровень для рефлексии</p>
+    <div class="maslow-pyramid">
+      ${pyramidHtml}
+    </div>
+    ${reflectionHtml}
+    <div class="modal-actions" style="margin-top:16px">
+      ${selectedLevel ? `<button class="btn ghost" onclick="transferMaslowToGoal()">Создать цель</button>` : ''}
+      <button class="btn ghost" onclick="closeModal()">Закрыть</button>
+    </div>`;
+
+  document.getElementById('modalOverlay').classList.add('on');
+}
+
+window.selectMaslowLevel = (key) => {
+  if (!S.toolsResults) S.toolsResults = {};
+  if (!S.toolsResults.maslow) S.toolsResults.maslow = { date: Date.now() };
+  S.toolsResults.maslow.selected = key;
+  save();
+  openMaslowPractice();
+};
+
+window.saveMaslowReflection = () => {
+  const text = document.getElementById('maslow-reflection-text').value.trim();
+  const key = S.toolsResults && S.toolsResults.maslow && S.toolsResults.maslow.selected;
+  if (!key) return;
+  if (!S.toolsResults.maslow) S.toolsResults.maslow = { date: Date.now() };
+  S.toolsResults.maslow[`${key}_reflection`] = text;
+  S.toolsResults.maslow.date = Date.now();
+  save();
+  alert('Рефлексия сохранена');
+  openMaslowPractice();
+};
+
+window.transferMaslowToGoal = () => {
+  const result = S.toolsResults && S.toolsResults.maslow;
+  if (!result || !result.selected) {
+    alert('Сначала выбери уровень пирамиды');
+    return;
+  }
+  const tool = PRACTICES.find(t => t.id === 'maslow');
+  const level = tool.levels.find(l => l.key === result.selected);
+  const reflection = result[`${result.selected}_reflection`] || '';
+  const text = reflection || `Цель по уровню: ${level.label}`;
+  S.goals.push({
+    id: 'g' + Date.now(),
+    text: text,
+    sect: 'grow',
+    deadline: '',
+    criterion: '',
+    progress: 0,
+    priority: 'medium',
+    sourceTool: 'maslow',
+    sourceNote: `Уровень: ${level.label} — ${level.desc}`,
+    subgoals: [],
+    tasks: [],
+    createdAt: Date.now(),
+    completedAt: null
+  });
+  save();
+  alert('Цель добавлена в раздел «План → Цели»');
+  closeModal();
+  go('plan');
+  document.querySelector('[data-s=goals]').click();
+};
+
 // ===== ОБЩИЙ saveTool =====
 window.saveTool = (toolId) => {
   const tool = TOOLS.find(t => t.id === toolId);
@@ -2015,12 +2519,6 @@ window.saveTool = (toolId) => {
 
   const result = { date: Date.now() };
   let allFilled = true;
-
-  if (tool.isDescartes) {
-    const topic = document.getElementById('tool-topic').value.trim();
-    result.topic = topic;
-    if (!topic) allFilled = false;
-  }
 
   if (tool.fields) {
     tool.fields.forEach(f => {
@@ -2042,7 +2540,7 @@ window.saveTool = (toolId) => {
   renderTools();
 };
 
-// ===== ПЕРЕНОС В ЦЕЛИ (SMART, HARD, Декарт) =====
+// ===== ПЕРЕНОС В ЦЕЛИ =====
 window.transferSmartToGoal = () => {
   const result = S.toolsResults && S.toolsResults.smart;
   if (!result || !result.S) {
@@ -2099,40 +2597,12 @@ window.transferHardToGoal = () => {
   document.querySelector('[data-s=goals]').click();
 };
 
-window.transferDescartesToGoal = () => {
-  const result = S.toolsResults && S.toolsResults.descartes;
-  if (!result || !result.topic) {
-    alert('Сначала заполни и сохрани Квадрат Декарта');
-    return;
-  }
-  const note = `Q1: ${result.Q1 || ''}\nQ2: ${result.Q2 || ''}\nQ3: ${result.Q3 || ''}\nQ4: ${result.Q4 || ''}`;
-  S.goals.push({
-    id: 'g' + Date.now(),
-    text: result.topic,
-    sect: 'grow',
-    deadline: '',
-    criterion: '',
-    progress: 0,
-    priority: 'medium',
-    sourceTool: 'descartes',
-    sourceNote: note,
-    subgoals: [],
-    tasks: [],
-    createdAt: Date.now(),
-    completedAt: null
-  });
-  save();
-  alert('Цель добавлена в раздел «План → Цели»');
-  closeModal();
-  go('plan');
-  document.querySelector('[data-s=goals]').click();
-};
-
 // ===== БАЗА =====
 function renderBase() {
   const sub = curSub.base || 'guides';
   if(sub === 'guides') renderGuides();
   else if(sub === 'tips') renderTips();
+  else if(sub === 'products') renderProducts();
 }
 function renderGuides() {
   const c = document.getElementById('baseGuides');
@@ -2257,6 +2727,44 @@ function addTipToHabit(id) {
   S.habits.push({ id:'h'+Date.now(), text:t.habit, sect:t.sector, streak:0, lastDone:'', completedDates:[], bestStreak:0 });
   save();
   alert('Добавлено в привычки ✓');
+}
+
+function renderProducts(){
+  const c = document.getElementById('baseProducts');
+  const hero = `<div class="tips-hero"><div class="th-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div><div><h3>Продукты</h3><p>Программы и материалы от наставника</p></div></div>`;
+
+  const typeLabels = {checklist:'Чек-лист', guide:'Гайд', intensive:'Интенсив', channel:'ТГ-канал', course:'Курс', session:'Сессия'};
+  const types = ['all','checklist','guide','intensive','channel','course','session'];
+
+  let filtersHtml = `<button class="product-filter ${productFilter==='all'?'on':''}" data-pf="all">Все</button>`;
+  types.slice(1).forEach(t => {
+    filtersHtml += `<button class="product-filter ${productFilter===t?'on':''}" data-pf="${t}">${typeLabels[t]||t}</button>`;
+  });
+
+  const visible = productFilter === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.type === productFilter);
+
+  const cards = visible.map(p => {
+    const badgeHtml = p.badge ? `<span class="product-badge ${p.badge==='NEW'?'new':'hit'}">${p.badge}</span>` : '';
+    const priceHtml = p.price ? `<div class="product-price">${p.price}</div>` : '';
+    return `
+      <div class="product-card">
+        <div class="product-ic">${p.icon}</div>
+        <div class="product-meta">
+          <div class="product-type">${p.typeLabel}</div>
+          <div class="product-title">${p.title}</div>
+          <div class="product-desc">${p.desc}</div>
+          <div class="product-footer">
+            ${badgeHtml}
+            ${priceHtml}
+            <button class="product-btn" onclick="window.open('${p.link}','_blank')">Открыть →</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  c.innerHTML = hero + `<div class="product-filters">${filtersHtml}</div>` + cards;
+  c.querySelectorAll('.product-filter').forEach(b => { b.onclick = () => { productFilter = b.dataset.pf; renderProducts(); }; });
 }
 
 function showMentor(){
@@ -2557,6 +3065,7 @@ function startFirebaseListener(){
                   goals: [],
                   wishes: [],
                   diary: [],
+                  dayTasks: {},
                   summaries: [],
                   rewards: [],
                   history: {},
@@ -2564,7 +3073,6 @@ function startFirebaseListener(){
                   guideProgress: {},
                   testResults: {},
                   toolsResults: {},
-                  dayTasks: {},
                   today: new Date().toDateString(),
                   onbDone: {}
                 }

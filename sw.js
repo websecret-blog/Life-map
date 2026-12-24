@@ -1,4 +1,4 @@
-const CACHE_NAME = 'romanistka-v7';
+const CACHE_NAME = 'romanistka-v10';
 
 const CORE_ASSETS = [
   './index.html',

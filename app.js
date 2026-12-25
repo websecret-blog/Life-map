@@ -1,7 +1,7 @@
-// app.js v5.0
+// app.js v5.1
 
 // ===== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ =====
-var KEY = 'space_v5';
+var KEY = 'space_v51';
 var activeFilter = 'all';
 var onbStep = 0;
 var currentOnbKey = 'wheel';
@@ -16,14 +16,15 @@ var calendarMonth = new Date();
 var goalsCalendarMonth = new Date();
 var diaryHandlersAttached = false;
 var productFilter = 'all';
+var diarySummaryPeriod = 'week';
 
 var ADMIN_UID = 'Ky8RVPWU6RcnvMN8awqFuWxskvr1';
 function isAdmin() { return userId === ADMIN_UID; }
 
 var PLAN_ACCESS = {
-  free:    ['wheel','wmap','tracker','actions','habits','goals','wishes','diag','day','diary'],
-  pro:     ['wheel','wmap','tracker','actions','habits','goals','wishes','diag','base','mentor','practices_why5'],
-  premium: ['wheel','wmap','tracker','actions','habits','goals','wishes','diag','base','mentor','modules','program','diary','practices_maslow']
+  free:    ['wheel','wmap','tracker','actions','habits','goals','wishes','diag','day','diary','base'],
+  pro:     ['wheel','wmap','tracker','actions','habits','goals','wishes','diag','base','mentor','practices_why5','tools_hard','tools_eisenhower'],
+  premium: ['wheel','wmap','tracker','actions','habits','goals','wishes','diag','base','mentor','modules','program','diary','practices_maslow','practices_why5','tools_hard','tools_eisenhower']
 };
 
 function hasAccess(feature) {
@@ -33,6 +34,8 @@ function hasAccess(feature) {
 function canView(item) {
   if(isAdmin()) return true;
   if(item.isFree) return true;
+  if(item.requiredPlan === 'pro') return userPlan === 'pro' || userPlan === 'premium';
+  if(item.requiredPlan === 'premium') return userPlan === 'premium';
   return userPlan === 'pro' || userPlan === 'premium';
 }
 function isPremium() { return isAdmin() || userPlan === 'premium'; }
@@ -59,7 +62,24 @@ function dateKey(d){ return d.toISOString().split('T')[0]; }
 function getTodayKey(){ return dateKey(new Date()); }
 function getDayKey(offset){ const d = new Date(); d.setDate(d.getDate()+offset); return dateKey(d); }
 
-// ===== АВТО-СБРОС ТАРИФА =====
+function getMoodColor(mood){
+  if(!mood) return '#a89f95';
+  if(mood <= 3) return '#c47a5a';
+  if(mood <= 5) return '#b89860';
+  if(mood <= 7) return '#d4a843';
+  if(mood <= 9) return '#8a9a7b';
+  return '#5a6b4f';
+}
+function getMoodClass(mood){
+  if(!mood) return '';
+  if(mood <= 3) return 'mood-low';
+  if(mood <= 5) return 'mood-mid-low';
+  if(mood <= 7) return 'mood-mid';
+  if(mood <= 9) return 'mood-mid-high';
+  return 'mood-high';
+}
+
+// ===== АВТО-СБРОС УРОВНЯ =====
 async function checkPlanExpiry() {
   if (!userPlan || userPlan === 'free') return;
   if (!userId) return;
@@ -81,7 +101,7 @@ async function checkPlanExpiry() {
         history.push({
           from: oldPlan, to: 'free', date: now,
           changedBy: 'system',
-          note: 'Автоматический сброс: срок действия тарифа истёк',
+          note: 'Автоматический сброс: срок действия уровня истёк',
           expiresAt: null
         });
         await window.firebaseSetDoc(ref, {
@@ -96,7 +116,7 @@ async function checkPlanExpiry() {
 function showPlanExpiredToast(oldPlan) {
   const t = document.createElement('div');
   t.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);background:var(--accent-deep);color:#fff;padding:14px 20px;border-radius:14px;font-size:13px;font-weight:500;z-index:9999;box-shadow:0 8px 24px rgba(45,74,62,.3);max-width:90%;text-align:center;line-height:1.4;font-family:Inter,sans-serif';
-  t.innerHTML = `Срок тарифа <b>${oldPlan.toUpperCase()}</b> истёк.<br>Аккаунт переведён на <b>Free</b>.`;
+  t.innerHTML = `Срок уровня <b>${oldPlan.toUpperCase()}</b> истёк.<br>Аккаунт переведён на <b>Free</b>.`;
   document.body.appendChild(t);
   setTimeout(() => { t.style.transition='opacity .4s'; t.style.opacity='0'; }, 5000);
   setTimeout(() => t.remove(), 5600);
@@ -112,7 +132,7 @@ function showPaywallModal(feature) {
     modules: 'Модули программы наставника с материалами и практиками.',
     diary: 'Дневник, итоги и награды — личный раздел для глубокой рефлексии.'
   };
-  const phrase = 'Хочу Карту жизни. Тариф ' + (feature === 'modules' || feature === 'diary' ? 'Premium' : 'такой-то');
+  const phrase = 'Хочу Карту жизни. Уровень ' + (feature === 'modules' || feature === 'diary' ? 'Premium' : 'такой-то');
   const m = document.getElementById('modalContent');
   m.innerHTML = `
     <div class="modal-handle"></div>
@@ -122,7 +142,7 @@ function showPaywallModal(feature) {
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
       </div>
       <h3>${titles[feature] || 'Платный раздел'}</h3>
-      <p class="hint" style="margin-bottom:16px">${descriptions[feature] || 'Этот материал доступен в платном тарифе.'}</p>
+      <p class="hint" style="margin-bottom:16px">${descriptions[feature] || 'Этот материал доступен в платном уровне.'}</p>
     </div>
     <div style="background:var(--bg);border-radius:12px;padding:14px;margin-bottom:14px">
       <p style="font-size:13px;color:var(--ink);line-height:1.6;margin:0">
@@ -132,7 +152,7 @@ function showPaywallModal(feature) {
       </p>
       <p class="hint" style="margin:8px 0 0">С фразой: «${phrase}»</p>
     </div>
-    <button class="btn" onclick="showTariffComparison()" style="margin-bottom:8px">Тарифы</button>
+    <button class="btn" onclick="showTariffComparison()" style="margin-bottom:8px">Уровни доступа</button>
     <button class="btn ghost" onclick="closeModal()">Понятно</button>
   `;
   document.getElementById('modalOverlay').classList.add('on');
@@ -142,14 +162,14 @@ function showUpgradeModal() {
   m.innerHTML = `
     <div class="modal-handle"></div>
     <button class="modal-close" onclick="closeModal()">✕</button>
-    <h3>Переход на платный тариф</h3>
+    <h3>Переход на платный уровень</h3>
     <p class="hint" style="margin-bottom:14px">Чтобы активировать доступ, напиши:</p>
     <p style="font-size:14px;line-height:1.7;color:var(--ink);margin-bottom:14px">
       Telegram: <a href="https://t.me/romanistkasecret_bot" target="_blank" style="color:var(--accent-soft);font-weight:500">@romanistkasecret_bot</a><br>
       Почта: <a href="mailto:romanistka.secret@yandex.ru" style="color:var(--accent-soft);font-weight:500">romanistka.secret@yandex.ru</a>
     </p>
-    <p class="hint" style="margin-bottom:14px">С фразой: «Хочу Карту жизни. Тариф такой-то» (Free / PRO / Premium)</p>
-    <button class="btn" onclick="showTariffComparison()" style="margin-bottom:8px">Тарифы</button>
+    <p class="hint" style="margin-bottom:14px">С фразой: «Хочу Карту жизни. Уровень такой-то» (Free / PRO / Premium)</p>
+    <button class="btn" onclick="showTariffComparison()" style="margin-bottom:8px">Уровни доступа</button>
     <button class="btn ghost" onclick="closeModal()">Понятно</button>
   `;
   document.getElementById('modalOverlay').classList.add('on');
@@ -159,8 +179,8 @@ function showTariffComparison() {
   m.innerHTML = `
     <div class="modal-handle"></div>
     <button class="modal-close" onclick="closeModal()">✕</button>
-    <h3 style="text-align:center">Тарифы</h3>
-    <p class="hint" style="text-align:center;margin-bottom:14px">Выбери уровень доступа</p>
+    <h3 style="text-align:center">Уровни доступа</h3>
+    <p class="hint" style="text-align:center;margin-bottom:14px">Выбери уровень</p>
     <div class="tariff-cards">
       <div class="tariff-card">
         <h4>Free</h4>
@@ -203,7 +223,7 @@ function showTariffComparison() {
       Для подключения напиши:<br>
       Telegram: <a href="https://t.me/romanistkasecret_bot" target="_blank">@romanistkasecret_bot</a><br>
       Почта: <a href="mailto:romanistka.secret@yandex.ru">romanistka.secret@yandex.ru</a><br>
-      С фразой: «Хочу Карту жизни. Тариф такой-то»
+      С фразой: «Хочу Карту жизни. Уровень такой-то»
     </div>
   `;
   document.getElementById('modalOverlay').classList.add('on');
@@ -238,7 +258,7 @@ function fresh(){
     ],
     diary:[],
     dayTasks:{},
-    summaries:[],rewards:[],history:{},questProgress:{},guideProgress:{},testResults:{},toolsResults:{},
+    history:{},questProgress:{},guideProgress:{},testResults:{},toolsResults:{},
     today:new Date().toDateString(),onbDone:{}};
 }
 
@@ -271,8 +291,35 @@ function migrateGoals(){
     if(!g.sourceTool) g.sourceTool = 'manual';
   });
 }
-function migrateDiary(){
+
+// ===== МИГРАЦИЯ СТАРОГО ДНЕВНИКА (v4 → v5.1) =====
+function migrateDiaryV5(){
   if(!S.diary) S.diary = [];
+  if(S._diaryMigrated) return;
+  let migrated = 0;
+  S.diary.forEach(e => {
+    // Старый формат: {date, text, s, reward}
+    if(e.text && !e.insights && !e.problems && !e.gratitude && !e.rewards){
+      e.insights = e.text;
+      delete e.text;
+    }
+    if(e.reward && !e.rewards){
+      e.rewards = e.reward;
+      delete e.reward;
+    }
+    if(!e.problems) e.problems = '';
+    if(!e.gratitude) e.gratitude = '';
+    if(!e.mood) e.mood = null;
+    if(!e.problemAnalysis) e.problemAnalysis = null;
+    if(!e.createdAt) e.createdAt = e.date || Date.now();
+    if(!e.id) e.id = 'd' + (e.date || Date.now());
+    migrated++;
+  });
+  // Удалить мёртвые массивы
+  delete S.summaries;
+  delete S.rewards;
+  S._diaryMigrated = true;
+  if(migrated > 0) console.log('Migrated ' + migrated + ' diary entries to v5.1 format');
 }
 
 function save(){
@@ -299,7 +346,7 @@ function showApp(){
   migrateWishes();
   migrateHabits();
   migrateGoals();
-  migrateDiary();
+  migrateDiaryV5();
   if(!S.questProgress) S.questProgress = {};
   if(!S.guideProgress) S.guideProgress = {};
   if(!S.testResults) S.testResults = {};
@@ -741,7 +788,6 @@ function renderDayToday(){
   const circleClass = isComplete ? 'rhythm-circle-fill complete' : 'rhythm-circle-fill';
   const dateStr = new Date().toLocaleDateString('ru-RU', { weekday:'short', day:'numeric', month:'short' }).toUpperCase().replace('.','');
 
-  // Задачи дня
   const dayTasks = S.dayTasks && S.dayTasks[today] ? S.dayTasks[today] : [];
   const tasksHtml = dayTasks.length ? dayTasks.map(t => `
     <div class="day-task ${t.size} ${t.done?'done':''}" data-task="${t.id}">
@@ -774,7 +820,7 @@ function renderDayToday(){
     html += `<div class="rhythm-perfect"><div class="rp-icon">${STAR_ICON}</div><div class="rp-text"><div class="rp-title">${perfectDays} идеальных ${perfectDays===1?'день':perfectDays<5?'дня':'дней'} за месяц</div><div class="rp-sub">Когда все привычки выполнены — день считается идеальным</div></div></div>`;
   }
 
-  html += `<div class="day-tasks"><h4>📋 Задачи на сегодня (${dayTasks.length})</h4>${tasksHtml}</div>`;
+  html += `<div class="day-tasks"><h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> Задачи на сегодня (${dayTasks.length})</h4>${tasksHtml}</div>`;
 
   html += `<div class="rhythm-add"><h4>Добавить привычку</h4><div class="rhythm-add-row"><input id="rhythmHabitText" placeholder="Название привычки"><select id="rhythmHabitSect">${SECTORS.map(s => `<option value="${s.id}">${s.n}</option>`).join('')}</select><button class="btn circle" id="rhythmHabitAdd">+</button></div></div>`;
 
@@ -808,28 +854,28 @@ window.toggleDayTask = (taskId) => {
   if(task){ task.done = !task.done; save(); renderDayToday(); }
 };
 
-// ===== ДНЕВНИК (новый, с нуля) =====
+// ===== ДНЕВНИК (v5.1) =====
 function renderDayDiary(){
   const container = document.getElementById('dayDiaryContent');
   if(!container) return;
 
-  // Статистика
   const totalEntries = S.diary.length;
-  const avgMood = totalEntries > 0 ? Math.round(S.diary.reduce((sum,e) => sum + (e.mood||0), 0) / totalEntries) : 0;
+  const avgMood = totalEntries > 0 ? Math.round(S.diary.filter(e=>e.mood).reduce((sum,e) => sum + (e.mood||0), 0) / S.diary.filter(e=>e.mood).length) : 0;
   const thisWeek = S.diary.filter(e => (Date.now() - e.date) < 7*864e5).length;
 
   let html = `
     <div class="diary-stats">
-      <h4>📊 Статистика</h4>
+      <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> Статистика</h4>
       <div class="diary-stats-grid">
         <div class="diary-stat"><div class="num">${totalEntries}</div><div class="lbl">Записей</div></div>
         <div class="diary-stat"><div class="num">${avgMood||'—'}</div><div class="lbl">Среднее настроение</div></div>
         <div class="diary-stat"><div class="num">${thisWeek}</div><div class="lbl">На этой неделе</div></div>
       </div>
+      <button class="btn ghost" onclick="showDiarySummary()" style="margin-top:12px;width:100%">📊 Подвести итог</button>
     </div>
 
     <div class="diary-form">
-      <h4>✍️ Новая запись</h4>
+      <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Новая запись</h4>
       <div class="diary-field">
         <label>Инсайты</label>
         <textarea id="diary-insights" placeholder="Что я поняла сегодня..."></textarea>
@@ -847,9 +893,9 @@ function renderDayDiary(){
         <textarea id="diary-rewards" placeholder="Чем я себя порадовала..."></textarea>
       </div>
       <div class="diary-field">
-        <label>Настроение (1-10)</label>
+        <label>Настроение</label>
         <div class="diary-mood" id="diary-mood">
-          ${[1,2,3,4,5,6,7,8,9,10].map(n => `<button data-mood="${n}">${n}</button>`).join('')}
+          ${[1,2,3,4,5,6,7,8,9,10].map(n => `<button class="${getMoodClass(n)}" data-mood="${n}" title="${n}/10">${n}</button>`).join('')}
         </div>
       </div>
       <div class="diary-field">
@@ -869,7 +915,6 @@ function renderDayDiary(){
 
   container.innerHTML = html;
 
-  // Обработчик настроения
   container.querySelectorAll('#diary-mood button').forEach(btn => {
     btn.onclick = () => {
       container.querySelectorAll('#diary-mood button').forEach(b => b.classList.remove('on'));
@@ -877,7 +922,6 @@ function renderDayDiary(){
     };
   });
 
-  // Рендер ленты
   renderDiaryList();
 }
 
@@ -892,17 +936,17 @@ function renderDiaryList(){
 
   list.innerHTML = S.diary.slice().reverse().map(e => {
     const s = SECTORS.find(x => x.id === e.s);
-    const moodHtml = e.mood ? `<div class="diary-entry-mood">${e.mood}/10</div>` : '';
+    const moodHtml = e.mood ? `<div class="diary-entry-mood ${getMoodClass(e.mood)}">${e.mood}</div>` : '';
     const sectHtml = s ? `<div class="diary-entry-sect">${s.n}</div>` : '';
     const analysisHtml = e.problemAnalysis ? `
       <div class="diary-entry-analysis">
-        <div class="diary-entry-block-title">📎 Разобрано через ${e.problemAnalysis.tool === 'descartes' ? 'Квадрат Декарта' : '5 Почему'}</div>
+        <div class="diary-entry-block-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg> Разобрано через ${e.problemAnalysis.tool === 'descartes' ? 'Квадрат Декарта' : '5 Почему'}</div>
         <div class="diary-entry-block-text">${e.problemAnalysis.summary || 'Смотри детали в Практиках'}</div>
       </div>
     ` : '';
 
     return `
-      <div class="diary-entry">
+      <div class="diary-entry ${e.mood ? getMoodClass(e.mood) : ''}">
         <div class="diary-entry-header">
           <div>
             <div class="diary-entry-date">${new Date(e.date).toLocaleDateString('ru-RU', {day:'numeric', month:'long', year:'numeric'})}</div>
@@ -911,12 +955,12 @@ function renderDiaryList(){
           ${moodHtml}
         </div>
         ${e.insights ? `<div class="diary-entry-body"><strong>Инсайты:</strong> ${e.insights}</div>` : ''}
-        ${e.problems ? `<div class="diary-entry-problems"><div class="diary-entry-block-title">⚠️ Проблемы</div><div class="diary-entry-block-text">${e.problems}</div></div>` : ''}
-        ${e.gratitude ? `<div class="diary-entry-block"><div class="diary-entry-block-title">🙏 Благодарности</div><div class="diary-entry-block-text">${e.gratitude}</div></div>` : ''}
-        ${e.rewards ? `<div class="diary-entry-block"><div class="diary-entry-block-title">🎁 Награды</div><div class="diary-entry-block-text">${e.rewards}</div></div>` : ''}
+        ${e.problems ? `<div class="diary-entry-problems"><div class="diary-entry-block-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Проблемы</div><div class="diary-entry-block-text">${e.problems}</div></div>` : ''}
+        ${e.gratitude ? `<div class="diary-entry-block"><div class="diary-entry-block-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg> Благодарности</div><div class="diary-entry-block-text">${e.gratitude}</div></div>` : ''}
+        ${e.rewards ? `<div class="diary-entry-block"><div class="diary-entry-block-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg> Награды</div><div class="diary-entry-block-text">${e.rewards}</div></div>` : ''}
         ${analysisHtml}
         <div class="diary-entry-footer">
-          ${e.problems ? `<button class="btn-analysis" onclick="analyzeProblem('${e.id}')">🔍 Разобрать</button>` : ''}
+          ${e.problems ? `<button class="btn-analysis" onclick="analyzeProblem('${e.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> Разобрать</button>` : ''}
           <button class="btn-del" onclick="deleteDiaryEntry('${e.id}')">Удалить</button>
         </div>
       </div>
@@ -978,7 +1022,6 @@ window.analyzeProblem = (entryId) => {
 
 window.openPracticeFromDiary = (practiceId, entryId) => {
   closeModal();
-  // Открываем практику с предзаполненной проблемой
   openPracticeWithProblem(practiceId, entryId);
 };
 
@@ -989,9 +1032,62 @@ function openPracticeWithProblem(practiceId, entryId){
   if(practiceId === 'descartes'){
     openDescartesWithProblem(entry.problems, entryId);
   } else if(practiceId === 'why5'){
+    if(!canView({isFree:false, requiredPlan:'pro'})){ showPaywallModal('diag'); return; }
     openWhy5WithProblem(entry.problems, entryId);
   }
 }
+
+window.showDiarySummary = () => {
+  const period = diarySummaryPeriod;
+  const now = Date.now();
+  const cutoff = period === 'week' ? 7*864e5 : 30*864e5;
+  const entries = S.diary.filter(e => (now - e.date) < cutoff);
+
+  if(entries.length === 0){
+    const m = document.getElementById('modalContent');
+    m.innerHTML = `
+      <div class="modal-handle"></div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <h3>Итог за ${period === 'week' ? 'неделю' : 'месяц'}</h3>
+      <p class="hint" style="margin-top:14px">Нет записей за этот период. Начни вести дневник!</p>
+      <button class="btn" onclick="closeModal()" style="margin-top:16px">Понятно</button>
+    `;
+    document.getElementById('modalOverlay').classList.add('on');
+    return;
+  }
+
+  const avgMood = Math.round(entries.filter(e=>e.mood).reduce((sum,e) => sum + (e.mood||0), 0) / entries.filter(e=>e.mood).length) || 0;
+  const sectCount = {};
+  entries.forEach(e => { if(e.s) sectCount[e.s] = (sectCount[e.s]||0)+1; });
+  const topSect = Object.entries(sectCount).sort((a,b)=>b[1]-a[1])[0];
+  const topSectName = topSect ? SECTORS.find(s=>s.id===topSect[0])?.n : '—';
+  const problemsCount = entries.filter(e=>e.problems).length;
+  const analyzedCount = entries.filter(e=>e.problemAnalysis).length;
+  const gratitudes = entries.filter(e=>e.gratitude).map(e=>e.gratitude).slice(0,5);
+  const rewards = entries.filter(e=>e.rewards).map(e=>e.rewards).slice(0,5);
+
+  const m = document.getElementById('modalContent');
+  m.innerHTML = `
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>Итог за ${period === 'week' ? 'неделю' : 'месяц'}</h3>
+    <div class="diary-summary" style="margin-top:14px">
+      <p><strong>Записей:</strong> ${entries.length}</p>
+      <p><strong>Среднее настроение:</strong> ${avgMood}/10</p>
+      <p><strong>Топ сфера:</strong> ${topSectName} (${topSect?topSect[1]:0} записей)</p>
+      <p><strong>Проблем записано:</strong> ${problemsCount}</p>
+      <p><strong>Разобрано через инструменты:</strong> ${analyzedCount}</p>
+    </div>
+    ${gratitudes.length ? `<div class="diary-summary"><h4>Благодарности</h4><ul>${gratitudes.map(g=>`<li>${g}</li>`).join('')}</ul></div>` : ''}
+    ${rewards.length ? `<div class="diary-summary"><h4>Награды</h4><ul>${rewards.map(r=>`<li>${r}</li>`).join('')}</ul></div>` : ''}
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="btn ghost" onclick="diarySummaryPeriod='week';showDiarySummary()">Неделя</button>
+      <button class="btn ghost" onclick="diarySummaryPeriod='month';showDiarySummary()">Месяц</button>
+    </div>
+    <button class="btn" onclick="closeModal()" style="margin-top:8px">Закрыть</button>
+  `;
+  document.getElementById('modalOverlay').classList.add('on');
+};
 
 // ===== ДЕРЕВО ЦЕЛЕЙ =====
 function renderDayTree(){
@@ -1003,7 +1099,7 @@ function renderDayTree(){
     return;
   }
 
-  let html = '<div class="goal-tree"><h4>🌳 Дерево целей</h4>';
+  let html = '<div class="goal-tree"><h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg> Дерево целей</h4>';
 
   S.goals.forEach(g => {
     const s = SECTORS.find(x => x.id === g.sect);
@@ -1011,6 +1107,7 @@ function renderDayTree(){
     html += `
       <div class="goal-node root">
         <div class="goal-node-head">
+          <div class="goal-node-icon root"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div>
           <div class="goal-node-title">${g.text}</div>
           <div class="goal-node-priority ${g.priority||'medium'}">${g.priority==='high'?'Высокий':g.priority==='low'?'Низкий':'Средний'}</div>
         </div>
@@ -1022,17 +1119,16 @@ function renderDayTree(){
         <div class="goal-node-progress"><div class="goal-node-progress-fill" style="width:${progress}%"></div></div>
     `;
 
-    // Подцели
     if(g.subgoals && g.subgoals.length){
       g.subgoals.forEach(sg => {
         html += `
           <div class="goal-node sub">
             <div class="goal-node-head">
+              <div class="goal-node-icon sub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div>
               <div class="goal-node-title">${sg.text}</div>
             </div>
             <div class="goal-node-progress"><div class="goal-node-progress-fill" style="width:${sg.progress||0}%"></div></div>
         `;
-        // Задачи подцели
         if(sg.tasks && sg.tasks.length){
           sg.tasks.forEach(t => {
             html += `<div class="goal-task ${t.done?'done':''}"><div class="goal-task-check ${t.done?'done':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17l-5-5"/></svg></div><div class="goal-task-text ${t.done?'done':''}">${t.text}</div></div>`;
@@ -1042,7 +1138,6 @@ function renderDayTree(){
       });
     }
 
-    // Корневые задачи
     if(g.tasks && g.tasks.length){
       g.tasks.forEach(t => {
         html += `<div class="goal-task ${t.done?'done':''}"><div class="goal-task-check ${t.done?'done':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17l-5-5"/></svg></div><div class="goal-task-text ${t.done?'done':''}">${t.text}</div></div>`;
@@ -1072,7 +1167,6 @@ function renderDayCalendar(){
   const today = new Date();
   const todayKey = dateKey(today);
 
-  // Собираем дедлайны целей и задач
   const deadlines = {};
   S.goals.forEach(g => {
     if(g.deadline){
@@ -1104,13 +1198,14 @@ function renderDayCalendar(){
     const classes = ['goals-cal-day'];
     if(isToday) classes.push('today');
     if(isFuture) classes.push('future');
-    const dotsHtml = dayDeadlines.slice(0,4).map(dl => `<div class="dot ${dl.priority}"></div>`).join('');
-    daysHtml += `<div class="${classes.join(' ')}" data-day="${dk}" title="${dayDeadlines.map(dl=>dl.text).join(', ')}">${d}${dotsHtml?`<div class="dots">${dotsHtml}</div>`:''}</div>`;
+    const dotsHtml = dayDeadlines.slice(0,3).map(dl => `<div class="dot ${dl.priority}"></div>`).join('');
+    const countHtml = dayDeadlines.length > 3 ? `<div class="dot-count">+${dayDeadlines.length-3}</div>` : '';
+    daysHtml += `<div class="${classes.join(' ')}" data-day="${dk}" title="${dayDeadlines.map(dl=>dl.text).join(', ')}">${d}${dotsHtml?`<div class="dots">${dotsHtml}</div>`:''}${countHtml}</div>`;
   }
 
   container.innerHTML = `
     <div class="goals-calendar">
-      <h4>📅 Календарь целей</h4>
+      <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Календарь целей</h4>
       <div class="goals-cal-head">
         <div class="goals-cal-nav"><button onclick="changeGoalsMonth(-1)">‹</button></div>
         <div class="goals-cal-title">${monthNames[month]} ${year}</div>
@@ -1133,7 +1228,7 @@ window.changeGoalsMonth = (dir) => {
   renderDayCalendar();
 };
 
-// ===== ТРЕКЕР (переехал в День) =====
+// ===== ТРЕКЕР =====
 function getTodayProgress(){ const today = getTodayKey(); const done = S.habits.filter(h => h.completedDates.includes(today)).length; const total = S.habits.length; return { done, total, pct: total ? Math.round(done/total*100) : 0 }; }
 function getWeekGrid(){ const days = []; const dayNames = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб']; for(let i=6;i>=0;i--){ const d = new Date(); d.setDate(d.getDate()-i); days.push({ key: dateKey(d), label: dayNames[d.getDay()], isToday: i === 0 }); } return days; }
 function getPerfectDaysCount(){ let count = 0; for(let i=0;i<30;i++){ const dk = getDayKey(-i); if(S.habits.length > 0 && S.habits.every(h => h.completedDates.includes(dk))) count++; } return count; }
@@ -1170,7 +1265,8 @@ function checkPerfectDay(){
   if(S.habits.length === 0) return;
   const allDone = S.habits.every(h => h.completedDates.includes(today));
   if(!allDone) return;
-  if(S.rewards.some(r => r.perfectDay === today)) return;
+  if(S.rewards && S.rewards.some(r => r.perfectDay === today)) return;
+  if(!S.rewards) S.rewards = [];
   S.rewards.push({ id: 'r' + Date.now(), date: Date.now(), text: 'Идеальный день — все привычки выполнены', perfectDay: today });
 }
 
@@ -1422,15 +1518,15 @@ function openModule(n){
 // ===== ПРАКТИКИ =====
 function renderPractices(){
   const c = document.getElementById('progPractices');
-  const hero = `<div class="tips-hero"><div class="th-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><div><h3>Практики</h3><p>Глубокая работа с собой: анализ решений, поиск корневых причин, работа с потребностями</p></div><button class="help-btn dark" onclick="showOnb('practices')">?</button></div>`;
+  const hero = `<div class="tips-hero"><div class="th-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><div><h3>Практики</h3><p>Глубокая работа с собой: анализ решений, поиск корневых причин, работа с потребностями</p></div><button class="help-btn dark" onclick="showOnb('practices')">?</button></div>`;
 
   const cards = PRACTICES.map(p => {
     const locked = !canView(p);
-    const badge = p.isFree ? 'free' : (p.id === 'why5' ? 'pro' : 'premium');
-    const badgeText = p.isFree ? 'Free' : (p.id === 'why5' ? 'PRO' : 'Premium');
+    const badge = p.isFree ? 'free' : (p.requiredPlan === 'pro' ? 'pro' : 'premium');
+    const badgeText = p.isFree ? 'Free' : (p.requiredPlan === 'pro' ? 'PRO' : 'Premium');
     return `<div class="practice-card ${locked?'locked':''}" onclick="${locked?`showPaywallModal('diag')`:`openPractice('${p.id}')`}">
       <div class="practice-card-head">
-        <div class="practice-card-ic">${p.icon}</div>
+        <div class="practice-card-ic">${p.iconSvg}</div>
         <div style="flex:1">
           <div class="practice-card-title">${p.title}</div>
           <div class="practice-card-desc">${p.desc}</div>
@@ -1614,7 +1710,7 @@ function renderTestHistoryBlock() {
 function renderBurnoutResult(score, level) {
   document.getElementById('guideBody').innerHTML = `
     <div class="test-result">
-      <div class="test-result-icon" style="background:${level.color}22;color:${level.color}">${level.emoji}</div>
+      <div class="test-result-icon" style="background:${level.color}22;color:${level.color}">${iconSvg(level.icon, 40)}</div>
       <div class="test-result-level" style="color:${level.color}">${level.label}</div>
       <div class="test-result-score">${score} из 30 баллов</div>
       <div class="test-result-desc">${level.desc}</div>
@@ -1637,7 +1733,7 @@ function renderHormoneResult(result, totals) {
   const maxPossible = 15;
   document.getElementById('guideBody').innerHTML = `
     <div class="test-result">
-      <div class="test-result-icon" style="background:${result.color}22;color:${result.color}">${result.emoji}</div>
+      <div class="test-result-icon" style="background:${result.color}22;color:${result.color}">${iconSvg(result.icon, 40)}</div>
       <div class="test-result-level" style="color:${result.color}">${result.label}</div>
       <div class="test-result-score">Доминирующий гормон</div>
       <div class="test-result-desc">${result.desc}</div>
@@ -1649,7 +1745,7 @@ function renderHormoneResult(result, totals) {
             const info = HORMONE_RESULTS.find(r => r.hormone === k);
             return `<div style="margin-bottom:6px">
               <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px">
-                <span>${info.emoji} ${info.label}</span>
+                <span>${iconSvg(info.icon, 14)} ${info.label}</span>
                 <span style="color:${info.color};font-weight:600">${v} балл.</span>
               </div>
               <div style="height:6px;background:var(--line);border-radius:99px;overflow:hidden">
@@ -1675,7 +1771,7 @@ function renderHormoneResult(result, totals) {
 function renderResourceResult(score, level) {
   document.getElementById('guideBody').innerHTML = `
     <div class="test-result">
-      <div class="test-result-icon" style="background:${level.color}22;color:${level.color}">${level.emoji}</div>
+      <div class="test-result-icon" style="background:${level.color}22;color:${level.color}">${iconSvg(level.icon, 40)}</div>
       <div class="test-result-level" style="color:${level.color}">${level.label}</div>
       <div class="test-result-score">${score} из 24 баллов</div>
       <div class="test-result-desc">${level.desc}</div>
@@ -1705,15 +1801,15 @@ function showPaywall(feature, title, description) {
   };
   const list = features[feature] || [];
   const isPrem = (feature === 'modules' || feature === 'diary');
-  const phrase = 'Хочу Карту жизни. Тариф ' + (isPrem ? 'Premium' : 'такой-то');
+  const phrase = 'Хочу Карту жизни. Уровень ' + (isPrem ? 'Premium' : 'такой-то');
   return `
     <div class="paywall-card">
       <div class="lock-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
       <h3>${title}</h3>
       <p>${description}</p>
       <ul class="paywall-features">${list.map(f => `<li>${f}</li>`).join('')}</ul>
-      <button class="btn pro" onclick="showUpgradeModal()">Подключить ${isPrem ? 'Premium' : 'тариф'}</button>
-      <button class="btn ghost" onclick="showTariffComparison()" style="margin-top:8px">Тарифы</button>
+      <button class="btn pro" onclick="showUpgradeModal()">Подключить ${isPrem ? 'Premium' : 'уровень'}</button>
+      <button class="btn ghost" onclick="showTariffComparison()" style="margin-top:8px">Уровни доступа</button>
       <p class="paywall-contact">
         Telegram: <a href="https://t.me/romanistkasecret_bot" target="_blank">@romanistkasecret_bot</a><br>
         Почта: <a href="mailto:romanistka.secret@yandex.ru">romanistka.secret@yandex.ru</a><br>
@@ -2178,7 +2274,7 @@ function openDescartesWithProblem(problem, entryId){
       ${blocksHtml}
     </div>
     <div class="modal-actions" style="margin-top:16px">
-      <button class="btn" onclick="saveDescartesToDiary('${entryId}')">💾 Сохранить в дневник</button>
+      <button class="btn" onclick="saveDescartesToDiary('${entryId}')">Сохранить в дневник</button>
       <button class="btn ghost" onclick="transferDescartesToGoal()">Создать цель</button>
     </div>`;
 
@@ -2218,11 +2314,9 @@ window.saveDescartesToDiary = (entryId) => {
 
   if (!topic) { alert('Заполни тему решения'); return; }
 
-  // Сохраняем в toolsResults
   if (!S.toolsResults) S.toolsResults = {};
   S.toolsResults.descartes = result;
 
-  // Обновляем запись дневника
   const entry = S.diary.find(e => e.id === entryId);
   if(entry){
     entry.problemAnalysis = {
@@ -2322,7 +2416,7 @@ function openWhy5WithProblem(problem, entryId){
     <p class="hint" style="margin-bottom:14px">${tool.desc}</p>
     ${fieldsHtml}
     <div class="modal-actions" style="margin-top:16px">
-      <button class="btn" onclick="saveWhy5ToDiary('${entryId}')">💾 Сохранить в дневник</button>
+      <button class="btn" onclick="saveWhy5ToDiary('${entryId}')">Сохранить в дневник</button>
       <button class="btn ghost" onclick="transferWhy5ToGoal()">Создать цель из корня</button>
     </div>`;
 
@@ -2421,9 +2515,16 @@ function openMaslowPractice() {
   let pyramidHtml = tool.levels.map((lv, idx) => {
     const widthPct = 40 + (idx * 8);
     const isSelected = existing.selected === lv.key;
+    const isLocked = !tool.firstLevelFree && idx > 0 && !isPremium();
+    const isFirstLevelFree = tool.firstLevelFree && idx === 0;
+    const isAccessible = isFirstLevelFree || isPremium() || isSelected;
+    
     return `
-      <div class="maslow-level" style="width:${widthPct}%; background:${lv.color}; ${isSelected?'border:3px solid var(--ink);':''}" onclick="selectMaslowLevel('${lv.key}')">
-        <div class="maslow-level-label">${lv.icon} ${lv.label}</div>
+      <div class="maslow-level ${!isAccessible && !isSelected ? 'locked' : ''}" 
+           style="width:${widthPct}%; background:${lv.color}; ${isSelected?'border:3px solid var(--ink);':''}" 
+           onclick="${!isAccessible && !isSelected ? `showPaywallModal('diag')` : `selectMaslowLevel('${lv.key}')`}">
+        <div class="maslow-level-label">${iconSvg(lv.icon, 18)} ${lv.label}</div>
+        ${!isAccessible && !isSelected ? '<div class="lock-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>' : ''}
       </div>`;
   }).reverse().join('');
 
@@ -2435,13 +2536,16 @@ function openMaslowPractice() {
   if (selectedLevel) {
     reflectionHtml = `
       <div class="maslow-reflection">
-        <div class="maslow-reflection-title" style="color:${selectedLevel.color}">${selectedLevel.icon} ${selectedLevel.label}</div>
+        <div class="maslow-reflection-title" style="color:${selectedLevel.color}">${iconSvg(selectedLevel.icon, 20)} ${selectedLevel.label}</div>
         <div class="maslow-reflection-desc">${selectedLevel.desc}</div>
         <div class="maslow-reflection-label">МОЯ РЕФЛЕКСИЯ</div>
         <textarea id="maslow-reflection-text" class="maslow-reflection-textarea" placeholder="Что я думаю об этом уровне в своей жизни?">${reflection}</textarea>
-        <button class="btn" onclick="saveMaslowReflection()" style="margin-top:10px">💾 Сохранить рефлексию</button>
+        <button class="btn" onclick="saveMaslowReflection()" style="margin-top:10px">Сохранить рефлексию</button>
       </div>`;
   }
+
+  const guideMaslow = GUIDES.find(g => g.id === 'g25');
+  const guideBtn = guideMaslow ? `<button class="btn ghost" onclick="closeModal();openGuide('g25')" style="margin-top:8px">Читать подробнее о методике</button>` : '';
 
   m.innerHTML = `
     <div class="modal-handle"></div>
@@ -2452,6 +2556,7 @@ function openMaslowPractice() {
       ${pyramidHtml}
     </div>
     ${reflectionHtml}
+    ${guideBtn}
     <div class="modal-actions" style="margin-top:16px">
       ${selectedLevel ? `<button class="btn ghost" onclick="transferMaslowToGoal()">Создать цель</button>` : ''}
       <button class="btn ghost" onclick="closeModal()">Закрыть</button>
@@ -2461,6 +2566,15 @@ function openMaslowPractice() {
 }
 
 window.selectMaslowLevel = (key) => {
+  const tool = PRACTICES.find(t => t.id === 'maslow');
+  const levelIdx = tool.levels.findIndex(l => l.key === key);
+  const isFirstLevel = levelIdx === 0;
+  
+  if(!isFirstLevel && !isPremium()){
+    showPaywallModal('diag');
+    return;
+  }
+  
   if (!S.toolsResults) S.toolsResults = {};
   if (!S.toolsResults.maslow) S.toolsResults.maslow = { date: Date.now() };
   S.toolsResults.maslow.selected = key;
@@ -2702,7 +2816,7 @@ function renderTips() {
     const locked = !canView(t);
     const catStyle = `background:${c}22;color:${c}`;
     let bodyHtml;
-    if(locked) { bodyHtml = `<div class="tip-lock"><span>Совет доступен в тарифе PRO</span><button onclick="showPaywallModal('base')">Открыть</button></div>`; }
+    if(locked) { bodyHtml = `<div class="tip-lock"><span>Совет доступен в уровне PRO</span><button onclick="showPaywallModal('base')">Открыть</button></div>`; }
     else { bodyHtml = `<div class="tip-text">${t.text}</div><button class="tip-add" onclick="addTipToHabit('${t.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14M5 12h14"/></svg> В привычки</button>`; }
     return `<div class="tip-card ${isOpen?'open':''} ${locked?'locked':''}" data-tip="${t.id}">
       <div class="tip-head" onclick="toggleTip('${t.id}')">
@@ -2748,7 +2862,7 @@ function renderProducts(){
     const priceHtml = p.price ? `<div class="product-price">${p.price}</div>` : '';
     return `
       <div class="product-card">
-        <div class="product-ic">${p.icon}</div>
+        <div class="product-ic">${iconSvg(p.icon, 24)}</div>
         <div class="product-meta">
           <div class="product-type">${p.typeLabel}</div>
           <div class="product-title">${p.title}</div>
@@ -2756,7 +2870,7 @@ function renderProducts(){
           <div class="product-footer">
             ${badgeHtml}
             ${priceHtml}
-            <button class="product-btn" onclick="window.open('${p.link}','_blank')">Открыть →</button>
+            <button class="product-btn" onclick="window.open('${p.link}','_blank')">Открыть <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14L21 3"/></svg></button>
           </div>
         </div>
       </div>
@@ -2805,7 +2919,7 @@ function updatePlanInfo() {
   planInfo.innerHTML = `
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
       <span class="profile-plan-badge ${planClass}">${planName}${isAdmin() ? ' · Админ' : ''}</span>
-      ${userPlan === 'free' && !isAdmin() ? '<button class="btn sm pro" onclick="showTariffComparison()" style="width:auto">Изменить тариф</button>' : ''}
+      ${userPlan === 'free' && !isAdmin() ? '<button class="btn sm pro" onclick="showTariffComparison()" style="width:auto">Изменить уровень</button>' : ''}
       ${userPlan === 'pro' && !isAdmin() ? '<button class="btn sm pro" onclick="showTariffComparison()" style="width:auto">Перейти на Premium</button>' : ''}
     </div>
     <div class="profile-plan-tagline">${taglines[userPlan] || taglines.free}</div>
@@ -2863,7 +2977,7 @@ function renderProfileTariffInfo() {
     const expired = isExpired(planExpiresAt);
     html += `
       <div class="profile-info-row">
-        <span class="profile-info-label">Срок тарифа</span>
+        <span class="profile-info-label">Срок уровня</span>
         <span class="profile-info-value" style="color:${expired ? '#c47a5a' : '#6b7f6b'}">
           ${expired ? 'Истёк' : 'Действует до'}: ${fmtDate(planExpiresAt)}
         </span>
@@ -2871,20 +2985,20 @@ function renderProfileTariffInfo() {
     if (!expired && daysLeft !== null && daysLeft <= 7) {
       const word = plural(daysLeft, ['день', 'дня', 'дней']);
       const msg = daysLeft <= 0
-        ? 'Тариф истекает сегодня. Если не продлить, аккаунт перейдёт на Free.'
-        : `Тариф истекает через ${daysLeft} ${word}. Если не продлить, аккаунт перейдёт на Free.`;
+        ? 'Уровень истекает сегодня. Если не продлить, аккаунт перейдёт на Free.'
+        : `Уровень истекает через ${daysLeft} ${word}. Если не продлить, аккаунт перейдёт на Free.`;
       html += `<div class="profile-warning"><strong>⚠️ ${msg}</strong></div>`;
     }
   } else {
     html += `
       <div class="profile-info-row">
-        <span class="profile-info-label">Срок тарифа</span>
+        <span class="profile-info-label">Срок уровня</span>
         <span class="profile-info-value" style="color:#6b7f6b">Бессрочно</span>
       </div>`;
   }
 
   if (planHistory.length > 0) {
-    html += '<div class="profile-section-title">История тарифов</div><div style="max-height:220px;overflow-y:auto">';
+    html += '<div class="profile-section-title">История уровней</div><div style="max-height:220px;overflow-y:auto">';
     planHistory.slice().reverse().slice(0, 5).forEach(h => {
       const expired = h.expiresAt ? isExpired(h.expiresAt) : false;
       html += `
@@ -3066,8 +3180,6 @@ function startFirebaseListener(){
                   wishes: [],
                   diary: [],
                   dayTasks: {},
-                  summaries: [],
-                  rewards: [],
                   history: {},
                   questProgress: {},
                   guideProgress: {},

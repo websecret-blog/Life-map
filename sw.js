@@ -1,5 +1,5 @@
-// sw.js v5.2
-var CACHE_NAME = 'romanistka-v12';
+// sw.js v5.3
+var CACHE_NAME = 'romanistka-v13';
 
 var ASSETS_TO_CACHE = [
   './',
@@ -52,7 +52,6 @@ self.addEventListener('fetch', function(event) {
     event.respondWith(
       fetch(event.request)
         .then(function(response) {
-          // Клоним ответ и кладём в кэш для офлайна
           var responseClone = response.clone();
           caches.open(CACHE_NAME).then(function(cache) {
             cache.put(event.request, responseClone);
@@ -72,7 +71,6 @@ self.addEventListener('fetch', function(event) {
           return response || fetch(event.request);
         })
         .catch(function() {
-          // Если fetch упал (офлайн) и нет в кэше — вернём index
           if (event.request.destination === 'document') {
             return caches.match('./index.html');
           }

@@ -1,7 +1,7 @@
-// app.js v5.1
+// app.js v5.2
 
 // ===== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ =====
-var KEY = 'space_v51';
+var KEY = 'space_v52';
 var activeFilter = 'all';
 var onbStep = 0;
 var currentOnbKey = 'wheel';
@@ -11,20 +11,23 @@ var userPlan = 'free';
 var saveDebounce = null;
 var appReady = false;
 var wishFilter = 'all';
+var wishMaslowFilter = 'all';
 var wishMapFilter = 'all';
 var calendarMonth = new Date();
 var goalsCalendarMonth = new Date();
 var diaryHandlersAttached = false;
 var productFilter = 'all';
 var diarySummaryPeriod = 'week';
+var calendarFilter = 'all';
+var currentMaslowStep = 0;
 
 var ADMIN_UID = 'Ky8RVPWU6RcnvMN8awqFuWxskvr1';
 function isAdmin() { return userId === ADMIN_UID; }
 
 var PLAN_ACCESS = {
   free:    ['wheel','wmap','tracker','actions','habits','goals','wishes','diag','day','diary','base'],
-  pro:     ['wheel','wmap','tracker','actions','habits','goals','wishes','diag','base','mentor','practices_why5','tools_hard','tools_eisenhower'],
-  premium: ['wheel','wmap','tracker','actions','habits','goals','wishes','diag','base','mentor','modules','program','diary','practices_maslow','practices_why5','tools_hard','tools_eisenhower']
+  pro:     ['wheel','wmap','tracker','actions','habits','goals','wishes','diag','base','mentor','practices_why5','tools_hard','tools_eisenhower','tools_decompose'],
+  premium: ['wheel','wmap','tracker','actions','habits','goals','wishes','diag','base','mentor','modules','program','diary','practices_maslow','practices_why5','tools_hard','tools_eisenhower','tools_decompose']
 };
 
 function hasAccess(feature) {
@@ -39,13 +42,13 @@ function canView(item) {
   return userPlan === 'pro' || userPlan === 'premium';
 }
 function isPremium() { return isAdmin() || userPlan === 'premium'; }
+function isPro() { return isAdmin() || userPlan === 'pro' || userPlan === 'premium'; }
 function canViewPremium(item) {
   if(isAdmin()) return true;
   if(item.isFree) return true;
   return userPlan === 'premium';
 }
 
-// ===== ВСПОМОГАТЕЛЬНЫЕ =====
 function plural(n, forms) {
   const mod10 = n % 10, mod100 = n % 100;
   if (mod10 === 1 && mod100 !== 11) return forms[0];
@@ -122,7 +125,7 @@ function showPlanExpiredToast(oldPlan) {
   setTimeout(() => t.remove(), 5600);
 }
 
-// ===== PAYWALL МОДАЛКИ =====
+// ===== PAYWALL =====
 function showPaywallModal(feature) {
   const titles = { diag:'Диагностика', base:'База знаний', program:'Программы', modules:'Модули', diary:'Дневник рефлексии' };
   const descriptions = {
@@ -229,7 +232,7 @@ function showTariffComparison() {
   document.getElementById('modalOverlay').classList.add('on');
 }
 
-// ===== ДАННЫЕ И СОСТОЯНИЕ =====
+// ===== ДАННЫЕ =====
 var S = fresh(), curTab = 'state', curSub = {state:'wheel',day:'today',plan:'actions',diag:'tests',programs:'quests',base:'guides'};
 
 function fresh(){
@@ -289,16 +292,15 @@ function migrateGoals(){
     if(!g.tasks) g.tasks = [];
     if(!g.createdAt) g.createdAt = Date.now();
     if(!g.sourceTool) g.sourceTool = 'manual';
+    if(!g.toolData) g.toolData = {};
+    g.subgoals.forEach(sg => { if(!sg.tasks) sg.tasks = []; });
   });
 }
-
-// ===== МИГРАЦИЯ СТАРОГО ДНЕВНИКА (v4 → v5.1) =====
 function migrateDiaryV5(){
   if(!S.diary) S.diary = [];
   if(S._diaryMigrated) return;
   let migrated = 0;
   S.diary.forEach(e => {
-    // Старый формат: {date, text, s, reward}
     if(e.text && !e.insights && !e.problems && !e.gratitude && !e.rewards){
       e.insights = e.text;
       delete e.text;
@@ -315,7 +317,6 @@ function migrateDiaryV5(){
     if(!e.id) e.id = 'd' + (e.date || Date.now());
     migrated++;
   });
-  // Удалить мёртвые массивы
   delete S.summaries;
   delete S.rewards;
   S._diaryMigrated = true;
@@ -352,6 +353,7 @@ function showApp(){
   if(!S.testResults) S.testResults = {};
   if(!S.toolsResults) S.toolsResults = {};
   if(!S.dayTasks) S.dayTasks = {};
+  if(!S._treeOpen) S._treeOpen = {};
   updateTabLocks();
   show();
 }
@@ -627,7 +629,10 @@ function renderWishListSection(){
   const container = document.getElementById('wMapList');
   const wishesBySect = {};
   SECTORS.forEach(s => wishesBySect[s.id] = S.wishes.filter(w => w.sect === s.id));
-  const filteredWishes = wishFilter === 'all' ? S.wishes : S.wishes.filter(w => w.sect === wishFilter);
+  let filteredWishes = wishFilter === 'all' ? S.wishes : S.wishes.filter(w => w.sect === wishFilter);
+  if(wishMaslowFilter !== 'all'){
+    filteredWishes = filteredWishes.filter(w => w.maslowLevel === wishMaslowFilter);
+  }
   const sortedWishes = [...filteredWishes].sort((a,b) => {
     if(a.status === 'fulfilled' && b.status !== 'fulfilled') return 1;
     if(a.status !== 'fulfilled' && b.status === 'fulfilled') return -1;
@@ -655,6 +660,11 @@ function renderWishListSection(){
           return `<button class="wish-filter-chip ${wishFilter===s.id?'on':''}" data-sect="${s.id}"><span class="ic">${icon(s.ic)}</span>${s.n} (${count})</button>`;
         }).join('')}
       </div>
+      <h4>Уровни Маслоу</h4>
+      <div class="wish-maslow-filter">
+        <button class="wish-maslow-chip ${wishMaslowFilter==='all'?'on':''}" data-ml="all" style="${wishMaslowFilter==='all'?'background:var(--accent);color:#fff':''}">Все</button>
+        ${MASLOW_LEVELS.map(l => `<button class="wish-maslow-chip ${wishMaslowFilter===l.key?'on':''}" data-ml="${l.key}" style="${wishMaslowFilter===l.key?'background:'+l.color+';color:#fff':''}">${iconSvg(l.icon,12)} ${l.label}</button>`).join('')}
+      </div>
       <h4>Желания</h4>
       ${sortedWishes.length ? sortedWishes.map(w => {
         const s = SECTORS.find(x => x.id === w.sect);
@@ -664,7 +674,7 @@ function renderWishListSection(){
           <div style="flex:1;min-width:0"><div class="w-text ${w.status==='fulfilled'?'fulfilled':''}">${w.text}</div><div class="w-age">${s?s.n:''}${maslowLevel ? ' · '+maslowLevel.label : ''} · ${ageText(w.createdAt)}${w.note ? ' · ' + w.note : ''}</div></div>
           <span class="w-status ${w.status}">${statusLabels[w.status] || w.status}</span>
         </div>`;
-      }).join('') : '<p class="empty">Нет желаний' + (wishFilter !== 'all' ? ' в этой сфере' : '') + '</p>'}
+      }).join('') : '<p class="empty">Нет желаний' + (wishFilter !== 'all' || wishMaslowFilter !== 'all' ? ' с выбранным фильтром' : '') + '</p>'}
       <h4 style="margin-top:16px">Добавить желание</h4>
       <div class="wish-add-row">
         <input id="wishQuickText" placeholder="Чего хочется?">
@@ -673,6 +683,7 @@ function renderWishListSection(){
       </div>
     </div>`;
   container.querySelectorAll('.wish-filter-chip').forEach(btn => { btn.addEventListener('click', () => { wishFilter = btn.dataset.sect; renderWishListSection(); }); });
+  container.querySelectorAll('.wish-maslow-chip').forEach(btn => { btn.addEventListener('click', () => { wishMaslowFilter = btn.dataset.ml; renderWishListSection(); }); });
   container.querySelectorAll('.wish-list-item').forEach(item => { item.addEventListener('click', () => openEditWishModal(item.dataset.wish)); });
   const quickAddBtn = document.getElementById('wishQuickAdd');
   if(quickAddBtn){ quickAddBtn.addEventListener('click', () => {
@@ -794,10 +805,12 @@ function renderDayToday(){
       <div class="day-task-check ${t.done?'done':''}" onclick="toggleDayTask('${t.id}')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17l-5-5"/></svg>
       </div>
-      <div class="day-task-text">${t.text}</div>
-      <div class="day-task-size">${t.size==='big'?'Большая':t.size==='medium'?'Средняя':'Мелкая'}</div>
+      <div class="day-task-text" onclick="openEditDayTask('${t.id}')">${t.text}</div>
+      <button class="day-task-edit" onclick="openEditDayTask('${t.id}')" title="Редактировать">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
     </div>
-  `).join('') : '<div style="padding:20px;text-align:center;color:var(--ink-soft)">Нет задач на сегодня. Используй «Правило 1-3-5» или «Матрицу Эйзенхауэра» в Диагностика → Инструменты.</div>';
+  `).join('') : '<div style="padding:20px;text-align:center;color:var(--ink-soft)">Нет задач. Нажми «+ Добавить» или используй инструменты «Правило 1-3-5» и «Матрица Эйзенхауэра».</div>';
 
   let html = `
     <div class="rhythm-today">
@@ -820,7 +833,13 @@ function renderDayToday(){
     html += `<div class="rhythm-perfect"><div class="rp-icon">${STAR_ICON}</div><div class="rp-text"><div class="rp-title">${perfectDays} идеальных ${perfectDays===1?'день':perfectDays<5?'дня':'дней'} за месяц</div><div class="rp-sub">Когда все привычки выполнены — день считается идеальным</div></div></div>`;
   }
 
-  html += `<div class="day-tasks"><h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> Задачи на сегодня (${dayTasks.length})</h4>${tasksHtml}</div>`;
+  html += `<div class="day-tasks">
+    <div class="day-tasks-head">
+      <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> Задачи на сегодня (${dayTasks.length})</h4>
+      <button class="btn sm" onclick="openAddDayTask()">+ Добавить</button>
+    </div>
+    ${tasksHtml}
+  </div>`;
 
   html += `<div class="rhythm-add"><h4>Добавить привычку</h4><div class="rhythm-add-row"><input id="rhythmHabitText" placeholder="Название привычки"><select id="rhythmHabitSect">${SECTORS.map(s => `<option value="${s.id}">${s.n}</option>`).join('')}</select><button class="btn circle" id="rhythmHabitAdd">+</button></div></div>`;
 
@@ -854,13 +873,139 @@ window.toggleDayTask = (taskId) => {
   if(task){ task.done = !task.done; save(); renderDayToday(); }
 };
 
-// ===== ДНЕВНИК (v5.1) =====
+window.openAddDayTask = () => {
+  const today = getTodayKey();
+  const m = document.getElementById('modalContent');
+  m.innerHTML = `
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>Новая задача на сегодня</h3>
+    <div class="modal-field">
+      <label class="hint">Текст задачи</label>
+      <input id="newTaskText" placeholder="Что нужно сделать?" style="margin-top:6px">
+    </div>
+    <div class="modal-field">
+      <label class="hint">Размер</label>
+      <div class="toggle-group" id="newTaskSize" style="margin-top:6px">
+        <button class="on" data-val="big">Большая</button>
+        <button data-val="medium">Средняя</button>
+        <button data-val="small">Мелкая</button>
+      </div>
+    </div>
+    <div class="modal-field">
+      <label class="hint">Привязать к цели (опционально)</label>
+      <select id="newTaskGoal" style="margin-top:6px">
+        <option value="">— не привязана —</option>
+        ${S.goals.map(g => `<option value="${g.id}">${g.text}</option>`).join('')}
+      </select>
+    </div>
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="btn" onclick="addDayTask()">Добавить</button>
+      <button class="btn ghost" onclick="closeModal()">Отмена</button>
+    </div>`;
+  document.getElementById('modalOverlay').classList.add('on');
+  document.querySelectorAll('#newTaskSize button').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('#newTaskSize button').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+    };
+  });
+};
+
+window.addDayTask = () => {
+  const today = getTodayKey();
+  const text = document.getElementById('newTaskText').value.trim();
+  if(!text){ alert('Введи текст задачи'); return; }
+  const size = document.querySelector('#newTaskSize button.on').dataset.val;
+  const goalId = document.getElementById('newTaskGoal').value || null;
+  if(!S.dayTasks) S.dayTasks = {};
+  if(!S.dayTasks[today]) S.dayTasks[today] = [];
+  S.dayTasks[today].push({
+    id: 'dt' + Date.now(),
+    text: text,
+    size: size,
+    done: false,
+    goalId: goalId,
+    sourceTool: 'manual',
+    createdAt: Date.now()
+  });
+  save();
+  closeModal();
+  renderDayToday();
+};
+
+window.openEditDayTask = (taskId) => {
+  const today = getTodayKey();
+  const task = S.dayTasks && S.dayTasks[today] ? S.dayTasks[today].find(t => t.id === taskId) : null;
+  if(!task) return;
+  const m = document.getElementById('modalContent');
+  m.innerHTML = `
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>Редактировать задачу</h3>
+    <div class="modal-field">
+      <label class="hint">Текст</label>
+      <input id="editTaskText" value="${task.text.replace(/"/g,'&quot;')}" style="margin-top:6px">
+    </div>
+    <div class="modal-field">
+      <label class="hint">Размер</label>
+      <div class="toggle-group" id="editTaskSize" style="margin-top:6px">
+        <button class="${task.size==='big'?'on':''}" data-val="big">Большая</button>
+        <button class="${task.size==='medium'?'on':''}" data-val="medium">Средняя</button>
+        <button class="${task.size==='small'?'on':''}" data-val="small">Мелкая</button>
+      </div>
+    </div>
+    <div class="modal-field">
+      <label class="hint">Привязать к цели</label>
+      <select id="editTaskGoal" style="margin-top:6px">
+        <option value="">— не привязана —</option>
+        ${S.goals.map(g => `<option value="${g.id}" ${task.goalId===g.id?'selected':''}>${g.text}</option>`).join('')}
+      </select>
+    </div>
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="btn" onclick="saveDayTask('${taskId}')">Сохранить</button>
+      <button class="btn ghost" onclick="deleteDayTask('${taskId}')">Удалить</button>
+    </div>`;
+  document.getElementById('modalOverlay').classList.add('on');
+  document.querySelectorAll('#editTaskSize button').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('#editTaskSize button').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+    };
+  });
+};
+
+window.saveDayTask = (taskId) => {
+  const today = getTodayKey();
+  const task = S.dayTasks[today].find(t => t.id === taskId);
+  if(!task) return;
+  const text = document.getElementById('editTaskText').value.trim();
+  if(!text){ alert('Введи текст'); return; }
+  task.text = text;
+  task.size = document.querySelector('#editTaskSize button.on').dataset.val;
+  task.goalId = document.getElementById('editTaskGoal').value || null;
+  save();
+  closeModal();
+  renderDayToday();
+};
+
+window.deleteDayTask = (taskId) => {
+  if(!confirm('Удалить задачу?')) return;
+  const today = getTodayKey();
+  S.dayTasks[today] = S.dayTasks[today].filter(t => t.id !== taskId);
+  save();
+  closeModal();
+  renderDayToday();
+};
+
+// ===== ДНЕВНИК =====
 function renderDayDiary(){
   const container = document.getElementById('dayDiaryContent');
   if(!container) return;
 
   const totalEntries = S.diary.length;
-  const avgMood = totalEntries > 0 ? Math.round(S.diary.filter(e=>e.mood).reduce((sum,e) => sum + (e.mood||0), 0) / S.diary.filter(e=>e.mood).length) : 0;
+  const moods = S.diary.filter(e=>e.mood).map(e=>e.mood);
+  const avgMood = moods.length ? Math.round(moods.reduce((s,m)=>s+m,0)/moods.length) : 0;
   const thisWeek = S.diary.filter(e => (Date.now() - e.date) < 7*864e5).length;
 
   let html = `
@@ -871,7 +1016,7 @@ function renderDayDiary(){
         <div class="diary-stat"><div class="num">${avgMood||'—'}</div><div class="lbl">Среднее настроение</div></div>
         <div class="diary-stat"><div class="num">${thisWeek}</div><div class="lbl">На этой неделе</div></div>
       </div>
-      <button class="btn ghost" onclick="showDiarySummary()" style="margin-top:12px;width:100%">📊 Подвести итог</button>
+      <button class="btn ghost" onclick="showDiarySummary()" style="margin-top:12px;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:6px"><span class="icon-inline">${iconSvg('barChart', 16)}</span> Подвести итог</button>
     </div>
 
     <div class="diary-form">
@@ -961,6 +1106,7 @@ function renderDiaryList(){
         ${analysisHtml}
         <div class="diary-entry-footer">
           ${e.problems ? `<button class="btn-analysis" onclick="analyzeProblem('${e.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> Разобрать</button>` : ''}
+          <button class="btn-edit" onclick="openEditDiaryEntry('${e.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Редактировать</button>
           <button class="btn-del" onclick="deleteDiaryEntry('${e.id}')">Удалить</button>
         </div>
       </div>
@@ -1001,6 +1147,89 @@ window.deleteDiaryEntry = (entryId) => {
   renderDayDiary();
 };
 
+window.openEditDiaryEntry = (entryId) => {
+  const e = S.diary.find(x => x.id === entryId);
+  if(!e) return;
+
+  const m = document.getElementById('modalContent');
+  m.innerHTML = `
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>Редактировать запись</h3>
+    <div class="diary-field" style="margin-top:14px">
+      <label>Инсайты</label>
+      <textarea id="edit-insights" placeholder="Что я поняла сегодня...">${e.insights || ''}</textarea>
+    </div>
+    <div class="diary-field">
+      <label>Проблемы / тревоги</label>
+      <textarea id="edit-problems" placeholder="Что беспокоит...">${e.problems || ''}</textarea>
+    </div>
+    <div class="diary-field">
+      <label>Благодарности</label>
+      <textarea id="edit-gratitude" placeholder="За что я благодарна сегодня...">${e.gratitude || ''}</textarea>
+    </div>
+    <div class="diary-field">
+      <label>Награды себе</label>
+      <textarea id="edit-rewards" placeholder="Чем я себя порадовала...">${e.rewards || ''}</textarea>
+    </div>
+    <div class="diary-field">
+      <label>Настроение</label>
+      <div class="diary-mood" id="edit-mood">
+        ${[1,2,3,4,5,6,7,8,9,10].map(n => `<button class="${getMoodClass(n)} ${e.mood===n?'on':''}" data-mood="${n}" title="${n}/10">${n}</button>`).join('')}
+      </div>
+    </div>
+    <div class="diary-field">
+      <label>Сфера (опционально)</label>
+      <select id="edit-sect">
+        <option value="">—</option>
+        ${SECTORS.map(s => `<option value="${s.id}" ${e.s===s.id?'selected':''}>${s.n}</option>`).join('')}
+      </select>
+    </div>
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="btn" onclick="saveEditDiaryEntry('${e.id}')">Сохранить</button>
+      <button class="btn ghost" onclick="closeModal()">Отмена</button>
+    </div>
+  `;
+  document.getElementById('modalOverlay').classList.add('on');
+
+  m.querySelectorAll('#edit-mood button').forEach(btn => {
+    btn.onclick = () => {
+      m.querySelectorAll('#edit-mood button').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+    };
+  });
+};
+
+window.saveEditDiaryEntry = (entryId) => {
+  const e = S.diary.find(x => x.id === entryId);
+  if(!e) return;
+
+  const insights = document.getElementById('edit-insights').value.trim();
+  const problems = document.getElementById('edit-problems').value.trim();
+  const gratitude = document.getElementById('edit-gratitude').value.trim();
+  const rewards = document.getElementById('edit-rewards').value.trim();
+  const moodBtn = document.querySelector('#edit-mood button.on');
+  const mood = moodBtn ? parseInt(moodBtn.dataset.mood) : null;
+  const s = document.getElementById('edit-sect').value;
+
+  if(!insights && !problems && !gratitude && !rewards){
+    alert('Заполни хотя бы одно поле');
+    return;
+  }
+
+  e.insights = insights;
+  e.problems = problems;
+  e.gratitude = gratitude;
+  e.rewards = rewards;
+  e.mood = mood;
+  e.s = s;
+  e.updatedAt = Date.now();
+
+  save();
+  closeModal();
+  renderDayDiary();
+};
+
 window.analyzeProblem = (entryId) => {
   const entry = S.diary.find(e => e.id === entryId);
   if(!entry || !entry.problems) return;
@@ -1032,7 +1261,7 @@ function openPracticeWithProblem(practiceId, entryId){
   if(practiceId === 'descartes'){
     openDescartesWithProblem(entry.problems, entryId);
   } else if(practiceId === 'why5'){
-    if(!canView({isFree:false, requiredPlan:'pro'})){ showPaywallModal('diag'); return; }
+    if(!isPro()){ showPaywallModal('diag'); return; }
     openWhy5WithProblem(entry.problems, entryId);
   }
 }
@@ -1056,7 +1285,8 @@ window.showDiarySummary = () => {
     return;
   }
 
-  const avgMood = Math.round(entries.filter(e=>e.mood).reduce((sum,e) => sum + (e.mood||0), 0) / entries.filter(e=>e.mood).length) || 0;
+  const moods = entries.filter(e=>e.mood).map(e=>e.mood);
+  const avgMood = moods.length ? Math.round(moods.reduce((s,m)=>s+m,0)/moods.length) : 0;
   const sectCount = {};
   entries.forEach(e => { if(e.s) sectCount[e.s] = (sectCount[e.s]||0)+1; });
   const topSect = Object.entries(sectCount).sort((a,b)=>b[1]-a[1])[0];
@@ -1104,54 +1334,151 @@ function renderDayTree(){
   S.goals.forEach(g => {
     const s = SECTORS.find(x => x.id === g.sect);
     const progress = g.progress || 0;
+    const tasks = g.tasks || [];
+    const subgoals = g.subgoals || [];
+    const isOpen = S._treeOpen && S._treeOpen[g.id];
+
     html += `
       <div class="goal-node root">
         <div class="goal-node-head">
+          <div class="goal-node-toggle ${isOpen?'open':''}" onclick="toggleGoalNode('${g.id}')">${isOpen?'−':'+'}</div>
           <div class="goal-node-icon root"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div>
-          <div class="goal-node-title">${g.text}</div>
+          <div class="goal-node-title" onclick="openEditGoalModal('${g.id}')">${g.text}</div>
           <div class="goal-node-priority ${g.priority||'medium'}">${g.priority==='high'?'Высокий':g.priority==='low'?'Низкий':'Средний'}</div>
+          <button class="goal-node-add" onclick="openAddGoalTask('${g.id}')" title="Добавить задачу">+</button>
         </div>
         <div class="goal-node-meta">
           <span>${s?s.n:''}</span>
           <span>${progress}%</span>
           ${g.deadline ? `<span>до ${g.deadline}</span>` : ''}
+          ${tasks.length ? `<span>${tasks.filter(t=>t.done).length}/${tasks.length} задач</span>` : ''}
         </div>
         <div class="goal-node-progress"><div class="goal-node-progress-fill" style="width:${progress}%"></div></div>
     `;
 
-    if(g.subgoals && g.subgoals.length){
-      g.subgoals.forEach(sg => {
-        html += `
-          <div class="goal-node sub">
-            <div class="goal-node-head">
-              <div class="goal-node-icon sub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div>
-              <div class="goal-node-title">${sg.text}</div>
+    if(isOpen){
+      if(tasks.length){
+        html += '<div class="goal-node-children">';
+        tasks.forEach(t => {
+          html += `
+            <div class="goal-task ${t.done?'done':''}">
+              <div class="goal-task-check ${t.done?'done':''}" onclick="toggleGoalTask('${g.id}','${t.id}')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17l-5-5"/></svg>
+              </div>
+              <div class="goal-task-text" onclick="openEditGoalTask('${g.id}','${t.id}')">${t.text}</div>
+              ${t.deadline ? `<span class="goal-task-deadline">до ${t.deadline}</span>` : ''}
+              <button class="goal-task-edit" onclick="openEditGoalTask('${g.id}','${t.id}')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              </button>
             </div>
-            <div class="goal-node-progress"><div class="goal-node-progress-fill" style="width:${sg.progress||0}%"></div></div>
-        `;
-        if(sg.tasks && sg.tasks.length){
-          sg.tasks.forEach(t => {
-            html += `<div class="goal-task ${t.done?'done':''}"><div class="goal-task-check ${t.done?'done':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17l-5-5"/></svg></div><div class="goal-task-text ${t.done?'done':''}">${t.text}</div></div>`;
-          });
-        }
-        html += `</div>`;
-      });
+          `;
+        });
+        html += '</div>';
+      }
+
+      if(subgoals.length){
+        subgoals.forEach(sg => {
+          const sgOpen = S._treeOpen && S._treeOpen['sg_'+sg.id];
+          html += `
+            <div class="goal-node sub">
+              <div class="goal-node-head">
+                <div class="goal-node-toggle ${sgOpen?'open':''}" onclick="toggleGoalNode('sg_${sg.id}')">${sgOpen?'−':'+'}</div>
+                <div class="goal-node-icon sub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div>
+                <div class="goal-node-title">${sg.text}</div>
+                <button class="goal-node-add" onclick="openAddSubgoalTask('${g.id}','${sg.id}')" title="Добавить задачу">+</button>
+              </div>
+              <div class="goal-node-progress"><div class="goal-node-progress-fill" style="width:${sg.progress||0}%"></div></div>
+          `;
+          if(sgOpen && sg.tasks && sg.tasks.length){
+            html += '<div class="goal-node-children">';
+            sg.tasks.forEach(t => {
+              html += `<div class="goal-task ${t.done?'done':''}">
+                <div class="goal-task-check ${t.done?'done':''}" onclick="toggleSubgoalTask('${g.id}','${sg.id}','${t.id}')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17l-5-5"/></svg>
+                </div>
+                <div class="goal-task-text">${t.text}</div>
+              </div>`;
+            });
+            html += '</div>';
+          }
+          html += '</div>';
+        });
+      }
+
+      if(!tasks.length && !subgoals.length){
+        html += '<div style="padding:12px;text-align:center;color:var(--ink-soft);font-size:var(--font-caption)">Нет задач. Нажми "+" чтобы добавить.</div>';
+      }
     }
 
-    if(g.tasks && g.tasks.length){
-      g.tasks.forEach(t => {
-        html += `<div class="goal-task ${t.done?'done':''}"><div class="goal-task-check ${t.done?'done':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17l-5-5"/></svg></div><div class="goal-task-text ${t.done?'done':''}">${t.text}</div></div>`;
-      });
-    }
-
-    html += `</div>`;
+    html += '</div>';
   });
 
   html += '</div>';
   container.innerHTML = html;
 }
 
-// ===== КАЛЕНДАРЬ ЦЕЛЕЙ =====
+window.toggleGoalNode = (id) => {
+  if(!S._treeOpen) S._treeOpen = {};
+  S._treeOpen[id] = !S._treeOpen[id];
+  save();
+  renderDayTree();
+};
+
+window.toggleSubgoalTask = (goalId, sgId, tId) => {
+  const g = S.goals.find(x => x.id === goalId);
+  if(!g) return;
+  const sg = (g.subgoals||[]).find(x => x.id === sgId);
+  if(!sg) return;
+  const t = (sg.tasks||[]).find(x => x.id === tId);
+  if(!t) return;
+  t.done = !t.done;
+  recalcSubgoalProgress(sg);
+  recalcGoalProgress(goalId);
+  save();
+  renderDayTree();
+};
+
+window.openAddSubgoalTask = (goalId, sgId) => {
+  const m = document.getElementById('modalContent');
+  m.innerHTML = `
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>Новая задача в подцели</h3>
+    <div class="modal-field">
+      <label class="hint">Текст задачи</label>
+      <input id="subgoalTaskText" placeholder="Что нужно сделать?" style="margin-top:6px">
+    </div>
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="btn" onclick="addSubgoalTask('${goalId}','${sgId}')">Добавить</button>
+      <button class="btn ghost" onclick="closeModal()">Отмена</button>
+    </div>`;
+  document.getElementById('modalOverlay').classList.add('on');
+};
+
+window.addSubgoalTask = (goalId, sgId) => {
+  const g = S.goals.find(x => x.id === goalId);
+  if(!g) return;
+  const sg = (g.subgoals||[]).find(x => x.id === sgId);
+  if(!sg) return;
+  const text = document.getElementById('subgoalTaskText').value.trim();
+  if(!text){ alert('Введи текст задачи'); return; }
+  if(!sg.tasks) sg.tasks = [];
+  sg.tasks.push({id:'sgt'+Date.now(), text, done:false});
+  recalcSubgoalProgress(sg);
+  recalcGoalProgress(goalId);
+  save();
+  closeModal();
+  renderDayTree();
+};
+
+function recalcSubgoalProgress(sg){
+  const tasks = sg.tasks || [];
+  if(!tasks.length){ sg.progress = 0; return; }
+  const done = tasks.filter(t => t.done).length;
+  sg.progress = Math.round((done / tasks.length) * 100);
+}
+
+// ===== КАЛЕНДАРЬ =====
 function renderDayCalendar(){
   const container = document.getElementById('dayCalendarContent');
   if(!container) return;
@@ -1167,25 +1494,36 @@ function renderDayCalendar(){
   const today = new Date();
   const todayKey = dateKey(today);
 
-  const deadlines = {};
-  S.goals.forEach(g => {
-    if(g.deadline){
-      if(!deadlines[g.deadline]) deadlines[g.deadline] = [];
-      deadlines[g.deadline].push({type:'goal', text:g.text, priority:g.priority||'medium'});
-    }
-    if(g.tasks) g.tasks.forEach(t => {
-      if(t.deadline){
-        if(!deadlines[t.deadline]) deadlines[t.deadline] = [];
-        deadlines[t.deadline].push({type:'task', text:t.text, priority:'task'});
-      }
+  const byDate = {};
+  const addEntry = (date, type, data) => {
+    if(!byDate[date]) byDate[date] = [];
+    byDate[date].push({type, data});
+  };
+
+  if(calendarFilter === 'all' || calendarFilter === 'goals'){
+    S.goals.forEach(g => {
+      if(g.deadline) addEntry(g.deadline, 'goal', g);
+      (g.tasks||[]).forEach(t => {
+        if(t.deadline) addEntry(t.deadline, 'goal-task', {...t, goalId: g.id, goalText: g.text});
+      });
     });
-  });
-  Object.keys(S.dayTasks||{}).forEach(date => {
-    S.dayTasks[date].forEach(t => {
-      if(!deadlines[date]) deadlines[date] = [];
-      deadlines[date].push({type:'daytask', text:t.text, priority:'task'});
+  }
+  if(calendarFilter === 'all' || calendarFilter === 'daytasks'){
+    Object.keys(S.dayTasks||{}).forEach(date => {
+      S.dayTasks[date].forEach(t => addEntry(date, 'daytask', t));
     });
-  });
+  }
+  if(calendarFilter === 'all' || calendarFilter === 'habits'){
+    S.habits.forEach(h => {
+      (h.completedDates||[]).forEach(dk => addEntry(dk, 'habit', h));
+    });
+  }
+  if(calendarFilter === 'all' || calendarFilter === 'diary'){
+    S.diary.forEach(e => {
+      const dk = dateKey(new Date(e.date));
+      addEntry(dk, 'diary', e);
+    });
+  }
 
   let daysHtml = '';
   for(let i=0;i<startWeekday;i++){ daysHtml += '<div class="goals-cal-day empty"></div>'; }
@@ -1194,18 +1532,34 @@ function renderDayCalendar(){
     const dk = dateKey(date);
     const isToday = dk === todayKey;
     const isFuture = date > today;
-    const dayDeadlines = deadlines[dk] || [];
+    const entries = byDate[dk] || [];
     const classes = ['goals-cal-day'];
     if(isToday) classes.push('today');
     if(isFuture) classes.push('future');
-    const dotsHtml = dayDeadlines.slice(0,3).map(dl => `<div class="dot ${dl.priority}"></div>`).join('');
-    const countHtml = dayDeadlines.length > 3 ? `<div class="dot-count">+${dayDeadlines.length-3}</div>` : '';
-    daysHtml += `<div class="${classes.join(' ')}" data-day="${dk}" title="${dayDeadlines.map(dl=>dl.text).join(', ')}">${d}${dotsHtml?`<div class="dots">${dotsHtml}</div>`:''}${countHtml}</div>`;
+    if(entries.length) classes.push('has-entries');
+
+    const typeColors = {goal:'#c47a5a', 'goal-task':'#b89860', daytask:'#5a6b4f', habit:'#8a9a7b', diary:'#7a6b8a'};
+    const shownTypes = [...new Set(entries.map(e=>e.type))].slice(0,4);
+    const dotsHtml = shownTypes.map(t => `<div class="dot" style="background:${typeColors[t]||'#a89f95'}"></div>`).join('');
+    const countHtml = entries.length > 4 ? `<div class="dot-count">+${entries.length-4}</div>` : '';
+
+    daysHtml += `<div class="${classes.join(' ')}" data-day="${dk}" onclick="openDayEntries('${dk}')">${d}${dotsHtml?`<div class="dots">${dotsHtml}</div>`:''}${countHtml}</div>`;
   }
+
+  const filters = [
+    {key:'all', label:'Все'},
+    {key:'goals', label:'Цели'},
+    {key:'daytasks', label:'Задачи'},
+    {key:'habits', label:'Привычки'},
+    {key:'diary', label:'Дневник'}
+  ];
 
   container.innerHTML = `
     <div class="goals-calendar">
-      <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Календарь целей</h4>
+      <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Календарь</h4>
+      <div class="calendar-filters">
+        ${filters.map(f => `<button class="cal-filter ${calendarFilter===f.key?'on':''}" data-cf="${f.key}">${f.label}</button>`).join('')}
+      </div>
       <div class="goals-cal-head">
         <div class="goals-cal-nav"><button onclick="changeGoalsMonth(-1)">‹</button></div>
         <div class="goals-cal-title">${monthNames[month]} ${year}</div>
@@ -1214,13 +1568,18 @@ function renderDayCalendar(){
       <div class="goals-cal-weekdays"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div></div>
       <div class="goals-cal-days">${daysHtml}</div>
       <div class="goals-cal-legend">
-        <span><span class="cdot" style="background:#c47a5a"></span>Высокий приоритет</span>
-        <span><span class="cdot" style="background:var(--energy-soft)"></span>Средний</span>
-        <span><span class="cdot" style="background:var(--accent)"></span>Низкий</span>
-        <span><span class="cdot" style="background:var(--accent-soft)"></span>Задача дня</span>
+        <span><span class="cdot" style="background:#c47a5a"></span>Цель</span>
+        <span><span class="cdot" style="background:#b89860"></span>Задача цели</span>
+        <span><span class="cdot" style="background:#5a6b4f"></span>Задача дня</span>
+        <span><span class="cdot" style="background:#8a9a7b"></span>Привычка</span>
+        <span><span class="cdot" style="background:#7a6b8a"></span>Дневник</span>
       </div>
     </div>
   `;
+
+  container.querySelectorAll('.cal-filter').forEach(btn => {
+    btn.onclick = () => { calendarFilter = btn.dataset.cf; renderDayCalendar(); };
+  });
 }
 
 window.changeGoalsMonth = (dir) => {
@@ -1228,12 +1587,83 @@ window.changeGoalsMonth = (dir) => {
   renderDayCalendar();
 };
 
+window.openDayEntries = (dk) => {
+  const entries = [];
+  const typeLabels = {goal:'Цель', 'goal-task':'Задача цели', daytask:'Задача дня', habit:'Привычка', diary:'Дневник'};
+  const typeColors = {goal:'#c47a5a', 'goal-task':'#b89860', daytask:'#5a6b4f', habit:'#8a9a7b', diary:'#7a6b8a'};
+
+  S.goals.forEach(g => {
+    if(g.deadline === dk) entries.push({type:'goal', label:`Цель: ${g.text}`, data:g, color:typeColors.goal});
+    (g.tasks||[]).forEach(t => {
+      if(t.deadline === dk) entries.push({type:'goal-task', label:`Задача: ${t.text} (${g.text})`, data:{...t, goalId:g.id}, color:typeColors['goal-task']});
+    });
+  });
+
+  (S.dayTasks[dk]||[]).forEach(t => {
+    entries.push({type:'daytask', label:`Задача: ${t.text}`, data:t, color:typeColors.daytask});
+  });
+
+  S.habits.forEach(h => {
+    if((h.completedDates||[]).includes(dk)){
+      const s = SECTORS.find(x=>x.id===h.sect);
+      entries.push({type:'habit', label:`${h.text}${s?' ('+s.n+')':''}`, data:h, color:typeColors.habit});
+    }
+  });
+
+  S.diary.forEach(e => {
+    if(dateKey(new Date(e.date)) === dk){
+      entries.push({type:'diary', label:`Запись: ${(e.insights||'').slice(0,40)}${(e.insights||'').length>40?'...':''}`, data:e, color:typeColors.diary});
+    }
+  });
+
+  const dateFormatted = new Date(dk+'T00:00:00').toLocaleDateString('ru-RU', {day:'numeric', month:'long', year:'numeric'});
+
+  const m = document.getElementById('modalContent');
+  m.innerHTML = `
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>${dateFormatted}</h3>
+    <p class="hint" style="margin-bottom:14px">${entries.length} ${entries.length===1?'запись':entries.length<5?'записи':'записей'} за этот день</p>
+    ${entries.length ? entries.map((e, i) => `
+      <div class="day-entry-item" style="border-left:3px solid ${e.color};padding:10px 12px;margin-bottom:8px;background:var(--bg);border-radius:0 10px 10px 0">
+        <div style="font-size:var(--font-tiny);color:${e.color};font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">${e.type==='goal'?'Цель':e.type==='goal-task'?'Задача цели':e.type==='daytask'?'Задача дня':e.type==='habit'?'Привычка':'Дневник'}</div>
+        <div style="font-size:var(--font-body-sm);color:var(--ink);margin-bottom:8px">${e.label}</div>
+        <button class="btn sm" onclick="openEntryFromCalendar('${e.type}','${e.data.id||e.data.goalId||''}','${dk}')" style="width:auto;padding:4px 10px;font-size:var(--font-tiny)">Открыть</button>
+      </div>
+    `).join('') : '<div class="card empty"><p>Нет записей за этот день</p></div>'}
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="btn ghost" onclick="closeModal()">Закрыть</button>
+    </div>
+  `;
+  document.getElementById('modalOverlay').classList.add('on');
+};
+
+window.openEntryFromCalendar = (type, id, dk) => {
+  closeModal();
+  if(type === 'diary'){
+    openEditDiaryEntry(id);
+  } else if(type === 'goal-task'){
+    const entry = S.dayTasks[dk]?.find(t => t.id === id);
+    if(entry) openEditDayTask(entry.id);
+    else {
+      S.goals.forEach(g => {
+        const t = (g.tasks||[]).find(x => x.id === id);
+        if(t) openEditGoalTask(g.id, id);
+      });
+    }
+  } else if(type === 'daytask'){
+    openEditDayTask(id);
+  } else if(type === 'goal'){
+    openEditGoalModal(id);
+  } else if(type === 'habit'){
+    openEditHabitModal(id);
+  }
+};
+
 // ===== ТРЕКЕР =====
 function getTodayProgress(){ const today = getTodayKey(); const done = S.habits.filter(h => h.completedDates.includes(today)).length; const total = S.habits.length; return { done, total, pct: total ? Math.round(done/total*100) : 0 }; }
 function getWeekGrid(){ const days = []; const dayNames = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб']; for(let i=6;i>=0;i--){ const d = new Date(); d.setDate(d.getDate()-i); days.push({ key: dateKey(d), label: dayNames[d.getDay()], isToday: i === 0 }); } return days; }
 function getPerfectDaysCount(){ let count = 0; for(let i=0;i<30;i++){ const dk = getDayKey(-i); if(S.habits.length > 0 && S.habits.every(h => h.completedDates.includes(dk))) count++; } return count; }
-function getDayCompletion(dayKey){ if(S.habits.length === 0) return 0; const done = S.habits.filter(h => h.completedDates.includes(dayKey)).length; return Math.round(done / S.habits.length * 100); }
-function getDayColor(pct){ if(pct === 0) return '#e4ddd3'; if(pct < 50) return '#dce3d5'; if(pct < 80) return '#b5c4a8'; if(pct < 100) return '#8a9a7b'; return '#5a6b4f'; }
 
 function toggleHabitToday(habitId){
   const h = S.habits.find(x => x.id === habitId);
@@ -1265,8 +1695,8 @@ function checkPerfectDay(){
   if(S.habits.length === 0) return;
   const allDone = S.habits.every(h => h.completedDates.includes(today));
   if(!allDone) return;
-  if(S.rewards && S.rewards.some(r => r.perfectDay === today)) return;
   if(!S.rewards) S.rewards = [];
+  if(S.rewards.some(r => r.perfectDay === today)) return;
   S.rewards.push({ id: 'r' + Date.now(), date: Date.now(), text: 'Идеальный день — все привычки выполнены', perfectDay: today });
 }
 
@@ -1351,7 +1781,40 @@ function renderGoals(){
   const goalList = document.getElementById('goalList');
   goalList.innerHTML = S.goals.length ? S.goals.map(g=>{
     const s=SECTORS.find(x=>x.id===g.sect);
-    return `<div class="item"><div class="item-head"><div style="width:28px;color:var(--ink-soft)">${icon(s?s.ic:'leaf')}</div><div class="item-grow"><div class="item-text">${g.text}</div><div class="item-meta">${s?s.n:''} · ${g.progress||0}% · до ${g.deadline||'—'}</div></div></div><div class="item-actions"><button class="item-btn" data-edit-goal="${g.id}">Редактировать</button><button class="item-btn" data-del-goal="${g.id}" style="color:#7a6b8a">Удалить</button></div></div>`;
+    const tasks = g.tasks || [];
+    const tasksHtml = tasks.length ? `
+      <div class="goal-tasks">
+        ${tasks.map(t => `
+          <div class="goal-task ${t.done?'done':''}">
+            <div class="goal-task-check ${t.done?'done':''}" onclick="toggleGoalTask('${g.id}','${t.id}')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17l-5-5"/></svg>
+            </div>
+            <div class="goal-task-text" onclick="openEditGoalTask('${g.id}','${t.id}')">${t.text}</div>
+            ${t.deadline ? `<span class="goal-task-deadline">до ${t.deadline}</span>` : ''}
+            <button class="goal-task-edit" onclick="openEditGoalTask('${g.id}','${t.id}')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>
+          </div>
+        `).join('')}
+      </div>
+    ` : '';
+
+    return `<div class="item">
+      <div class="item-head">
+        <div style="width:28px;color:var(--ink-soft)">${icon(s?s.ic:'leaf')}</div>
+        <div class="item-grow">
+          <div class="item-text">${g.text}</div>
+          <div class="item-meta">${s?s.n:''} · ${g.progress||0}% · до ${g.deadline||'—'}${tasks.length ? ` · ${tasks.filter(t=>t.done).length}/${tasks.length} задач` : ''}</div>
+        </div>
+      </div>
+      ${tasksHtml}
+      <div class="item-actions">
+        <button class="item-btn" onclick="openAddSubgoal('${g.id}')">+ Подцель</button>
+        <button class="item-btn" onclick="openAddGoalTask('${g.id}')">+ Задача</button>
+        <button class="item-btn" data-edit-goal="${g.id}">Редактировать</button>
+        <button class="item-btn" data-del-goal="${g.id}" style="color:#7a6b8a">Удалить</button>
+      </div>
+    </div>`;
   }).join('') : '<div class="card empty"><h3>Нет целей</h3><p>Оформите желания в цели</p></div>';
   goalList.onclick = (e) => {
     const editBtn = e.target.closest('[data-edit-goal]');
@@ -1391,6 +1854,182 @@ window.saveEditGoal = (goalId) => {
   save(); closeModal(); renderGoals();
 };
 document.getElementById('addGoalBtn').onclick=()=>{const t=document.getElementById('goalText').value.trim();if(!t)return;S.goals.push({id:'g'+Date.now(),text:t,sect:document.getElementById('goalSect').value,deadline:document.getElementById('goalDeadline').value,criterion:document.getElementById('goalCriterion').value,progress:0,priority:'medium',subgoals:[],tasks:[],createdAt:Date.now(),completedAt:null});document.getElementById('goalText').value='';document.getElementById('goalDeadline').value='';document.getElementById('goalCriterion').value='';save();renderGoals();};
+
+window.openAddSubgoal = (goalId) => {
+  const m = document.getElementById('modalContent');
+  m.innerHTML = `
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>Новая подцель</h3>
+    <div class="modal-field">
+      <label class="hint">Текст подцели</label>
+      <input id="subgoalText" placeholder="Промежуточный результат" style="margin-top:6px">
+    </div>
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="btn" onclick="addSubgoal('${goalId}')">Добавить</button>
+      <button class="btn ghost" onclick="closeModal()">Отмена</button>
+    </div>`;
+  document.getElementById('modalOverlay').classList.add('on');
+};
+
+window.addSubgoal = (goalId) => {
+  const g = S.goals.find(x => x.id === goalId);
+  if(!g) return;
+  const text = document.getElementById('subgoalText').value.trim();
+  if(!text){ alert('Введи текст подцели'); return; }
+  if(!g.subgoals) g.subgoals = [];
+  g.subgoals.push({id:'sg'+Date.now(), text, progress:0, tasks:[]});
+  save();
+  closeModal();
+  renderGoals();
+  renderDayTree();
+};
+
+window.openAddGoalTask = (goalId) => {
+  const m = document.getElementById('modalContent');
+  m.innerHTML = `
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>Новая задача</h3>
+    <div class="modal-field">
+      <label class="hint">Текст задачи</label>
+      <input id="goalTaskText" placeholder="Что нужно сделать?" style="margin-top:6px">
+    </div>
+    <div class="modal-field">
+      <label class="hint">Дедлайн (опционально)</label>
+      <input id="goalTaskDeadline" type="date" style="margin-top:6px">
+    </div>
+    <div class="modal-field">
+      <label class="hint">Приоритет</label>
+      <select id="goalTaskPriority" style="margin-top:6px">
+        <option value="low">Низкий</option>
+        <option value="medium" selected>Средний</option>
+        <option value="high">Высокий</option>
+      </select>
+    </div>
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="btn" onclick="addGoalTask('${goalId}')">Добавить</button>
+      <button class="btn ghost" onclick="closeModal()">Отмена</button>
+    </div>`;
+  document.getElementById('modalOverlay').classList.add('on');
+};
+
+window.addGoalTask = (goalId) => {
+  const g = S.goals.find(x => x.id === goalId);
+  if(!g) return;
+  const text = document.getElementById('goalTaskText').value.trim();
+  if(!text){ alert('Введи текст задачи'); return; }
+  const deadline = document.getElementById('goalTaskDeadline').value;
+  const priority = document.getElementById('goalTaskPriority').value;
+  if(!g.tasks) g.tasks = [];
+  g.tasks.push({
+    id: 'gt' + Date.now(),
+    text: text,
+    done: false,
+    deadline: deadline,
+    priority: priority
+  });
+  recalcGoalProgress(goalId);
+  save();
+  closeModal();
+  renderGoals();
+  renderDayTree();
+};
+
+window.openEditGoalTask = (goalId, taskId) => {
+  const g = S.goals.find(x => x.id === goalId);
+  if(!g) return;
+  const task = (g.tasks || []).find(t => t.id === taskId);
+  if(!task) return;
+  const m = document.getElementById('modalContent');
+  m.innerHTML = `
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>Редактировать задачу</h3>
+    <div class="modal-field">
+      <label class="hint">Текст</label>
+      <input id="editGoalTaskText" value="${task.text.replace(/"/g,'&quot;')}" style="margin-top:6px">
+    </div>
+    <div class="modal-field">
+      <label class="hint">Дедлайн</label>
+      <input id="editGoalTaskDeadline" type="date" value="${task.deadline||''}" style="margin-top:6px">
+    </div>
+    <div class="modal-field">
+      <label class="hint">Приоритет</label>
+      <select id="editGoalTaskPriority" style="margin-top:6px">
+        <option value="low" ${task.priority==='low'?'selected':''}>Низкий</option>
+        <option value="medium" ${task.priority==='medium'?'selected':''}>Средний</option>
+        <option value="high" ${task.priority==='high'?'selected':''}>Высокий</option>
+      </select>
+    </div>
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="btn" onclick="saveGoalTask('${goalId}','${taskId}')">Сохранить</button>
+      <button class="btn ghost" onclick="deleteGoalTask('${goalId}','${taskId}')">Удалить</button>
+    </div>`;
+  document.getElementById('modalOverlay').classList.add('on');
+};
+
+window.saveGoalTask = (goalId, taskId) => {
+  const g = S.goals.find(x => x.id === goalId);
+  if(!g) return;
+  const task = g.tasks.find(t => t.id === taskId);
+  if(!task) return;
+  const text = document.getElementById('editGoalTaskText').value.trim();
+  if(!text){ alert('Введи текст'); return; }
+  task.text = text;
+  task.deadline = document.getElementById('editGoalTaskDeadline').value;
+  task.priority = document.getElementById('editGoalTaskPriority').value;
+  recalcGoalProgress(goalId);
+  save();
+  closeModal();
+  renderGoals();
+  renderDayTree();
+};
+
+window.deleteGoalTask = (goalId, taskId) => {
+  if(!confirm('Удалить задачу?')) return;
+  const g = S.goals.find(x => x.id === goalId);
+  if(!g) return;
+  g.tasks = (g.tasks || []).filter(t => t.id !== taskId);
+  recalcGoalProgress(goalId);
+  save();
+  closeModal();
+  renderGoals();
+  renderDayTree();
+};
+
+window.toggleGoalTask = (goalId, taskId) => {
+  const g = S.goals.find(x => x.id === goalId);
+  if(!g) return;
+  const task = (g.tasks || []).find(t => t.id === taskId);
+  if(!task) return;
+  task.done = !task.done;
+  recalcGoalProgress(goalId);
+  save();
+  renderGoals();
+  renderDayTree();
+};
+
+function recalcGoalProgress(goalId){
+  const g = S.goals.find(x => x.id === goalId);
+  if(!g) return;
+  const tasks = g.tasks || [];
+  const subgoals = g.subgoals || [];
+  let total = 0, count = 0;
+  if(tasks.length){
+    const done = tasks.filter(t => t.done).length;
+    total += (done / tasks.length) * 100;
+    count++;
+  }
+  if(subgoals.length){
+    const avg = subgoals.reduce((sum, sg) => sum + (sg.progress || 0), 0) / subgoals.length;
+    total += avg;
+    count++;
+  }
+  if(count > 0){
+    g.progress = Math.round(total / count);
+  }
+}
 
 function renderWishes(){
   document.getElementById('wishSect').innerHTML=SECTORS.map(s=>`<option value="${s.id}">${s.n}</option>`).join('');
@@ -1475,7 +2114,7 @@ function renderModules() {
   const hero = `<div class="tips-hero"><div class="th-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><div><h3>Модули</h3><p>Большие темы программы наставника. Здесь полные тексты и материалы</p></div><button class="help-btn dark" onclick="showOnb('modules')">?</button></div>`;
   const cards = MODULES.map(m => {
     const locked = !canViewPremium(m);
-    const label = m.n === 0 ? '📚' : m.n;
+    const label = m.isLibrary ? iconSvg('bookOpen', 20) : m.n;
     return `<div class="module-item ${locked?'locked':''}" onclick="${locked?`showPaywallModal('modules')`:`openModule('${m.n}')`}">
       <div class="module-num">${label}</div>
       <div class="module-info"><div class="module-title">${m.t}</div><div class="module-desc">${m.d}</div></div>
@@ -1503,7 +2142,7 @@ function openModule(n){
     </div>` : '';
   document.getElementById('guideBody').innerHTML = `
     <div class="guide-hero">
-      <div class="guide-hero-top"><span class="guide-hero-cat">${m.n === 0 ? 'Материалы' : 'Модуль ' + m.n}</span><span class="guide-hero-time">Тема</span></div>
+      <div class="guide-hero-top"><span class="guide-hero-cat">${m.isLibrary ? 'Материалы' : 'Модуль ' + m.n}</span><span class="guide-hero-time">Тема</span></div>
       <h2>${m.t}</h2>
       <p>${m.d}</p>
     </div>
@@ -1522,8 +2161,8 @@ function renderPractices(){
 
   const cards = PRACTICES.map(p => {
     const locked = !canView(p);
-    const badge = p.isFree ? 'free' : (p.requiredPlan === 'pro' ? 'pro' : 'premium');
-    const badgeText = p.isFree ? 'Free' : (p.requiredPlan === 'pro' ? 'PRO' : 'Premium');
+    const badge = locked ? (p.requiredPlan === 'pro' ? 'pro' : 'premium') : '';
+    const badgeText = locked ? (p.requiredPlan === 'pro' ? 'PRO' : 'Premium') : '';
     return `<div class="practice-card ${locked?'locked':''}" onclick="${locked?`showPaywallModal('diag')`:`openPractice('${p.id}')`}">
       <div class="practice-card-head">
         <div class="practice-card-ic">${p.iconSvg}</div>
@@ -1531,7 +2170,7 @@ function renderPractices(){
           <div class="practice-card-title">${p.title}</div>
           <div class="practice-card-desc">${p.desc}</div>
         </div>
-        <span class="practice-card-badge ${badge}">${badgeText}</span>
+        ${badge ? `<span class="practice-card-badge ${badge}">${badgeText}</span>` : ''}
       </div>
     </div>`;
   }).join('');
@@ -1546,8 +2185,279 @@ function openPractice(practiceId){
 
   if(practiceId === 'descartes') return openDescartes();
   if(practiceId === 'why5') return openWhy5();
-  if(practiceId === 'maslow') return openMaslowPractice();
+  if(practiceId === 'maslow') return openMaslowQuest();
 }
+
+// ===== ПРАКТИКА: КВЕСТ «ПУТЬ ВВЕРХ» =====
+function openMaslowQuest(){
+  document.getElementById('guideTopTitle').textContent = 'Путь вверх';
+  const questId = 'maslow-quest';
+  if(!S.questProgress[questId]) S.questProgress[questId] = { startedAt: Date.now(), levels: {} };
+  const qp = S.questProgress[questId];
+
+  // Считаем прогресс
+  const totalLevels = MASLOW_LEVELS.length;
+  const completedLevels = MASLOW_LEVELS.filter(lv => qp.levels[lv.key] && qp.levels[lv.key].completed).length;
+  const progressPct = Math.round((completedLevels / totalLevels) * 100);
+
+  let html = `
+    <div class="maslow-quest-header">
+      <h2>Путь вверх</h2>
+      <p>7 уровней потребностей: от тела к духу. Пройди по каждому уровню — заполни желания, ожидания и действия.</p>
+    </div>
+    <div class="maslow-quest-progress">
+      <div class="maslow-quest-progress-head">
+        <div class="maslow-quest-progress-label">Прогресс</div>
+        <div class="maslow-quest-progress-pct">${completedLevels} / ${totalLevels} · ${progressPct}%</div>
+      </div>
+      <div class="maslow-quest-progress-bar"><div class="maslow-quest-progress-fill" style="width:${progressPct}%"></div></div>
+    </div>
+  `;
+
+  MASLOW_LEVELS.forEach((lv, idx) => {
+    const levelData = qp.levels[lv.key] || {};
+    const isCompleted = levelData.completed;
+    const isFirstLevel = idx === 0;
+    const isAccessible = isFirstLevel || isPremium() || isCompleted;
+    const isCurrent = !isCompleted && isAccessible && (idx === 0 || qp.levels[MASLOW_LEVELS[idx-1].key]?.completed);
+
+    html += `
+      <div class="maslow-quest-level ${isCurrent?'current':''} ${isCompleted?'completed':''} ${!isAccessible?'locked-level':''}" 
+           onclick="${!isAccessible ? `showPaywallModal('diag')` : `renderMaslowQuestStep(${idx})`}">
+        <div class="maslow-quest-level-head">
+          <div class="maslow-quest-level-num" style="background:${lv.color}">${idx+1}</div>
+          <div class="maslow-quest-level-title">${lv.label}</div>
+          ${isCompleted ? '<span style="color:var(--accent-soft);font-size:18px">✓</span>' : ''}
+          ${!isAccessible ? '<span style="color:var(--ink-light);font-size:18px">🔒</span>' : ''}
+        </div>
+        <div class="maslow-quest-level-desc">${lv.desc}</div>
+      </div>
+    `;
+  });
+
+  if(completedLevels === totalLevels){
+    html += renderMaslowDiagnosis();
+  }
+
+  html += `
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="btn ghost" onclick="closeGuide()">Закрыть</button>
+    </div>
+  `;
+
+  document.getElementById('guideBody').innerHTML = html;
+  document.getElementById('guideOverlay').classList.add('on');
+  document.getElementById('guideOverlay').scrollTop = 0;
+}
+
+window.renderMaslowQuestStep = (levelIdx) => {
+  currentMaslowStep = levelIdx;
+  const lv = MASLOW_LEVELS[levelIdx];
+  const questId = 'maslow-quest';
+  const qp = S.questProgress[questId] || { levels: {} };
+  const levelData = qp.levels[lv.key] || {};
+
+  const html = `
+    <div class="guide-hero" style="background:linear-gradient(135deg,${lv.color},${lv.color}dd)">
+      <div class="guide-hero-top">
+        <span class="guide-hero-cat">Уровень ${levelIdx+1} из ${MASLOW_LEVELS.length}</span>
+        <span class="guide-hero-time">${iconSvg(lv.icon, 14)} ${lv.label}</span>
+      </div>
+      <h2>${lv.label}</h2>
+      <p>${lv.desc}</p>
+    </div>
+
+    <div class="guide-section-title">Шаг 1. Чего я хочу на этом уровне?</div>
+    <p class="hint" style="margin:-6px 0 12px">${lv.wantPrompt}</p>
+    <div class="card" style="margin-bottom:14px">
+      <textarea id="mq-want" placeholder="Запиши 1-3 желания..." style="min-height:80px">${levelData.want || ''}</textarea>
+      <button class="btn sm" onclick="addMaslowWish(${levelIdx})" style="margin-top:8px;width:auto">+ Добавить как желание</button>
+    </div>
+
+    <div class="guide-section-title">Шаг 2. Чего я жду от других?</div>
+    <p class="hint" style="margin:-6px 0 12px">${lv.expectPrompt}</p>
+    <div class="card" style="margin-bottom:14px">
+      <textarea id="mq-expect" placeholder="Чего я жду от других / мира на этом уровне?" style="min-height:80px">${levelData.expect || ''}</textarea>
+    </div>
+
+    <div class="guide-section-title">Шаг 3. Как я дам это себе сама?</div>
+    <p class="hint" style="margin:-6px 0 12px">${lv.givePrompt}</p>
+    <div class="card" style="margin-bottom:14px">
+      <textarea id="mq-give" placeholder="Как я могу дать это себе сама?" style="min-height:80px">${levelData.give || ''}</textarea>
+    </div>
+
+    <div class="guide-section-title">Самооценка уровня</div>
+    <p class="hint" style="margin:-6px 0 12px">${lv.scaleQuestion}</p>
+    <div class="card" style="margin-bottom:14px">
+      <div class="maslow-quest-scale">
+        ${[1,2,3,4,5,6,7,8,9,10].map(n => `<button class="${getMoodClass(n)} ${levelData.scale===n?'on':''}" data-scale="${n}" onclick="selectMaslowScale(${n})">${n}</button>`).join('')}
+      </div>
+    </div>
+
+    <div class="guide-section-title">Рефлексия перехода</div>
+    <p class="hint" style="margin:-6px 0 12px">Что ты поняла о себе на этом уровне?</p>
+    <div class="card" style="margin-bottom:14px">
+      <textarea id="mq-reflection" placeholder="Моя рефлексия..." style="min-height:80px">${levelData.reflection || ''}</textarea>
+    </div>
+
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="btn ghost" onclick="closeGuide()">← Назад к пирамиде</button>
+      <button class="btn" onclick="saveMaslowQuestStep(${levelIdx})">${levelIdx < MASLOW_LEVELS.length - 1 ? 'Сохранить и дальше ↑' : 'Завершить квест'}</button>
+    </div>
+  `;
+
+  document.getElementById('guideBody').innerHTML = html;
+  document.getElementById('guideOverlay').scrollTop = 0;
+};
+
+window.selectMaslowScale = (n) => {
+  document.querySelectorAll('.maslow-quest-scale button').forEach(b => b.classList.remove('on'));
+  document.querySelector(`.maslow-quest-scale button[data-scale="${n}"]`).classList.add('on');
+};
+
+window.addMaslowWish = (levelIdx) => {
+  const lv = MASLOW_LEVELS[levelIdx];
+  const text = document.getElementById('mq-want').value.trim().split('\n')[0];
+  if(!text){ alert('Сначала запиши желание'); return; }
+  S.wishes.push({
+    id: 'w' + Date.now(),
+    text: text,
+    sect: 'grow',
+    status: 'active',
+    createdAt: Date.now(),
+    note: '',
+    maslowLevel: lv.key
+  });
+  save();
+  alert('Желание добавлено в План → Желания с уровнем «' + lv.label + '»');
+};
+
+window.saveMaslowQuestStep = (levelIdx) => {
+  const lv = MASLOW_LEVELS[levelIdx];
+  const questId = 'maslow-quest';
+  if(!S.questProgress[questId]) S.questProgress[questId] = { startedAt: Date.now(), levels: {} };
+  const qp = S.questProgress[questId];
+
+  const want = document.getElementById('mq-want').value.trim();
+  const expect = document.getElementById('mq-expect').value.trim();
+  const give = document.getElementById('mq-give').value.trim();
+  const scaleBtn = document.querySelector('.maslow-quest-scale button.on');
+  const scale = scaleBtn ? parseInt(scaleBtn.dataset.scale) : null;
+  const reflection = document.getElementById('mq-reflection').value.trim();
+
+  if(!want || !expect || !give){
+    if(!confirm('Не все шаги заполнены. Сохранить как есть?')) return;
+  }
+
+  qp.levels[lv.key] = {
+    completed: true,
+    completedAt: Date.now(),
+    want, expect, give, scale, reflection
+  };
+
+  // Создаём запись в дневнике
+  S.diary.push({
+    id: 'd' + Date.now(),
+    date: Date.now(),
+    insights: `Уровень Маслоу «${lv.label}»:\nХочу: ${want}\nЖду от других: ${expect}\nДаю себе: ${give}`,
+    problems: '',
+    gratitude: '',
+    rewards: '',
+    mood: scale,
+    s: 'grow',
+    problemAnalysis: null,
+    createdAt: Date.now(),
+    sourceTool: 'maslow-quest',
+    sourceData: { level: lv.key, levelLabel: lv.label }
+  });
+
+  save();
+
+  if(levelIdx < MASLOW_LEVELS.length - 1){
+    renderMaslowQuestStep(levelIdx + 1);
+  } else {
+    openMaslowQuest();
+  }
+};
+
+function renderMaslowDiagnosis(){
+  const questId = 'maslow-quest';
+  const qp = S.questProgress[questId] || { levels: {} };
+
+  const empty = MASLOW_LEVELS.filter(lv => !qp.levels[lv.key]);
+  const stuck = MASLOW_LEVELS.filter(lv => {
+    const d = qp.levels[lv.key];
+    return d && d.scale && d.scale <= 4;
+  });
+  const strong = MASLOW_LEVELS.filter(lv => {
+    const d = qp.levels[lv.key];
+    return d && d.scale && d.scale >= 7;
+  });
+
+  let html = `<div class="maslow-quest-diagnosis">
+    <h4>📊 Диагноз</h4>`;
+
+  MASLOW_LEVELS.forEach(lv => {
+    const d = qp.levels[lv.key];
+    const scale = d ? d.scale : 0;
+    const color = getMoodColor(scale);
+    html += `
+      <div class="maslow-quest-diagnosis-row">
+        <div class="maslow-quest-diagnosis-dot" style="background:${lv.color}"></div>
+        <div class="maslow-quest-diagnosis-label">${lv.label}</div>
+        <div class="maslow-quest-diagnosis-bar"><div class="maslow-quest-diagnosis-fill" style="width:${scale*10}%;background:${color}"></div></div>
+        <div class="maslow-quest-diagnosis-pct">${scale?scale+'/10':'—'}</div>
+      </div>
+    `;
+  });
+
+  if(strong.length){
+    html += `<p style="margin-top:12px;font-size:var(--font-body-sm);color:var(--accent-soft)"><strong>Сила:</strong> ${strong.map(l=>l.label).join(', ')}</p>`;
+  }
+  if(stuck.length){
+    html += `<p style="font-size:var(--font-body-sm);color:#c47a5a"><strong>Зона роста:</strong> ${stuck.map(l=>l.label).join(', ')}</p>`;
+  }
+  if(empty.length){
+    html += `<p style="font-size:var(--font-body-sm);color:#7a6b8a"><strong>Не проработано:</strong> ${empty.map(l=>l.label).join(', ')}</p>`;
+  }
+
+  const recommendation = stuck.length ? stuck[0] : (empty.length ? empty[0] : null);
+  if(recommendation){
+    html += `<p style="margin-top:12px;font-size:var(--font-body-sm);color:var(--ink)"><strong>🎯 Рекомендация:</strong> Начни с уровня «${recommendation.label}» — ${recommendation.desc.toLowerCase()}.</p>`;
+    html += `<button class="btn" onclick="createGoalFromMaslowRecommendation('${recommendation.key}')" style="margin-top:10px">Создать цель из рекомендации</button>`;
+  }
+
+  html += `</div>`;
+  return html;
+}
+
+window.createGoalFromMaslowRecommendation = (levelKey) => {
+  const lv = MASLOW_LEVELS.find(l => l.key === levelKey);
+  if(!lv) return;
+  const questId = 'maslow-quest';
+  const levelData = S.questProgress[questId]?.levels[levelKey];
+  const give = levelData?.give || `Проработать уровень «${lv.label}»`;
+  S.goals.push({
+    id: 'g' + Date.now(),
+    text: give,
+    sect: 'grow',
+    deadline: '',
+    criterion: '',
+    progress: 0,
+    priority: 'high',
+    sourceTool: 'maslow-quest',
+    sourceNote: `Уровень: ${lv.label} — ${lv.desc}`,
+    subgoals: [],
+    tasks: [],
+    createdAt: Date.now(),
+    completedAt: null
+  });
+  save();
+  alert('Цель добавлена в раздел «План → Цели»');
+  closeGuide();
+  go('plan');
+  document.querySelector('[data-s=goals]').click();
+};
 
 // ===== ДИАГНОСТИКА =====
 function renderDiag() {
@@ -1821,7 +2731,7 @@ function showPaywall(feature, title, description) {
 // ===== ИНСТРУМЕНТЫ =====
 function renderTools() {
   const c = document.getElementById('diagTools');
-  const hero = `<div class="tips-hero"><div class="th-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><div><h3>Инструменты</h3><p>4 техники постановки целей</p></div><button class="help-btn dark" onclick="showOnb('tools')">?</button></div>`;
+  const hero = `<div class="tips-hero"><div class="th-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><div><h3>Инструменты</h3><p>5 техник постановки целей</p></div><button class="help-btn dark" onclick="showOnb('tools')">?</button></div>`;
 
   const r = S.toolsResults || {};
   const fmtD = d => new Date(d).toLocaleDateString('ru-RU');
@@ -1845,6 +2755,11 @@ function renderTools() {
   if (r.rule135) {
     const big = r.rule135.big_0 || '';
     rule135Res = `<div style="font-size:var(--font-caption);color:var(--ink-soft);margin-top:6px">Главная: <b>${big.slice(0,40)}${big.length>=40?'…':''}</b> · ${fmtD(r.rule135.date)}</div>`;
+  }
+  let decomposeRes = '';
+  if (r.decompose) {
+    const goal = r.decompose.goal || '';
+    decomposeRes = `<div style="font-size:var(--font-caption);color:var(--ink-soft);margin-top:6px">Цель: <b>${goal.slice(0,40)}${goal.length>=40?'…':''}</b> · ${fmtD(r.decompose.date)}</div>`;
   }
 
   const locked = !canView({isFree:false});
@@ -1883,8 +2798,107 @@ function renderTools() {
         <div class="test-desc">1 большая задача + 3 средних + 5 мелких на день</div>
         ${rule135Res}
       </div>
+    </div>
+    <div class="test-card ${locked?'locked':''}" onclick="${locked?`showPaywallModal('diag')`:`openTool('decompose')`}">
+      <div class="test-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></div>
+      <div class="test-meta">
+        <div class="test-title">Декомпозиция цели</div>
+        <div class="test-desc">Разбей большую цель на подцели и задачи</div>
+        ${decomposeRes}
+      </div>
+      ${locked ? '<span class="test-badge pro">PRO</span>' : ''}
     </div>`;
 }
+
+// ===== ПРИВЯЗКА ИНСТРУМЕНТОВ К ЗАПИСЯМ =====
+function getGoalsForSelect(){
+  return S.goals.map(g => ({id:g.id, text:g.text}));
+}
+function getProblemsForSelect(){
+  return S.diary.filter(e => e.problems && e.problems.trim()).map(e => ({id:e.id, text:e.problems}));
+}
+function getDayTasksForSelect(){
+  const today = getTodayKey();
+  return (S.dayTasks[today]||[]).map(t => ({id:t.id, text:t.text, done:t.done}));
+}
+
+function buildSourceSelect(toolId, kind, selectedId, onchange){
+  const opts = kind==='goal' ? getGoalsForSelect() : kind==='problem' ? getProblemsForSelect() : getDayTasksForSelect();
+  const label = kind==='goal' ? 'цели' : kind==='problem' ? 'проблемы из дневника' : 'задачи дня';
+  let html = `<div class="tool-source">
+    <label class="hint">Источник</label>
+    <select id="tool-source-${toolId}" onchange="${onchange}">
+      <option value="">— Новая ${kind==='goal'?'цель':kind==='problem'?'проблема':'задача'} —</option>
+      ${opts.map(o => `<option value="${o.id}" ${o.id===selectedId?'selected':''}>${o.text.slice(0,50)}${o.text.length>50?'…':''}</option>`).join('')}
+    </select>
+    <div class="hint" style="margin-top:4px">Выбери существующую ${label}, чтобы обработать её этим инструментом</div>
+  </div>`;
+  return html;
+}
+
+function applyToolToLinked(toolId, result){
+  if(result.linkedType === 'goal' && result.linkedId){
+    const g = S.goals.find(x => x.id === result.linkedId);
+    if(g){
+      if(!g.toolData) g.toolData = {};
+      g.toolData[toolId] = result;
+      if(toolId === 'hard' && result.H) g.text = result.H;
+      if(toolId === 'smart' && result.S) g.text = result.S;
+      if(toolId === 'descartes' && result.topic) g.text = result.topic;
+      if(toolId === 'why5' && result.why5) g.text = 'Решить: ' + result.why5;
+      if(result.M) g.criterion = result.M;
+      if(result.T) g.deadline = result.T;
+      g.sourceTool = toolId;
+      recalcGoalProgress(g.id);
+      return true;
+    }
+  }
+  if(result.linkedType === 'problem' && result.linkedId){
+    const e = S.diary.find(x => x.id === result.linkedId);
+    if(e){
+      e.problemAnalysis = {
+        tool: toolId,
+        result: result,
+        summary: toolId === 'descartes'
+          ? `Тема: ${result.topic||'—'}. Плюсы: ${result.Q1||'—'}. Минусы бездействия: ${result.Q2||'—'}. Потери: ${result.Q3||'—'}. Сохранится: ${result.Q4||'—'}.`
+          : `Проблема: ${result.problem||'—'}. Корень: ${result.why5||'—'}.`
+      };
+      return true;
+    }
+  }
+  return false;
+}
+
+window.selectToolSource = (toolId, kind, id) => {
+  if(!id){
+    const tool = TOOLS.find(t=>t.id===toolId) || PRACTICES.find(t=>t.id===toolId);
+    if(tool && tool.fields){
+      tool.fields.forEach(f => { const el = document.getElementById('tool-'+f.key); if(el) el.value=''; });
+    }
+    if(toolId==='descartes'){ const t=document.getElementById('tool-topic'); if(t) t.value=''; }
+    if(toolId==='hard') updateHardCharge();
+    return;
+  }
+  let data = null;
+  if(kind==='goal'){
+    const g = S.goals.find(x=>x.id===id);
+    if(g && g.toolData && g.toolData[toolId]) data = g.toolData[toolId];
+    else if(g) data = {H:g.text, R:g.criterion, T:g.deadline, linkedId:id, linkedType:'goal'};
+  } else if(kind==='problem'){
+    const e = S.diary.find(x=>x.id===id);
+    if(e && e.problemAnalysis && e.problemAnalysis.tool===toolId) data = e.problemAnalysis.result;
+    else if(e) data = {problem:e.problems, linkedId:id, linkedType:'problem'};
+  }
+  if(!data) return;
+  const tool = TOOLS.find(t=>t.id===toolId) || PRACTICES.find(t=>t.id===toolId);
+  if(tool && tool.fields){
+    tool.fields.forEach(f => { const el=document.getElementById('tool-'+f.key); if(el && data[f.key]!==undefined) el.value=data[f.key]; });
+  }
+  if(toolId==='descartes'){ const t=document.getElementById('tool-topic'); if(t && data.topic) t.value=data.topic; }
+  if(toolId==='hard') updateHardCharge();
+  const btn = document.getElementById(toolId+'-save-btn') || document.querySelector('.modal-actions .btn');
+  if(btn) btn.textContent = kind==='goal' ? 'Обновить цель' : 'Сохранить в запись';
+};
 
 function openTool(toolId) {
   const tool = TOOLS.find(t => t.id === toolId);
@@ -1895,6 +2909,7 @@ function openTool(toolId) {
   if (toolId === 'hard') return openHard();
   if (toolId === 'eisenhower') return openEisenhower();
   if (toolId === 'rule135') return openRule135();
+  if (toolId === 'decompose') return openDecompose();
 }
 
 function openSmart() {
@@ -1917,9 +2932,10 @@ function openSmart() {
     <button class="modal-close" onclick="closeModal()">✕</button>
     <h3>${tool.title}</h3>
     <p class="hint" style="margin-bottom:14px">${tool.desc}</p>
+    ${buildSourceSelect('smart','goal', existing.linkedId || '', "selectToolSource('smart','goal',this.value)")}
     ${fieldsHtml}
     <div class="modal-actions" style="margin-top:16px">
-      <button class="btn" onclick="saveTool('smart')">Сохранить</button>
+      <button class="btn" id="smart-save-btn" onclick="saveTool('smart')">Сохранить</button>
       <button class="btn ghost" onclick="transferSmartToGoal()">Перенести в цели</button>
     </div>`;
 
@@ -1958,6 +2974,7 @@ function openHard() {
     <button class="modal-close" onclick="closeModal()">✕</button>
     <h3>${tool.title}</h3>
     <p class="hint" style="margin-bottom:14px">${tool.desc}</p>
+    ${buildSourceSelect('hard','goal', existing.linkedId || '', "selectToolSource('hard','goal',this.value)")}
     <div class="hard-charge-wrap">
       <svg class="hard-charge-svg" width="140" height="140" viewBox="0 0 140 140">
         <circle cx="70" cy="70" r="54" fill="none" stroke="#e4ddd3" stroke-width="8"/>
@@ -1971,7 +2988,7 @@ function openHard() {
     <div class="hard-charge-title">Заряженность цели</div>
     ${fieldsHtml}
     <div class="modal-actions" style="margin-top:16px">
-      <button class="btn" onclick="saveTool('hard')">Сохранить</button>
+      <button class="btn" id="hard-save-btn" onclick="saveTool('hard')">Сохранить</button>
       <button class="btn ghost" onclick="transferHardToGoal()">Создать цель</button>
     </div>`;
 
@@ -2009,6 +3026,7 @@ function openEisenhower() {
   const context = existing.context || '';
   const today = new Date().toISOString().split('T')[0];
   const dateVal = existing.saveDate || today;
+  const dayTasks = getDayTasksForSelect();
 
   let quadsHtml = tool.quadrants.map(q => {
     const val = existing[q.key] || '';
@@ -2019,10 +3037,17 @@ function openEisenhower() {
       gray: {bg:'#f0f0f0', border:'#a89f95', text:'#7a7068'}
     };
     const c = colorMap[q.color];
+    let pickHtml = '';
+    if((q.key==='do'||q.key==='plan') && dayTasks.length){
+      pickHtml = `<div class="eq-pick"><div class="eq-pick-label">Выбрать из задач дня:</div>
+        ${dayTasks.map(t => `<label class="eq-pick-item"><input type="checkbox" data-eq="${q.key}" value="${t.text.replace(/"/g,'&quot;')}" ${val.split('\n').includes(t.text)?'checked':''}> ${t.text}</label>`).join('')}
+      </div>`;
+    }
     return `
       <div class="eisenhower-quad" style="background:${c.bg}; border-color:${c.border}">
         <div class="eisenhower-quad-label" style="color:${c.text}">${q.label}</div>
         <div class="eisenhower-quad-sublabel">${q.sublabel}</div>
+        ${pickHtml}
         <textarea id="quad-${q.key}" class="eisenhower-quad-textarea" placeholder="Задача (каждая с новой строки)...">${val}</textarea>
       </div>`;
   }).join('');
@@ -2049,6 +3074,17 @@ function openEisenhower() {
     </div>`;
 
   document.getElementById('modalOverlay').classList.add('on');
+  m.querySelectorAll('input[data-eq]').forEach(cb => {
+    cb.onchange = () => {
+      const key = cb.dataset.eq;
+      const ta = document.getElementById('quad-'+key);
+      const lines = ta.value.split('\n').map(x=>x.trim()).filter(Boolean);
+      const idx = lines.indexOf(cb.value);
+      if(cb.checked && idx<0) lines.push(cb.value);
+      if(!cb.checked && idx>=0) lines.splice(idx,1);
+      ta.value = lines.join('\n');
+    };
+  });
 }
 
 window.saveEisenhower = () => {
@@ -2198,7 +3234,132 @@ window.saveRule135 = () => {
   renderTools();
 };
 
-// ===== ПРАКТИКИ: ДЕКАРТ, 5 ПОЧЕМУ, МАСЛОУ =====
+// ===== ДЕКОМПОЗИЦИЯ =====
+var decomposeState = { goal: '', subgoals: [] };
+
+function openDecompose() {
+  const existing = (S.toolsResults && S.toolsResults.decompose) || {};
+  decomposeState = {
+    goal: existing.goal || '',
+    subgoals: existing.subgoals ? JSON.parse(JSON.stringify(existing.subgoals)) : []
+  };
+  renderDecompose();
+}
+
+function renderDecompose() {
+  const m = document.getElementById('modalContent');
+  const s = decomposeState;
+
+  let subgoalsHtml = s.subgoals.map((sg, idx) => `
+    <div class="decompose-subgoal">
+      <div class="decompose-subgoal-head">
+        <div class="decompose-subgoal-num">${idx+1}</div>
+        <input class="decompose-subgoal-input" value="${sg.text.replace(/"/g,'&quot;')}" placeholder="Подцель ${idx+1}..." onchange="updateDecomposeSubgoal(${idx}, this.value)">
+        <button class="decompose-subgoal-remove" onclick="removeDecomposeSubgoal(${idx})">✕</button>
+      </div>
+      <div class="decompose-subgoal-tasks">
+        ${(sg.tasks||[]).map((t, tidx) => `
+          <div class="decompose-task">
+            <input value="${t.replace(/"/g,'&quot;')}" placeholder="Задача..." onchange="updateDecomposeTask(${idx}, ${tidx}, this.value)">
+            <button class="decompose-task-remove" onclick="removeDecomposeTask(${idx}, ${tidx})">✕</button>
+          </div>
+        `).join('')}
+        <button class="btn sm ghost" onclick="addDecomposeTask(${idx})" style="width:auto;margin-top:6px">+ Задача</button>
+      </div>
+    </div>
+  `).join('');
+
+  m.innerHTML = `
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>Декомпозиция цели</h3>
+    <p class="hint" style="margin-bottom:14px">Разбей большую цель на подцели и задачи</p>
+    <div class="decompose-goal-input">
+      <label class="hint">Большая цель</label>
+      <input id="decompose-goal" value="${s.goal.replace(/"/g,'&quot;')}" placeholder="Например: Выучить английский до B1" onchange="decomposeState.goal=this.value">
+    </div>
+    ${subgoalsHtml}
+    <div class="decompose-add-subgoal" onclick="addDecomposeSubgoal()">+ Добавить подцель</div>
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="btn" onclick="saveDecompose()">Сохранить как цель</button>
+      <button class="btn ghost" onclick="closeModal()">Отмена</button>
+    </div>
+  `;
+  document.getElementById('modalOverlay').classList.add('on');
+}
+
+window.addDecomposeSubgoal = () => {
+  decomposeState.subgoals.push({ text: '', tasks: [] });
+  renderDecompose();
+};
+
+window.updateDecomposeSubgoal = (idx, val) => {
+  decomposeState.subgoals[idx].text = val;
+};
+
+window.removeDecomposeSubgoal = (idx) => {
+  decomposeState.subgoals.splice(idx, 1);
+  renderDecompose();
+};
+
+window.addDecomposeTask = (sgIdx) => {
+  if(!decomposeState.subgoals[sgIdx].tasks) decomposeState.subgoals[sgIdx].tasks = [];
+  decomposeState.subgoals[sgIdx].tasks.push('');
+  renderDecompose();
+};
+
+window.updateDecomposeTask = (sgIdx, tIdx, val) => {
+  decomposeState.subgoals[sgIdx].tasks[tIdx] = val;
+};
+
+window.removeDecomposeTask = (sgIdx, tIdx) => {
+  decomposeState.subgoals[sgIdx].tasks.splice(tIdx, 1);
+  renderDecompose();
+};
+
+window.saveDecompose = () => {
+  const s = decomposeState;
+  if(!s.goal.trim()){ alert('Введи большую цель'); return; }
+  if(s.subgoals.length === 0){ alert('Добавь хотя бы одну подцель'); return; }
+
+  const goal = {
+    id: 'g' + Date.now(),
+    text: s.goal.trim(),
+    sect: 'grow',
+    deadline: '',
+    criterion: '',
+    progress: 0,
+    priority: 'medium',
+    sourceTool: 'decompose',
+    sourceNote: '',
+    subgoals: s.subgoals.filter(sg => sg.text.trim()).map(sg => ({
+      id: 'sg' + Date.now() + Math.random().toString(36).slice(2,6),
+      text: sg.text.trim(),
+      progress: 0,
+      tasks: (sg.tasks||[]).filter(t => t.trim()).map(t => ({
+        id: 't' + Date.now() + Math.random().toString(36).slice(2,6),
+        text: t.trim(),
+        done: false
+      }))
+    })),
+    tasks: [],
+    createdAt: Date.now(),
+    completedAt: null
+  };
+
+  S.goals.push(goal);
+
+  if(!S.toolsResults) S.toolsResults = {};
+  S.toolsResults.decompose = { date: Date.now(), goal: s.goal, subgoals: s.subgoals };
+
+  save();
+  closeModal();
+  alert('Цель с подцелями добавлена в «План → Цели»');
+  go('plan');
+  document.querySelector('[data-s=goals]').click();
+};
+
+// ===== ПРАКТИКИ: ДЕКАРТ, 5 ПОЧЕМУ =====
 function openDescartes() {
   const tool = PRACTICES.find(t => t.id === 'descartes');
   const existing = (S.toolsResults && S.toolsResults.descartes) || {};
@@ -2227,6 +3388,7 @@ function openDescartes() {
     <button class="modal-close" onclick="closeModal()">✕</button>
     <h3>${tool.title}</h3>
     <p class="hint" style="margin-bottom:14px">${tool.desc}</p>
+    ${buildSourceSelect('descartes','problem', existing.linkedId || '', "selectToolSource('descartes','problem',this.value)")}
     <div class="descartes-topic">
       <div class="descartes-topic-label">ТЕМА РЕШЕНИЯ</div>
       <input id="tool-topic" value="${topic.replace(/"/g,'&quot;')}" placeholder="${tool.topic}">
@@ -2235,7 +3397,7 @@ function openDescartes() {
       ${blocksHtml}
     </div>
     <div class="modal-actions" style="margin-top:16px">
-      <button class="btn" onclick="saveDescartes()">Сохранить в историю</button>
+      <button class="btn" id="descartes-save-btn" onclick="saveDescartes()">Сохранить в историю</button>
       <button class="btn ghost" onclick="transferDescartesToGoal()">Создать цель</button>
     </div>`;
 
@@ -2285,6 +3447,8 @@ window.saveDescartes = () => {
   const tool = PRACTICES.find(t => t.id === 'descartes');
   const topic = document.getElementById('tool-topic').value.trim();
   const result = { date: Date.now(), topic: topic };
+  const sourceSel = document.getElementById('tool-source-descartes');
+  if(sourceSel && sourceSel.value){ result.linkedId = sourceSel.value; result.linkedType = 'problem'; }
 
   tool.blocks.forEach(b => {
     const el = document.getElementById(`tool-${b.key}`);
@@ -2296,9 +3460,11 @@ window.saveDescartes = () => {
 
   if (!S.toolsResults) S.toolsResults = {};
   S.toolsResults.descartes = result;
+  if(result.linkedId) applyToolToLinked('descartes', result);
   save();
   closeModal();
   renderPractices();
+  if(curTab==='day') renderDay();
 };
 
 window.saveDescartesToDiary = (entryId) => {
@@ -2383,9 +3549,10 @@ function openWhy5() {
     <button class="modal-close" onclick="closeModal()">✕</button>
     <h3>${tool.title}</h3>
     <p class="hint" style="margin-bottom:14px">${tool.desc}</p>
+    ${buildSourceSelect('why5','problem', existing.linkedId || '', "selectToolSource('why5','problem',this.value)")}
     ${fieldsHtml}
     <div class="modal-actions" style="margin-top:16px">
-      <button class="btn" onclick="saveWhy5()">Сохранить</button>
+      <button class="btn" id="why5-save-btn" onclick="saveWhy5()">Сохранить</button>
       <button class="btn ghost" onclick="transferWhy5ToGoal()">Создать цель из корня</button>
     </div>`;
 
@@ -2426,6 +3593,8 @@ function openWhy5WithProblem(problem, entryId){
 window.saveWhy5 = () => {
   const tool = PRACTICES.find(t => t.id === 'why5');
   const result = { date: Date.now() };
+  const sourceSel = document.getElementById('tool-source-why5');
+  if(sourceSel && sourceSel.value){ result.linkedId = sourceSel.value; result.linkedType = 'problem'; }
   let allFilled = true;
 
   tool.fields.forEach(f => {
@@ -2441,9 +3610,11 @@ window.saveWhy5 = () => {
 
   if (!S.toolsResults) S.toolsResults = {};
   S.toolsResults.why5 = result;
+  if(result.linkedId) applyToolToLinked('why5', result);
   save();
   closeModal();
   renderPractices();
+  if(curTab==='day') renderDay();
 };
 
 window.saveWhy5ToDiary = (entryId) => {
@@ -2507,125 +3678,6 @@ window.transferWhy5ToGoal = () => {
   document.querySelector('[data-s=goals]').click();
 };
 
-function openMaslowPractice() {
-  const tool = PRACTICES.find(t => t.id === 'maslow');
-  const existing = (S.toolsResults && S.toolsResults.maslow) || {};
-  const m = document.getElementById('modalContent');
-
-  let pyramidHtml = tool.levels.map((lv, idx) => {
-    const widthPct = 40 + (idx * 8);
-    const isSelected = existing.selected === lv.key;
-    const isLocked = !tool.firstLevelFree && idx > 0 && !isPremium();
-    const isFirstLevelFree = tool.firstLevelFree && idx === 0;
-    const isAccessible = isFirstLevelFree || isPremium() || isSelected;
-    
-    return `
-      <div class="maslow-level ${!isAccessible && !isSelected ? 'locked' : ''}" 
-           style="width:${widthPct}%; background:${lv.color}; ${isSelected?'border:3px solid var(--ink);':''}" 
-           onclick="${!isAccessible && !isSelected ? `showPaywallModal('diag')` : `selectMaslowLevel('${lv.key}')`}">
-        <div class="maslow-level-label">${iconSvg(lv.icon, 18)} ${lv.label}</div>
-        ${!isAccessible && !isSelected ? '<div class="lock-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>' : ''}
-      </div>`;
-  }).reverse().join('');
-
-  const selectedKey = existing.selected || '';
-  const selectedLevel = tool.levels.find(l => l.key === selectedKey);
-  const reflection = selectedKey ? (existing[`${selectedKey}_reflection`] || '') : '';
-
-  let reflectionHtml = '';
-  if (selectedLevel) {
-    reflectionHtml = `
-      <div class="maslow-reflection">
-        <div class="maslow-reflection-title" style="color:${selectedLevel.color}">${iconSvg(selectedLevel.icon, 20)} ${selectedLevel.label}</div>
-        <div class="maslow-reflection-desc">${selectedLevel.desc}</div>
-        <div class="maslow-reflection-label">МОЯ РЕФЛЕКСИЯ</div>
-        <textarea id="maslow-reflection-text" class="maslow-reflection-textarea" placeholder="Что я думаю об этом уровне в своей жизни?">${reflection}</textarea>
-        <button class="btn" onclick="saveMaslowReflection()" style="margin-top:10px">Сохранить рефлексию</button>
-      </div>`;
-  }
-
-  const guideMaslow = GUIDES.find(g => g.id === 'g25');
-  const guideBtn = guideMaslow ? `<button class="btn ghost" onclick="closeModal();openGuide('g25')" style="margin-top:8px">Читать подробнее о методике</button>` : '';
-
-  m.innerHTML = `
-    <div class="modal-handle"></div>
-    <button class="modal-close" onclick="closeModal()">✕</button>
-    <h3>${tool.title}</h3>
-    <p class="hint" style="margin-bottom:14px">Нажмите на уровень для рефлексии</p>
-    <div class="maslow-pyramid">
-      ${pyramidHtml}
-    </div>
-    ${reflectionHtml}
-    ${guideBtn}
-    <div class="modal-actions" style="margin-top:16px">
-      ${selectedLevel ? `<button class="btn ghost" onclick="transferMaslowToGoal()">Создать цель</button>` : ''}
-      <button class="btn ghost" onclick="closeModal()">Закрыть</button>
-    </div>`;
-
-  document.getElementById('modalOverlay').classList.add('on');
-}
-
-window.selectMaslowLevel = (key) => {
-  const tool = PRACTICES.find(t => t.id === 'maslow');
-  const levelIdx = tool.levels.findIndex(l => l.key === key);
-  const isFirstLevel = levelIdx === 0;
-  
-  if(!isFirstLevel && !isPremium()){
-    showPaywallModal('diag');
-    return;
-  }
-  
-  if (!S.toolsResults) S.toolsResults = {};
-  if (!S.toolsResults.maslow) S.toolsResults.maslow = { date: Date.now() };
-  S.toolsResults.maslow.selected = key;
-  save();
-  openMaslowPractice();
-};
-
-window.saveMaslowReflection = () => {
-  const text = document.getElementById('maslow-reflection-text').value.trim();
-  const key = S.toolsResults && S.toolsResults.maslow && S.toolsResults.maslow.selected;
-  if (!key) return;
-  if (!S.toolsResults.maslow) S.toolsResults.maslow = { date: Date.now() };
-  S.toolsResults.maslow[`${key}_reflection`] = text;
-  S.toolsResults.maslow.date = Date.now();
-  save();
-  alert('Рефлексия сохранена');
-  openMaslowPractice();
-};
-
-window.transferMaslowToGoal = () => {
-  const result = S.toolsResults && S.toolsResults.maslow;
-  if (!result || !result.selected) {
-    alert('Сначала выбери уровень пирамиды');
-    return;
-  }
-  const tool = PRACTICES.find(t => t.id === 'maslow');
-  const level = tool.levels.find(l => l.key === result.selected);
-  const reflection = result[`${result.selected}_reflection`] || '';
-  const text = reflection || `Цель по уровню: ${level.label}`;
-  S.goals.push({
-    id: 'g' + Date.now(),
-    text: text,
-    sect: 'grow',
-    deadline: '',
-    criterion: '',
-    progress: 0,
-    priority: 'medium',
-    sourceTool: 'maslow',
-    sourceNote: `Уровень: ${level.label} — ${level.desc}`,
-    subgoals: [],
-    tasks: [],
-    createdAt: Date.now(),
-    completedAt: null
-  });
-  save();
-  alert('Цель добавлена в раздел «План → Цели»');
-  closeModal();
-  go('plan');
-  document.querySelector('[data-s=goals]').click();
-};
-
 // ===== ОБЩИЙ saveTool =====
 window.saveTool = (toolId) => {
   const tool = TOOLS.find(t => t.id === toolId);
@@ -2633,6 +3685,12 @@ window.saveTool = (toolId) => {
 
   const result = { date: Date.now() };
   let allFilled = true;
+
+  const sourceSel = document.getElementById('tool-source-'+toolId);
+  if(sourceSel && sourceSel.value){
+    result.linkedId = sourceSel.value;
+    result.linkedType = 'goal';
+  }
 
   if (tool.fields) {
     tool.fields.forEach(f => {
@@ -2649,6 +3707,7 @@ window.saveTool = (toolId) => {
 
   if (!S.toolsResults) S.toolsResults = {};
   S.toolsResults[toolId] = result;
+  if(result.linkedId) applyToolToLinked(toolId, result);
   save();
   closeModal();
   renderTools();
@@ -2912,9 +3971,9 @@ function updatePlanInfo() {
   const planName = planNames[userPlan] || 'Free';
   const planClass = userPlan || 'free';
   const taglines = {
-    free: 'Начало пути. Все инструменты для первого шага — колесо, карта желаний, трекер, план и рефлексия уже твои.',
-    pro: 'Осознанная глубина. Диагностика, гайды по 12 сферам и советы наставника — для тех, кто идёт дальше первого шага.',
-    premium: 'Полное сопровождение. Всё из PRO плюс модули программы и дневник рефлексии с обратной связью от наставника.'
+    free: 'Колесо баланса, карта желаний, трекер привычек, планировщик целей и желаний, дневник, тест на выгорание, SMART-цель, Правило 1-3-5, Квадрат Декарта и вводные материалы программы.',
+    pro: 'Всё из Free плюс полная база знаний (24 гайда и 24 совета), диагностика (тесты на гормон и ресурс), инструменты (HARD, Эйзенхауэр, Декомпозиция), практика «5 Почему» и совет наставника.',
+    premium: 'Всё из PRO плюс 15 модулей программы наставника с библиотекой материалов, дневник рефлексии с итогами и наградами, практика «Путь вверх» (7 уровней Маслоу) и обратная связь от наставника.'
   };
   planInfo.innerHTML = `
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
@@ -2925,8 +3984,8 @@ function updatePlanInfo() {
     <div class="profile-plan-tagline">${taglines[userPlan] || taglines.free}</div>
     <div class="hint">
       ${isAdmin() ? 'Полный доступ ко всем разделам (администратор).' :
-        userPlan === 'free' ? 'Базовые функции. PRO открывает полную диагностику и базу, Premium — модули и дневник.' :
-        userPlan === 'pro' ? 'Диагностика и База разблокированы. Premium добавит модули и дневник.' :
+        userPlan === 'free' ? 'Базовые функции. PRO открывает полную диагностику, базу и инструменты, Premium — модули, дневник и практику «Путь вверх».' :
+        userPlan === 'pro' ? 'Диагностика, база и инструменты разблокированы. Premium добавит модули, дневник и практику «Путь вверх».' :
         'Максимальный доступ ко всем разделам.'}
     </div>`;
 }

@@ -1,101 +1,82 @@
-const CACHE_NAME = 'romanistka-v11';
+// sw.js v5.2
+var CACHE_NAME = 'romanistka-v12';
 
-const CORE_ASSETS = [
+var ASSETS_TO_CACHE = [
+  './',
   './index.html',
+  './styles.css',
+  './data.js',
+  './app.js',
   './manifest.json',
   './logo.png',
   './favicon.ico',
   './favicon-96x96.png',
-  './apple-touch-icon.png',
-  './android-chrome-192x192.png',
-  './android-chrome-512x512.png'
+  './apple-touch-icon.png'
 ];
 
-self.addEventListener('install', (event) => {
-  console.log('[SW] Installing...');
+self.addEventListener('install', function(event) {
+  console.log('[SW] Installing', CACHE_NAME);
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => {
-        console.log('[SW] Caching assets:', CORE_ASSETS);
-        return cache.addAll(CORE_ASSETS);
+      .then(function(cache) {
+        console.log('[SW] Caching app shell');
+        return cache.addAll(ASSETS_TO_CACHE);
       })
-      .then(() => {
-        console.log('[SW] Install complete');
-        return self.skipWaiting();
-      })
-      .catch((err) => {
-        console.error('[SW] Install failed:', err);
+      .catch(function(err) {
+        console.warn('[SW] Cache addAll failed:', err);
       })
   );
+  self.skipWaiting();
 });
 
-self.addEventListener('activate', (event) => {
-  console.log('[SW] Activating...');
+self.addEventListener('activate', function(event) {
+  console.log('[SW] Activating', CACHE_NAME);
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((key) => {
-            console.log('[SW] Deleting old cache:', key);
-            return caches.delete(key);
-          })
-      )
-    ).then(() => self.clients.claim())
+    caches.keys().then(function(cacheNames) {
+      return Promise.all(
+        cacheNames.filter(function(cacheName) {
+          return cacheName !== CACHE_NAME;
+        }).map(function(cacheName) {
+          console.log('[SW] Deleting old cache:', cacheName);
+          return caches.delete(cacheName);
+        })
+      );
+    })
   );
+  self.clients.claim();
 });
 
-self.addEventListener('fetch', (event) => {
-  const url = new URL(event.request.url);
-
+self.addEventListener('fetch', function(event) {
+  // Для HTML-документов — network first, иначе cache first
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request)
-        .then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
+        .then(function(response) {
+          // Клоним ответ и кладём в кэш для офлайна
+          var responseClone = response.clone();
+          caches.open(CACHE_NAME).then(function(cache) {
+            cache.put(event.request, responseClone);
+          });
           return response;
         })
-        .catch(() => {
-          console.log('[SW] Network failed, serving from cache');
-          return caches.match(event.request).then((cached) => {
-            if (cached) return cached;
+        .catch(function() {
+          return caches.match(event.request).then(function(response) {
+            return response || caches.match('./index.html');
+          });
+        })
+    );
+  } else {
+    event.respondWith(
+      caches.match(event.request)
+        .then(function(response) {
+          return response || fetch(event.request);
+        })
+        .catch(function() {
+          // Если fetch упал (офлайн) и нет в кэше — вернём index
+          if (event.request.destination === 'document') {
             return caches.match('./index.html');
-          });
-        })
-    );
-    return;
-  }
-
-  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
-    event.respondWith(
-      caches.open(CACHE_NAME).then((cache) =>
-        cache.match(event.request).then((cached) => {
-          if (cached) return cached;
-          return fetch(event.request).then((response) => {
-            if (response.ok) cache.put(event.request, response.clone());
-            return response;
-          });
-        })
-      )
-    );
-    return;
-  }
-
-  if (url.origin === self.location.origin) {
-    event.respondWith(
-      caches.match(event.request).then((cached) => {
-        if (cached) return cached;
-        return fetch(event.request).then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
           }
-          return response;
-        });
-      })
+        })
     );
   }
 });

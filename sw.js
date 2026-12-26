@@ -1,5 +1,5 @@
-// sw.js v5.3
-var CACHE_NAME = 'romanistka-v16';
+// sw.js v5.4
+var CACHE_NAME = 'romanistka-v17'; // ← обновлено с v16 на v17
 
 var ASSETS_TO_CACHE = [
   './',

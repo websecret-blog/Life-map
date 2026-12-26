@@ -56,7 +56,8 @@
   <!-- СОСТОЯНИЕ -->
   <section class="panel on" data-p="state">
     <div class="seg" data-group="state">
-      <button class="on" data-s="wheel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg>Колесо</button>
+      <!-- v5.4 п.6: «Колесо» → «Колесо баланса» -->
+      <button class="on" data-s="wheel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg>Колесо баланса</button>
       <button data-s="wmap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>Карта желаний</button>
     </div>
     <div class="sub on" data-s="wheel">
@@ -81,19 +82,7 @@
     </div>
   </section>
 
-  <!-- ФОКУС -->
-  <section class="panel" data-p="focus">
-    <div class="seg" data-group="focus">
-      <button class="on" data-s="monitor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Монитор</button>
-      <button data-s="tracker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>Трекер</button>
-      <button data-s="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Календарь</button>
-    </div>
-    <div class="sub on" data-s="monitor"><div id="focusMonitorContent"></div></div>
-    <div class="sub" data-s="tracker"><div id="focusTrackerContent"></div></div>
-    <div class="sub" data-s="calendar"><div id="focusCalendarContent"></div></div>
-  </section>
-
-  <!-- ПЛАН -->
+  <!-- ПЛАН (перемещён перед Фокусом — п.12) -->
   <section class="panel" data-p="plan">
     <div class="seg" data-group="plan">
       <button class="on" data-s="tree"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>Дерево целей</button>
@@ -101,6 +90,30 @@
     </div>
     <div class="sub on" data-s="tree"><div id="planTreeContent"></div></div>
     <div class="sub" data-s="tools"><div id="planToolsContent"></div></div>
+  </section>
+
+  <!-- ФОКУС (перемещён после Плана — п.12) -->
+  <section class="panel" data-p="focus">
+    <div class="seg" data-group="focus">
+      <button class="on" data-s="monitor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Монитор</button>
+      <button data-s="tracker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>Трекер</button>
+      <button data-s="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Календарь</button>
+    </div>
+    <!-- v5.4 п.19: кнопка ? для Монитора -->
+    <div class="sub on" data-s="monitor">
+      <div class="card">
+        <button class="help-btn" onclick="showOnb('monitor')" title="Как работает Монитор">?</button>
+        <div id="focusMonitorContent"></div>
+      </div>
+    </div>
+    <!-- v5.4 п.28: кнопка ? для Трекера -->
+    <div class="sub" data-s="tracker">
+      <div class="card">
+        <button class="help-btn" onclick="showOnb('tracker')" title="Как работает Трекер">?</button>
+        <div id="focusTrackerContent"></div>
+      </div>
+    </div>
+    <div class="sub" data-s="calendar"><div id="focusCalendarContent"></div></div>
   </section>
 
   <!-- РЕФЛЕКСИЯ -->
@@ -158,17 +171,19 @@
         <div class="profile-link" onclick="openPasswordModal()">Сменить пароль <span class="arrow">›</span></div>
         <div class="profile-link danger" onclick="openDeleteModal()">Удалить аккаунт <span class="arrow">›</span></div>
         <div class="profile-link" onclick="doLogout()">Выйти из аккаунта <span class="arrow">›</span></div>
-        <div class="app-footer">v5.3 · Карта жизни</div>
+        <!-- v5.4: версия -->
+        <div class="app-footer">v5.4 · Карта жизни</div>
       </div>
     </div>
   </section>
 </div>
 
 <!-- ===== НИЖНЕЕ МЕНЮ ===== -->
+<!-- v5.4 п.12: План и Фокус поменяны местами -->
 <div class="tabs" id="mainTabs" style="display:none">
   <div class="tab on" data-t="state"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></div><div class="lbl">Состояние</div></div>
-  <div class="tab" data-t="focus"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><div class="lbl">Фокус</div></div>
   <div class="tab" data-t="plan"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg></div><div class="lbl">План</div></div>
+  <div class="tab" data-t="focus"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><div class="lbl">Фокус</div></div>
   <div class="tab" data-t="reflection"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/></svg></div><div class="lbl">Рефлексия</div></div>
   <div class="tab" data-t="programs"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><div class="lbl">Программы</div></div>
   <div class="tab" data-t="base"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div><div class="lbl">База</div></div>

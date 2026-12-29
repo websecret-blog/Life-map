@@ -1,4 +1,4 @@
-// app.js v5.5.2
+// app.js v5.5.2 — ИСПРАВЛЕННАЯ ВЕРСИЯ
 var KEY = 'space_v55';
 var activeFilter = 'all';
 var onbStep = 0, currentOnbKey = 'wheel';
@@ -16,6 +16,17 @@ var currentQuest = null;
 var treeFilter = 'all', treeSort = 'deadline';
 var recFilter = 'all';
 var ADMIN_UID = 'Ky8RVPWU6RcnvMN8awqFuWxskvr1';
+
+// ===== ЛИМИТЫ FREE (БЫЛО ОТСУТСТВУЕТ — ДОБАВЛЕНО) =====
+var LIMITS_FREE = {
+  diary: 7,
+  habits: 7,
+  wishes: 12,
+  actions: 30,
+  goals: 5,
+  tasks: 20
+};
+
 function isAdmin(){ return userId === ADMIN_UID; }
 
 // ===== ОГРАНИЧЕНИЕ ДОСТУПА ПО УРОВНЯМ =====
@@ -455,12 +466,10 @@ function renderFocus(){ if(curSub.focus==='monitor')renderMonitor(); else if(cur
 function renderMonitor(){
 const c=document.getElementById('focusMonitorContent');if(!c)return;
 const today=getTodayKey();
-// п.17: Генерация раз в сутки
 if(!S.dailyRecs||S.dailyRecs.date!==today){
 S.dailyRecs={date:today,items:getRecommendations().map(r=>({id:r.id,status:'active'}))};
 save();
 }
-// п.18: Авто-отметка «выполнено»
 S.dailyRecs.items.forEach(item=>{
 if(item.status!=='active')return;
 const g=S.goals.find(g=>g.deadline&&g.deadline<=today&&g.progress<100);
@@ -1481,7 +1490,7 @@ function closeOnb(){document.getElementById('onbOverlay').classList.remove('on')
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>go(t.dataset.t));
 
 // ===== FIREBASE =====
-function startFirebaseListener(){if(!window.firebaseOnAuth)return;window.firebaseOnAuth(window.firebaseAuth,user=>{if(user){userId=user.uid;userEmail=user.email||null;window.firebaseGetDoc(window.firebaseDoc(window.firebaseDb,'users',userId)).then(snap=>{if(snap.exists()){const cd=snap.data().data;if(cd&&cd.sectors){S=cd;localStorage.setItem(KEY,JSON.stringify(S));}const ud=snap.data();userPlan=ud.plan||'free';if(user.metadata){const p={email:user.email};if(!ud.createdAt&&user.metadata.creationTime)p.createdAt=user.metadata.creationTime;if(user.metadata.lastSignInTime)p.lastSignInAt=user.metadata.lastSignInTime;window.firebaseSetDoc(window.firebaseDoc(window.firebaseDb,'users',userId),p,{merge:true}).catch(()=>{});}if(ud.planExpiresAt)S.planExpiresAt=ud.planExpiresAt;if(ud.planHistory)S.planHistory=ud.planHistory;S._createdAt=ud.createdAt||(user.metadata&&user.metadata.creationTime)||null;S._lastSignInAt=(user.metadata&&user.metadata.lastSignInTime)||ud.lastSignInAt||null;}else{userPlan='free';if(user.metadata){window.firebaseSetDoc(window.firebaseDoc(window.firebaseDb,'users',userId),{email:user.email,plan:'free',createdAt:user.metadata.creationTime,lastSignInAt:user.metadata.lastSignInTime,updatedAt:Date.now(),data:fresh()}).catch(()=>{});S._createdAt=user.metadata.creationTime;S._lastSignInAt=user.metadata.lastSignInTime;}}if(!S.onbDone||typeof S.onbDone!=='object')S.onbDone={};showApp();checkPlanExpiry();if(!S.onbDone.intro){setTimeout(()=>showOnb('intro'),400);} else if(!S.onbDone.wheel){setTimeout(()=>showOnb('wheel'),400);}).catch(()=>{userPlan='free';showApp();checkPlanExpiry();if(!S.onbDone||!S.onbDone.intro)setTimeout(()=>showOnb('intro'),400);});}else{userId=null;userEmail=null;userPlan='free';hideApp();setAuthStatus('','');}});}
+function startFirebaseListener(){if(!window.firebaseOnAuth)return;window.firebaseOnAuth(window.firebaseAuth,user=>{if(user){userId=user.uid;userEmail=user.email||null;window.firebaseGetDoc(window.firebaseDoc(window.firebaseDb,'users',userId)).then(snap=>{if(snap.exists()){const cd=snap.data().data;if(cd&&cd.sectors){S=cd;localStorage.setItem(KEY,JSON.stringify(S));}const ud=snap.data();userPlan=ud.plan||'free';if(user.metadata){const p={email:user.email};if(!ud.createdAt&&user.metadata.creationTime)p.createdAt=user.metadata.creationTime;if(user.metadata.lastSignInTime)p.lastSignInAt=user.metadata.lastSignInTime;window.firebaseSetDoc(window.firebaseDoc(window.firebaseDb,'users',userId),p,{merge:true}).catch(()=>{});}if(ud.planExpiresAt)S.planExpiresAt=ud.planExpiresAt;if(ud.planHistory)S.planHistory=ud.planHistory;S._createdAt=ud.createdAt||(user.metadata&&user.metadata.creationTime)||null;S._lastSignInAt=(user.metadata&&user.metadata.lastSignInTime)||ud.lastSignInAt||null;}else{userPlan='free';if(user.metadata){window.firebaseSetDoc(window.firebaseDoc(window.firebaseDb,'users',userId),{email:user.email,plan:'free',createdAt:user.metadata.creationTime,lastSignInAt:user.metadata.lastSignInTime,updatedAt:Date.now(),data:fresh()}).catch(()=>{});S._createdAt=user.metadata.creationTime;S._lastSignInAt=user.metadata.lastSignInTime;}}if(!S.onbDone||typeof S.onbDone!=='object')S.onbDone={};showApp();checkPlanExpiry();if(!S.onbDone.intro){setTimeout(()=>showOnb('intro'),400);} else if(!S.onbDone.wheel){setTimeout(()=>showOnb('wheel'),400);}}).catch(()=>{userPlan='free';showApp();checkPlanExpiry();if(!S.onbDone||!S.onbDone.intro)setTimeout(()=>showOnb('intro'),400);});}else{userId=null;userEmail=null;userPlan='free';hideApp();setAuthStatus('','');}});}
 if(window.firebaseReady)startFirebaseListener();else window.onFirebaseReady=startFirebaseListener;
 if('serviceWorker'in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').then(r=>console.log('SW:',r.scope)).catch(e=>console.log('SW fail:',e));});}
 rollDay();

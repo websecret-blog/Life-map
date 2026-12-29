@@ -1,4 +1,4 @@
-// app.js v5.5.4 — защита от гонок тарифа
+// app.js v5.5.5 — исправлен баг сброса тарифа
 var KEY = 'space_v55';
 var activeFilter = 'all';
 var onbStep = 0, currentOnbKey = 'wheel';
@@ -71,7 +71,7 @@ requestAnimationFrame(() => { t.classList.add('show'); });
 setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); }, duration);
 }
 
-// ===== ОБНОВЛЕНИЕ ПЛАНА В РЕАЛЬНОМ ВРЕМЕНИ (v5.5.4 — защита от гонок) =====
+// ===== ОБНОВЛЕНИЕ ПЛАНА В РЕАЛЬНОМ ВРЕМЕНИ (v5.5.5 — исправлен баг сброса) =====
 async function refreshPlan(){
 if(!userId||!window.firebaseGetDoc) return;
 try{
@@ -80,12 +80,15 @@ if(snap.exists()){
 const ud=snap.data();
 const newPlan=(ud.plan||'free').toLowerCase();
 if(newPlan!==userPlan){
-// ВАЖНО: сначала обновляем память, потом UI — чтобы save() не успел записать старый план
 const oldPlan=userPlan;
 userPlan=newPlan;
-if(ud.planExpiresAt)S.planExpiresAt=ud.planExpiresAt; else S.planExpiresAt=null;
+// v5.5.5: НЕ сбрасываем planExpiresAt в null, если он есть в Firebase
+if(ud.planExpiresAt){
+S.planExpiresAt=ud.planExpiresAt;
+} else {
+S.planExpiresAt=null;
+}
 if(ud.planHistory)S.planHistory=ud.planHistory;
-// Отменяем pending save, если он в очереди — он содержит старый userPlan
 if(saveDebounce){clearTimeout(saveDebounce);saveDebounce=null;}
 localStorage.setItem(KEY,JSON.stringify(S));
 updateTabLocks();
@@ -98,11 +101,21 @@ showToast('Уровень: '+oldPlan.toUpperCase()+' → '+userPlan.toUpperCase(
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refreshPlan(); });
 window.addEventListener('pageshow',()=>{ refreshPlan(); });
 
-// ===== АВТО-СБРОС УРОВНЯ (v5.5.4 — с диагностикой) =====
+// ===== АВТО-СБРОС УРОВНЯ (v5.5.5 — читает планExpiresAt из Firebase) =====
 async function checkPlanExpiry() {
 if (!userPlan || userPlan === 'free') return;
 if (!userId) return;
-const expiresAt = S.planExpiresAt;
+// v5.5.5: читаем свежий planExpiresAt из Firebase, а не из S
+let expiresAt = S.planExpiresAt;
+if(window.firebaseDb && window.firebaseDoc && window.firebaseGetDoc){
+try{
+const snap=await window.firebaseGetDoc(window.firebaseDoc(window.firebaseDb,'users',userId));
+if(snap.exists()){
+const ud=snap.data();
+if(ud.planExpiresAt) expiresAt=ud.planExpiresAt;
+}
+}catch(e){ console.error('checkPlanExpiry firebase error:',e); }
+}
 if (!expiresAt) return;
 const exp = new Date(expiresAt).getTime();
 if (isNaN(exp) || exp > Date.now()) return;
@@ -179,7 +192,7 @@ S._tasksMigrated=true;
 }
 function migrateAll(){ migrateHabits(); migrateWishes(); migrateGoals(); migrateTasks(); if(!S.dayPlan)S.dayPlan=null; if(!S.mentorSeen)S.mentorSeen={}; if(!S.planHistory)S.planHistory=[]; if(!S.dailyRecs)S.dailyRecs=null; recalcAllGoalPriorities(); }
 
-// v5.5.4: save() БЕЗ поля plan — клиент никогда не пишет тариф в Firestore
+// v5.5.5: save() БЕЗ поля plan
 function save(){
 localStorage.setItem(KEY,JSON.stringify(S));
 if(userId&&window.firebaseDb){
@@ -1508,7 +1521,14 @@ function closeOnb(){document.getElementById('onbOverlay').classList.remove('on')
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>go(t.dataset.t));
 
 // ===== FIREBASE =====
-function startFirebaseListener(){if(!window.firebaseOnAuth)return;window.firebaseOnAuth(window.firebaseAuth,user=>{if(user){userId=user.uid;userEmail=user.email||null;window.firebaseGetDoc(window.firebaseDoc(window.firebaseDb,'users',userId)).then(snap=>{if(snap.exists()){const cd=snap.data().data;if(cd&&cd.sectors){S=cd;localStorage.setItem(KEY,JSON.stringify(S));}const ud=snap.data();userPlan=ud.plan||'free';if(user.metadata){const p={email:user.email};if(!ud.createdAt&&user.metadata.creationTime)p.createdAt=user.metadata.creationTime;if(user.metadata.lastSignInTime)p.lastSignInAt=user.metadata.lastSignInTime;window.firebaseSetDoc(window.firebaseDoc(window.firebaseDb,'users',userId),p,{merge:true}).catch(()=>{});}if(ud.planExpiresAt)S.planExpiresAt=ud.planExpiresAt;if(ud.planHistory)S.planHistory=ud.planHistory;S._createdAt=ud.createdAt||(user.metadata&&user.metadata.creationTime)||null;S._lastSignInAt=(user.metadata&&user.metadata.lastSignInTime)||ud.lastSignInAt||null;}else{userPlan='free';if(user.metadata){window.firebaseSetDoc(window.firebaseDoc(window.firebaseDb,'users',userId),{email:user.email,plan:'free',createdAt:user.metadata.creationTime,lastSignInAt:user.metadata.lastSignInTime,updatedAt:Date.now(),data:fresh()}).catch(()=>{});S._createdAt=user.metadata.creationTime;S._lastSignInAt=user.metadata.lastSignInTime;}}if(!S.onbDone||typeof S.onbDone!=='object')S.onbDone={};showApp();checkPlanExpiry();if(!S.onbDone.intro){setTimeout(()=>showOnb('intro'),400);} else if(!S.onbDone.wheel){setTimeout(()=>showOnb('wheel'),400);}}).catch(()=>{userPlan='free';showApp();checkPlanExpiry();if(!S.onbDone||!S.onbDone.intro)setTimeout(()=>showOnb('intro'),400);});}else{userId=null;userEmail=null;userPlan='free';hideApp();setAuthStatus('','');}});}
+function startFirebaseListener(){if(!window.firebaseOnAuth)return;window.firebaseOnAuth(window.firebaseAuth,user=>{if(user){userId=user.uid;userEmail=user.email||null;window.firebaseGetDoc(window.firebaseDoc(window.firebaseDb,'users',userId)).then(snap=>{if(snap.exists()){const cd=snap.data().data;if(cd&&cd.sectors){S=cd;localStorage.setItem(KEY,JSON.stringify(S));}const ud=snap.data();userPlan=ud.plan||'free';if(user.metadata){const p={email:user.email};if(!ud.createdAt&&user.metadata.creationTime)p.createdAt=user.metadata.creationTime;if(user.metadata.lastSignInTime)p.lastSignInAt=user.metadata.lastSignInTime;window.firebaseSetDoc(window.firebaseDoc(window.firebaseDb,'users',userId),p,{merge:true}).catch(()=>{});}if(ud.planExpiresAt)S.planExpiresAt=ud.planExpiresAt;if(ud.planHistory)S.planHistory=ud.planHistory;S._createdAt=ud.createdAt||(user.metadata&&user.metadata.creationTime)||null;S._lastSignInAt=(user.metadata&&user.metadata.lastSignInTime)||ud.lastSignInAt||null;}else{userPlan='free';if(user.metadata){window.firebaseSetDoc(window.firebaseDoc(window.firebaseDb,'users',userId),{email:user.email,plan:'free',createdAt:user.metadata.creationTime,lastSignInAt:user.metadata.lastSignInTime,updatedAt:Date.now(),data:fresh()}).catch(()=>{});S._createdAt=user.metadata.creationTime;S._lastSignInAt=user.metadata.lastSignInTime;}}if(!S.onbDone||typeof S.onbDone!=='object')S.onbDone={};
+// v5.5.5: сначала refreshPlan (читает свежий planExpiresAt), потом checkPlanExpiry
+refreshPlan().then(()=>{
+showApp();
+checkPlanExpiry();
+if(!S.onbDone.intro){setTimeout(()=>showOnb('intro'),400);} else if(!S.onbDone.wheel){setTimeout(()=>showOnb('wheel'),400);}
+});
+}).catch(()=>{userPlan='free';showApp();checkPlanExpiry();if(!S.onbDone||!S.onbDone.intro)setTimeout(()=>showOnb('intro'),400);});}else{userId=null;userEmail=null;userPlan='free';hideApp();setAuthStatus('','');}});}
 if(window.firebaseReady)startFirebaseListener();else window.onFirebaseReady=startFirebaseListener;
 if('serviceWorker'in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').then(r=>console.log('SW:',r.scope)).catch(e=>console.log('SW fail:',e));});}
 rollDay();

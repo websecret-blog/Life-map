@@ -1,4 +1,4 @@
-// app.js v5.5.2 — ИСПРАВЛЕННАЯ ВЕРСИЯ
+// app.js v5.5.3
 var KEY = 'space_v55';
 var activeFilter = 'all';
 var onbStep = 0, currentOnbKey = 'wheel';
@@ -16,18 +16,17 @@ var currentQuest = null;
 var treeFilter = 'all', treeSort = 'deadline';
 var recFilter = 'all';
 var ADMIN_UID = 'Ky8RVPWU6RcnvMN8awqFuWxskvr1';
-
-// ===== ЛИМИТЫ FREE (БЫЛО ОТСУТСТВУЕТ — ДОБАВЛЕНО) =====
-var LIMITS_FREE = {
-  diary: 7,
-  habits: 7,
-  wishes: 12,
-  actions: 30,
-  goals: 5,
-  tasks: 20
-};
-
 function isAdmin(){ return userId === ADMIN_UID; }
+
+// ===== ЛИМИТЫ FREE (v5.5.3) =====
+var LIMITS_FREE = {
+diary: 7,
+habits: 7,
+wishes: 12,
+actions: 30,
+goals: 5,
+tasks: 20
+};
 
 // ===== ОГРАНИЧЕНИЕ ДОСТУПА ПО УРОВНЯМ =====
 var PLAN_ACCESS = {
@@ -71,6 +70,29 @@ document.body.appendChild(t);
 requestAnimationFrame(() => { t.classList.add('show'); });
 setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); }, duration);
 }
+
+// ===== ОБНОВЛЕНИЕ ПЛАНА В РЕАЛЬНОМ ВРЕМЕНИ (v5.5.3) =====
+async function refreshPlan(){
+if(!userId||!window.firebaseGetDoc) return;
+try{
+const snap=await window.firebaseGetDoc(window.firebaseDoc(window.firebaseDb,'users',userId));
+if(snap.exists()){
+const ud=snap.data();
+const newPlan=(ud.plan||'free').toLowerCase();
+if(newPlan!==userPlan){
+userPlan=newPlan;
+if(ud.planExpiresAt)S.planExpiresAt=ud.planExpiresAt; else S.planExpiresAt=null;
+if(ud.planHistory)S.planHistory=ud.planHistory;
+localStorage.setItem(KEY,JSON.stringify(S));
+updateTabLocks();
+show();
+showToast('Уровень обновлён: '+userPlan.toUpperCase());
+}
+}
+}catch(e){ console.error('refreshPlan error:',e); }
+}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refreshPlan(); });
+window.addEventListener('pageshow',()=>{ refreshPlan(); });
 
 // ===== АВТО-СБРОС УРОВНЯ =====
 async function checkPlanExpiry() {
@@ -155,10 +177,10 @@ function save(){
 localStorage.setItem(KEY,JSON.stringify(S));
 if(userId&&window.firebaseDb){
 clearTimeout(saveDebounce);
-saveDebounce=setTimeout(()=>{ S.updatedAt=Date.now(); const p={data:S,updatedAt:S.updatedAt,email:userEmail,plan:userPlan}; if(S._createdAt)p.createdAt=S._createdAt; if(S._lastSignInAt)p.lastSignInAt=S._lastSignInAt; window.firebaseSetDoc(window.firebaseDoc(window.firebaseDb,'users',userId),p,{merge:true}).catch(e=>console.error(e)); },1000);
+saveDebounce=setTimeout(()=>{ S.updatedAt=Date.now(); const p={data:S,updatedAt:S.updatedAt,email:userEmail}; if(S._createdAt)p.createdAt=S._createdAt; if(S._lastSignInAt)p.lastSignInAt=S._lastSignInAt; window.firebaseSetDoc(window.firebaseDoc(window.firebaseDb,'users',userId),p,{merge:true}).catch(e=>console.error(e)); },1000);
 }
 }
-function showApp(){ document.getElementById('authOverlay').classList.remove('on'); document.getElementById('mainWrap').style.display='block'; document.getElementById('mainTabs').style.display='flex'; appReady=true; migrateAll(); if(!S.questProgress)S.questProgress={}; if(!S.guideProgress)S.guideProgress={}; if(!S.testResults)S.testResults={}; if(!S.toolsResults)S.toolsResults={}; if(!S._treeOpen)S._treeOpen={}; updateTabLocks(); show(); checkDailyQuote(); }
+function showApp(){ document.getElementById('authOverlay').classList.remove('on'); document.getElementById('mainWrap').style.display='block'; document.getElementById('mainTabs').style.display='flex'; appReady=true; migrateAll(); if(!S.questProgress)S.questProgress={}; if(!S.guideProgress)S.guideProgress={}; if(!S.testResults)S.testResults={}; if(!S.toolsResults)S.toolsResults={}; if(!S._treeOpen)S._treeOpen={}; updateTabLocks(); show(); checkDailyQuote(); refreshPlan(); }
 function hideApp(){ document.getElementById('authOverlay').classList.add('on'); document.getElementById('mainWrap').style.display='none'; document.getElementById('mainTabs').style.display='none'; appReady=false; }
 function updateTabLocks(){}
 function rollDay(){
@@ -477,13 +499,11 @@ const h=S.habits.find(h=>h.completedDates.includes(today));
 if(g||h){item.status='done';item.doneAt=Date.now();}
 });
 save();
-
 const recs=getRecommendations();
 let filteredRecs=recs;
 if(recFilter==='urgent')filteredRecs=recs.filter(r=>r.priority<=3);
 else if(recFilter==='growth')filteredRecs=recs.filter(r=>r.priority>3&&r.priority<99);
 else if(recFilter==='done')filteredRecs=[];
-
 const topRec=filteredRecs[0];
 let topHtml='';
 if(topRec){
@@ -529,13 +549,11 @@ const prog=getTodayProgress();
 const radius=62,circ=2*Math.PI*radius,off=circ-(prog.pct/100)*circ;
 const comp=prog.pct===100&&prog.total>0;
 const week=getWeekGrid();
-
 const freeHabits=S.habits.filter(h=>getHabitLevel(h)==='free'||getHabitLevel(h)==='custom');
 const proHabits=S.habits.filter(h=>getHabitLevel(h)==='pro');
 const premHabits=S.habits.filter(h=>getHabitLevel(h)==='premium');
 const showPro=isPro();
 const showPrem=isPremium();
-
 const circleHtml=`<div class="rhythm-progress-wrap">
  <div class="rhythm-progress-circle">
  <svg viewBox="0 0 160 160">
@@ -549,7 +567,6 @@ const circleHtml=`<div class="rhythm-progress-wrap">
  <div class="value">${prog.done} из ${prog.total}</div>
  </div>
 </div>`;
-
 let trendHtml='';
 if(showPro){
 const last7=Array.from({length:7},(_,i)=>getDayKey(-i));
@@ -584,7 +601,6 @@ trendHtml=`<div class="rhythm-trend">
  </div>
 </div>`;
 }
-
 function renderHabitSection(title,subtitle,habits,sectionClass){
 if(!habits.length) return '';
 let html=`<div class="program-section-header ${sectionClass}"><h4>${title}</h4><p>${subtitle}</p></div>`;
@@ -606,7 +622,6 @@ html+=`<div class="rhythm-habit-row clickable ${done?'done':''}" onclick="openEd
 html+=`</div>`;
 return html;
 }
-
 let html=`<div class="rhythm-today">
  <div class="rhythm-date">${new Date().toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'}).toUpperCase()}</div>
  ${circleHtml}
@@ -615,7 +630,6 @@ let html=`<div class="rhythm-today">
 `;
 if(showPro&&proHabits.length) html+=renderHabitSection('Шаги','Осознанные ритуалы. Делаются, когда есть ресурс.',proHabits,'steps');
 if(showPrem&&premHabits.length) html+=renderHabitSection('Максимум','Если есть прилив. Не обязательна. Сделала — бонус, не сделала — не вина.',premHabits,'max');
-
 if(!showPro){
 html+=`<div class="tracker-upgrade-cta"><p>🔒 Ещё 8 привычек — в PRO и Premium</p><button class="btn sm pro" onclick="showUpgradeModal()">Получить PRO</button></div>`;
 } else if(!showPrem){

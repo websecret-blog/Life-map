@@ -13,10 +13,10 @@
 <meta name="twitter:title" content="КАРТА ЖИЗНИ | Приложение по управлению ресурсами тела и психики">
 <meta name="twitter:description" content="Колесо баланса, карта желаний, трекер привычек. Планировщик целей с инструментами SMART и декомпозиции. Дневник, тесты, квесты. Рекомендации, База знаний и программы от наставника.">
 <meta name="twitter:image" content="https://storage.yandexcloud.net/energy-intensiv/life%20map%20og.JPG">
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/x-icon" href="./favicon.ico">
-<link rel="icon" type="image/png" sizes="96x96" href="./favicon-96x96.png">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="manifest" href="./manifest.json?v=5.5.3">
+<link rel="icon" type="image/x-icon" href="./favicon.ico?v=5.5.3">
+<link rel="icon" type="image/png" sizes="96x96" href="./favicon-96x96.png?v=5.5.3">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=5.5.3">
 <meta name="theme-color" content="#f4efe8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -25,14 +25,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./styles.css?v=5.5.3">
 </head>
 <body>
 
 <!-- ===== АВТОРИЗАЦИЯ ===== -->
 <div class="auth-overlay on" id="authOverlay">
   <div class="auth-card">
-    <img class="auth-logo-icon" src="./logo.png" alt="Карта жизни">
+    <img class="auth-logo-icon" src="./logo.png?v=5.5.3" alt="Карта жизни">
     <div class="logo">Карта жизни</div>
     <div class="subtitle">Войди или создай аккаунт, чтобы данные сохранялись в облаке и были доступны на любом устройстве.</div>
     <div class="field"><label>Email</label><input id="authEmail" type="email" placeholder="your@email.com" autocomplete="email"></div>
@@ -180,7 +180,7 @@
         <div class="profile-link" onclick="openPasswordModal()">Сменить пароль <span class="arrow">›</span></div>
         <div class="profile-link danger" onclick="openDeleteModal()">Удалить аккаунт <span class="arrow">›</span></div>
         <div class="profile-link" onclick="doLogout()">Выйти из аккаунта <span class="arrow">›</span></div>
-        <div class="app-footer">v5.5 · Карта жизни</div>
+        <div class="app-footer">v5.5.3 · Карта жизни</div>
       </div>
     </div>
   </section>
@@ -247,7 +247,44 @@
   if (typeof window.onFirebaseReady === 'function') window.onFirebaseReady();
 </script>
 
-<script src="./data.js"></script>
-<script src="./app.js"></script>
+<script src="./data.js?v=5.5.3"></script>
+<script src="./app.js?v=5.5.3"></script>
+
+<!-- ===== АВТООБНОВЛЕНИЕ SERVICE WORKER ===== -->
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js?v=5.5.3').then(registration => {
+      console.log('SW registered:', registration.scope);
+      
+      registration.addEventListener('updatefound', () => {
+        const newWorker = registration.installing;
+        console.log('New SW found');
+        
+        newWorker.addEventListener('statechange', () => {
+          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+            console.log('New SW installed, activating...');
+            newWorker.postMessage({ type: 'SKIP_WAITING' });
+            setTimeout(() => {
+              window.location.reload();
+            }, 500);
+          }
+        });
+      });
+      
+      setInterval(() => {
+        registration.update();
+      }, 60000);
+    }).catch(error => {
+      console.log('SW registration failed:', error);
+    });
+    
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      console.log('SW controller changed, reloading...');
+      window.location.reload();
+    });
+  });
+}
+</script>
 </body>
 </html>

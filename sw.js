@@ -1,5 +1,5 @@
-// sw.js v5.5-2
-const CACHE_NAME = 'space-v55-2'; // ← Изменён ключ!
+// sw.js v5.5.3 — принудительная очистка кэша
+const CACHE_NAME = 'space-v553';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -10,38 +10,39 @@ const ASSETS_TO_CACHE = [
   './favicon.ico',
   './favicon-96x96.png',
   './apple-touch-icon.png',
-  './logo.png'
+  './logo.png',
+  'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap'
 ];
 
-// ===== УСТАНОВКА =====
+// ===== УСТАНОВКА: сразу активируем новый SW =====
 self.addEventListener('install', (event) => {
-  console.log('[SW v5.5-2] Установка');
-  self.skipWaiting(); // ← Сразу активируем, не ждём
+  console.log('[SW v5.5.3] Установка');
+  self.skipWaiting();
 });
 
-// ===== АКТИВАЦИЯ: удаляем ВСЕ старые кеши =====
+// ===== АКТИВАЦИЯ: удаляем ВСЕ старые кэши =====
 self.addEventListener('activate', (event) => {
-  console.log('[SW v5.5-2] Активация, очищаем старые кеши');
+  console.log('[SW v5.5.3] Активация, очищаем ВСЕ старые кэши');
   event.waitUntil(
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames.map((name) => {
           if (name !== CACHE_NAME) {
-            console.log('[SW v5.5-2] Удаляем кеш:', name);
+            console.log('[SW v5.5.3] Удаляем кеш:', name);
             return caches.delete(name);
           }
         })
       );
     }).then(() => {
-      return self.clients.claim(); // ← Берём контроль над всеми вкладками
+      return self.clients.claim();
     })
   );
 });
 
-// ===== FETCH: network-first для всех файлов приложения =====
+// ===== FETCH: network-first для ВСЕХ файлов приложения =====
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-  
+
   // 1. Навигация (HTML) — network-first
   if (event.request.mode === 'navigate') {
     event.respondWith(
@@ -64,7 +65,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. JS, CSS, изображения — network-first
+  // 2. Статика (JS, CSS, изображения) — network-first
   if (
     event.request.destination === 'script' ||
     event.request.destination === 'style' ||

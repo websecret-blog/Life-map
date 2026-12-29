@@ -1,4 +1,4 @@
-// app.js v5.5.3
+// app.js v5.5.4 — защита от гонок тарифа
 var KEY = 'space_v55';
 var activeFilter = 'all';
 var onbStep = 0, currentOnbKey = 'wheel';
@@ -18,7 +18,7 @@ var recFilter = 'all';
 var ADMIN_UID = 'Ky8RVPWU6RcnvMN8awqFuWxskvr1';
 function isAdmin(){ return userId === ADMIN_UID; }
 
-// ===== ЛИМИТЫ FREE (v5.5.3) =====
+// ===== ЛИМИТЫ FREE =====
 var LIMITS_FREE = {
 diary: 7,
 habits: 7,
@@ -60,7 +60,7 @@ const sorted=Object.entries(freq).sort((a,b)=>b[1]-a[1]);
 return sorted.length?{word:sorted[0][0],count:sorted[0][1]}:{word:'—',count:0};
 }
 
-// ===== ТОСТ (п.29) =====
+// ===== ТОСТ =====
 function showToast(msg, duration){
 duration = duration || 2500;
 const t = document.createElement('div');
@@ -71,7 +71,7 @@ requestAnimationFrame(() => { t.classList.add('show'); });
 setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); }, duration);
 }
 
-// ===== ОБНОВЛЕНИЕ ПЛАНА В РЕАЛЬНОМ ВРЕМЕНИ (v5.5.3) =====
+// ===== ОБНОВЛЕНИЕ ПЛАНА В РЕАЛЬНОМ ВРЕМЕНИ (v5.5.4 — защита от гонок) =====
 async function refreshPlan(){
 if(!userId||!window.firebaseGetDoc) return;
 try{
@@ -80,13 +80,17 @@ if(snap.exists()){
 const ud=snap.data();
 const newPlan=(ud.plan||'free').toLowerCase();
 if(newPlan!==userPlan){
+// ВАЖНО: сначала обновляем память, потом UI — чтобы save() не успел записать старый план
+const oldPlan=userPlan;
 userPlan=newPlan;
 if(ud.planExpiresAt)S.planExpiresAt=ud.planExpiresAt; else S.planExpiresAt=null;
 if(ud.planHistory)S.planHistory=ud.planHistory;
+// Отменяем pending save, если он в очереди — он содержит старый userPlan
+if(saveDebounce){clearTimeout(saveDebounce);saveDebounce=null;}
 localStorage.setItem(KEY,JSON.stringify(S));
 updateTabLocks();
 show();
-showToast('Уровень обновлён: '+userPlan.toUpperCase());
+showToast('Уровень: '+oldPlan.toUpperCase()+' → '+userPlan.toUpperCase());
 }
 }
 }catch(e){ console.error('refreshPlan error:',e); }
@@ -94,7 +98,7 @@ showToast('Уровень обновлён: '+userPlan.toUpperCase());
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refreshPlan(); });
 window.addEventListener('pageshow',()=>{ refreshPlan(); });
 
-// ===== АВТО-СБРОС УРОВНЯ =====
+// ===== АВТО-СБРОС УРОВНЯ (v5.5.4 — с диагностикой) =====
 async function checkPlanExpiry() {
 if (!userPlan || userPlan === 'free') return;
 if (!userId) return;
@@ -113,12 +117,13 @@ const snap = await window.firebaseGetDoc(ref);
 if (snap.exists()) {
 const d = snap.data() || {};
 const history = d.planHistory || [];
-history.push({ from: oldPlan, to: 'free', date: now, changedBy: 'system', note: 'Автоматический сброс: срок истёк', expiresAt: null });
+history.push({ from: oldPlan, to: 'free', date: now, changedBy: 'system', note: 'Автоматический сброс: срок истёк '+fmtDate(expiresAt), expiresAt: null });
 await window.firebaseSetDoc(ref, { plan: 'free', planExpiresAt: null, planHistory: history, updatedAt: Date.now() }, { merge: true });
 }
 } catch(err) { console.error('Auto-reset error:', err); }
 }
-save(); updateTabLocks(); show(); showPlanExpiredToast(oldPlan);
+save(); updateTabLocks(); show();
+showToast('⚠️ Уровень '+oldPlan.toUpperCase()+' истёк → Free');
 }
 function showPlanExpiredToast(oldPlan) {
 const t = document.createElement('div');
@@ -173,6 +178,8 @@ if(S.dayTasks){ Object.keys(S.dayTasks).forEach(date=>{ S.dayTasks[date].forEach
 S._tasksMigrated=true;
 }
 function migrateAll(){ migrateHabits(); migrateWishes(); migrateGoals(); migrateTasks(); if(!S.dayPlan)S.dayPlan=null; if(!S.mentorSeen)S.mentorSeen={}; if(!S.planHistory)S.planHistory=[]; if(!S.dailyRecs)S.dailyRecs=null; recalcAllGoalPriorities(); }
+
+// v5.5.4: save() БЕЗ поля plan — клиент никогда не пишет тариф в Firestore
 function save(){
 localStorage.setItem(KEY,JSON.stringify(S));
 if(userId&&window.firebaseDb){
@@ -180,6 +187,7 @@ clearTimeout(saveDebounce);
 saveDebounce=setTimeout(()=>{ S.updatedAt=Date.now(); const p={data:S,updatedAt:S.updatedAt,email:userEmail}; if(S._createdAt)p.createdAt=S._createdAt; if(S._lastSignInAt)p.lastSignInAt=S._lastSignInAt; window.firebaseSetDoc(window.firebaseDoc(window.firebaseDb,'users',userId),p,{merge:true}).catch(e=>console.error(e)); },1000);
 }
 }
+
 function showApp(){ document.getElementById('authOverlay').classList.remove('on'); document.getElementById('mainWrap').style.display='block'; document.getElementById('mainTabs').style.display='flex'; appReady=true; migrateAll(); if(!S.questProgress)S.questProgress={}; if(!S.guideProgress)S.guideProgress={}; if(!S.testResults)S.testResults={}; if(!S.toolsResults)S.toolsResults={}; if(!S._treeOpen)S._treeOpen={}; updateTabLocks(); show(); checkDailyQuote(); refreshPlan(); }
 function hideApp(){ document.getElementById('authOverlay').classList.add('on'); document.getElementById('mainWrap').style.display='none'; document.getElementById('mainTabs').style.display='none'; appReady=false; }
 function updateTabLocks(){}
@@ -484,7 +492,6 @@ window.deleteWish=id=>{if(!confirm('Удалить?'))return;S.wishes=S.wishes.f
 // ===== ФОКУС =====
 function renderFocus(){ if(curSub.focus==='monitor')renderMonitor(); else if(curSub.focus==='tracker')renderTracker(); else if(curSub.focus==='calendar')renderCalendar(); }
 
-// п.16, 17, 18, 19, 20: Монитор = экран Рекомендаций
 function renderMonitor(){
 const c=document.getElementById('focusMonitorContent');if(!c)return;
 const today=getTodayKey();
@@ -529,7 +536,6 @@ const filterHtml=`<div class="rec-filters">
 c.innerHTML=`${filterHtml}${topHtml}${listHtml}`;
 }
 
-// п.21: Трекер с трёхуровневой структурой
 function getHabitLevel(h){
 const freeHabits=['Сон 8 часов','Стакан тёплой воды утром','Зарядка 5 мин','Ходить пешком'];
 const proHabits=['Медитация 5 мин','Сурья намаскар','Массаж сухой щёткой','День без сахара'];
@@ -744,7 +750,6 @@ window.openEntryFromCalendar=(type,id,dk)=>{closeModal();if(type==='diary')openE
 // ===== ПЛАН =====
 function renderPlan(){ if(curSub.plan==='tree')renderTree(); else if(curSub.plan==='tasks')renderTasks(); else if(curSub.plan==='tools')renderTools(); }
 
-// п.8: Подраздел «Задачи»
 function renderTasks(){
 const c=document.getElementById('planTasksContent');if(!c)return;
 if(userPlan==='free' && S.tasks.length >= LIMITS_FREE.tasks){
@@ -1122,7 +1127,6 @@ c.innerHTML=hero+cards;
 function openQuest(id){const q=QUESTS.find(x=>x.id===id);if(!q)return;if(!canView(q)){showPaywallModal('program');return;}currentQuest=id;document.getElementById('guideTopTitle').textContent='Квест';const p=S.questProgress[id]||{};const sh=q.steps.map(st=>{const dn=!!p[st.num];return `<div class="guide-step ${dn?'qstep-done':''}"><div class="qstep-check ${dn?'done':''}" data-qstep="${st.num}">${dn?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke:#fff"><path d="M20 6L9 17l-5-5"/></svg>':st.num}</div><div class="guide-step-body"><div class="guide-step-title">${st.title}</div><div class="guide-step-text">${st.task}</div></div></div>`;}).join('');const dn=questDone(q);document.getElementById('guideBody').innerHTML=`<div class="guide-hero"><div class="guide-hero-top"><span class="guide-hero-cat">Квест</span><span class="guide-hero-time">${dn} из ${q.steps.length}</span></div><div class="guide-hero-ic">${ROUTE_ICON}</div><h2>${q.title}</h2><p>${q.description}</p></div><div class="guide-section-title">Шаги</div>${sh}`;document.getElementById('guideOverlay').classList.add('on');document.getElementById('guideOverlay').scrollTop=0;document.querySelectorAll('#guideBody .qstep-check').forEach(el=>el.onclick=()=>toggleQuestStep(id,parseInt(el.dataset.qstep)));}
 function toggleQuestStep(qid,num){if(!S.questProgress)S.questProgress={};const p=S.questProgress[qid]=S.questProgress[qid]||{};p[num]=!p[num];save();if(currentQuest===qid)openQuest(qid);renderQuests();}
 
-// п.22: Модули с трёхуровневым доступом
 function renderModules(){const c=document.getElementById('progModules');const hero=`<div class="tips-hero"><div class="th-icon">${iconSvg('bookOpen',26)}</div><div><h3>Модули</h3><p>Большие темы программы наставника</p></div><button class="help-btn dark" onclick="showOnb('modules')">?</button></div>`;const cards=MODULES.map(m=>{const lk=!canViewPremium(m);const lbl=m.isLibrary?iconSvg('bookOpen',20):m.n;return `<div class="module-item ${lk?'locked':''}" onclick="${lk?`showPaywallModal('modules')`:`openModule('${m.n}')`}"><div class="module-num">${lbl}</div><div class="module-info"><div class="module-title">${m.t}</div><div class="module-desc">${m.d}</div></div>${lk?'<span class="module-badge pro">Premium</span>':''}</div>`;}).join('');c.innerHTML=hero+cards;}
 function openModule(n){
 const nn=parseInt(n,10);
@@ -1254,7 +1258,6 @@ window.openEditTaskModal=id=>{const t=S.tasks.find(x=>x.id===id);if(!t)return;co
 window.saveTask=id=>{const t=S.tasks.find(x=>x.id===id);if(!t)return;const txt=document.getElementById('editTaskText').value.trim();if(!txt){alert('Введи текст');return;}t.text=txt;t.date=document.getElementById('editTaskDate').value||null;t.goalId=document.getElementById('editTaskGoal').value||null;save();closeModal();show();};
 window.deleteTask=id=>{if(!confirm('Удалить?'))return;S.tasks=S.tasks.filter(t=>t.id!==id);save();closeModal();show();};
 
-// п.15, 20: Рекомендации + апсейл всегда
 function getRecommendations(){
 const recs=[];
 const today=getTodayKey();
@@ -1374,7 +1377,6 @@ function renderGuides(){const c=document.getElementById('baseGuides');const hero
 function openGuide(id){const g=GUIDES.find(x=>x.id===id);if(!g)return;if(!canView(g)){showPaywallModal('base');return;}const s=SECTORS.find(x=>x.id===g.sector);document.getElementById('guideTopTitle').textContent='Гайд';const sh=g.steps.map(st=>`<div class="guide-step"><div class="guide-step-num">${st.num}</div><div class="guide-step-body"><div class="guide-step-title">${st.title}</div><div class="guide-step-text">${st.text}</div><div class="guide-example"><div class="guide-example-label">Пример</div><div class="guide-example-text">${st.example}</div></div></div></div>`).join('');const ch=g.checklist?`<div class="guide-check"><div class="guide-check-title">${iconSvg('checkSquare',18)}Проверьте себя</div>${g.checklist.map((c,i)=>{const k=`${g.id}_${i}`;const dn=S.guideProgress[k]||false;return`<div class="guide-check-item" onclick="toggleGuideCheck('${k}','${g.id}')"><span class="ck ${dn?'done':''}" style="background:${dn?'var(--accent)':'var(--line)'};border-color:${dn?'var(--accent)':'var(--line)'}">${dn?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17l-5-5"/></svg>':''}</span><span style="${dn?'text-decoration:line-through;color:var(--ink-soft)':''}">${c}</span></div>`;}).join('')}</div>`:'';const ct=g.cta?`<button class="guide-cta" onclick="${g.cta.action}">${iconSvg('arrowRight',18)}${g.cta.text}</button>`:'';document.getElementById('guideBody').innerHTML=`<div class="guide-hero"><div class="guide-hero-top"><span class="guide-hero-cat">${g.cat}</span><span class="guide-hero-time">${g.duration}</span></div><div class="guide-hero-ic">${icon(s.ic)}</div><h2>${g.title}</h2><p>${g.intro}</p></div><div class="guide-section-title">Пошаговый план</div>${sh}${ch}${ct}`;document.getElementById('guideOverlay').classList.add('on');document.getElementById('guideOverlay').scrollTop=0;}
 function toggleGuideCheck(k,gid){if(!S.guideProgress)S.guideProgress={};S.guideProgress[k]=!S.guideProgress[k];save();openGuide(gid);}
 
-// п.23: TIPS с фильтром «Программа» и умной кнопкой
 function renderTips(){
 const c=document.getElementById('baseTips');
 const vis=tipFilter==='all'?TIPS:tipFilter==='program'?TIPS.filter(t=>t.program):TIPS.filter(t=>t.sector===tipFilter);
@@ -1408,10 +1410,12 @@ if(!t)return;
 const habitText=t.habitText||t.habit;
 const exists=S.habits.some(h=>h.text===habitText);
 if(exists){showToast('Эта привычка уже в трекере');return;}
-S.habits.push({id:'h'+Date.now(),text:habitText,sect:t.sector,streak:0,lastDone:'',completedDates:[],bestStreak:0,periodicity:t.periodicity||'daily'});
+S.habits.push({id:'h'+Date.now(),text:habitText,sect:t.sector||'health',streak:0,lastDone:'',completedDates:[],bestStreak:0,periodicity:t.periodicity||'daily'});
 save();
 showToast('Привычка добавлена в трекер ✓');
-renderTips();
+const m=MODULES.find(x=>x.n===4);
+if(m)openModule('4');
+if(curTab==='base'&&curSub.base==='tips'){renderTips();}
 }
 function renderProducts(){const c=document.getElementById('baseProducts');const hero=`<div class="tips-hero"><div class="th-icon">${iconSvg('gift',26)}</div><div><h3>Продукты</h3><p>Программы и материалы от наставника</p></div></div>`;const tl={checklist:'Чек-лист',guide:'Гайд',intensive:'Интенсив',channel:'ТГ-канал',course:'Курс',session:'Сессия'};const types=['all','checklist','guide','intensive','channel'];let fh=`<button class="product-filter ${productFilter==='all'?'on':''}" data-pf="all">Все</button>`+types.slice(1).map(t=>`<button class="product-filter ${productFilter===t?'on':''}" data-pf="${t}">${tl[t]}</button>`).join('');const vis=productFilter==='all'?PRODUCTS:PRODUCTS.filter(p=>p.type===productFilter);const cards=vis.map(p=>{const bh=p.badge?`<span class="product-badge ${p.badge==='NEW'?'new':'hit'}">${p.badge}</span>`:'';return `<div class="product-card"><div class="product-ic">${iconSvg(p.icon,24)}</div><div class="product-meta"><div class="product-type">${p.typeLabel}</div><div class="product-title">${p.title}</div><div class="product-desc">${p.desc}</div><div class="product-footer">${bh}<button class="product-btn" onclick="window.open('${p.link}','_blank')">Открыть ${iconSvg('arrowRight',12)}</button></div></div></div>`;}).join('');c.innerHTML=hero+`<div class="product-filters">${fh}</div>`+cards;c.querySelectorAll('.product-filter').forEach(b=>b.onclick=()=>{productFilter=b.dataset.pf;renderProducts();});}
 function closeModal(){document.getElementById('modalOverlay').classList.remove('on');}

@@ -105,7 +105,7 @@ document.getElementById('modalOverlay').classList.add('on');
 }
 function showTariffComparison(){
 const m=document.getElementById('modalContent');
-m.innerHTML=`<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">✕</button> <h3 style="text-align:center">Что входит в каждый уровень</h3> <div class="tariff-cards"> <div class="tariff-card"> <h4>Free</h4> <div class="tariff-desc">Всё для старта</div> <ul> <li><b>Состояние:</b> Колесо баланса и Карта желаний</li> <li><b>Фокус:</b> Монитор, Трекер, Календарь</li> <li><b>План:</b> Дерево целей, SMART, 1-3-5</li> <li><b>Рефлексия:</b> Тест на выгорание, Дневник</li> <li><b>Программы:</b> Вводный квест</li> <li><b>База:</b> 1 гайд и 1 совет в сфере</li> </ul> </div> <div class="tariff-card featured"> <h4>PRO</h4> <div class="tariff-desc">Осознанная работа</div> <ul> <li>Всё из Free</li> <li><b>План:</b> HARD, Эйзенхауэр, Декомпозиция</li> <li><b>Рефлексия:</b> Тесты на гормон и ресурс, 5 Почему</li> <li><b>База:</b> Все 24 гайда и 24 совета</li> <li><b>Программы:</b> Квесты PRO</li> <li class="no">Модули и «Путь вверх» (Premium)</li> </ul> </div> <div class="tariff-card premium-card"> <h4>Premium</h4> <div class="tariff-desc">Полное сопровождение</div> <ul> <li>Всё из PRO</li> <li><b>Программы:</b> 15 модулей + Библиотека</li> <li><b>Программы:</b> «Путь вверх» по Маслоу</li> <li><b>Программы:</b> Все квесты</li> </ul> </div> </div> <div class="tariff-contact"> Telegram: <a href="https://t.me/romanistkasecret_bot" target="_blank">@romanistkasecret_bot</a><br> Почта: <a href="mailto:romanistka.secret@yandex.ru">romanistka.secret@yandex.ru</a> <p class="paywall-phrase">«Хочу Карту жизни. Уровень такой-то»</p> </div>`;
+m.innerHTML=`<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">✕</button> <h3 style="text-align:center">Что входит в каждый уровень</h3> <div class="tariff-cards"> <div class="tariff-card"> <h4>Free</h4> <div class="tariff-desc">Всё для старта</div> <ul> <li><b>Состояние:</b> Колесо баланса и Карта желаний</li> <li><b>Фокус:</b> Монитор, Трекер, Календарь</li> <li><b>План:</b> Дерево целей, SMART, 1-3-5, Задачи</li> <li><b>Рефлексия:</b> Тест на выгорание, Дневник</li> <li><b>Программы:</b> Вводный квест</li> <li><b>База:</b> 1 гайд и 1 совет в сфере</li> </ul> </div> <div class="tariff-card featured"> <h4>PRO</h4> <div class="tariff-desc">Осознанная работа</div> <ul> <li>Всё из Free</li> <li><b>План:</b> HARD, Эйзенхауэр, Декомпозиция</li> <li><b>Рефлексия:</b> Тесты на гормон и ресурс, 5 Почему</li> <li><b>База:</b> Все 24 гайда и 24 совета</li> <li><b>Программы:</b> Квесты PRO</li> <li class="no">Модули и «Путь вверх» (Premium)</li> </ul> </div> <div class="tariff-card premium-card"> <h4>Premium</h4> <div class="tariff-desc">Полное сопровождение</div> <ul> <li>Всё из PRO</li> <li><b>Программы:</b> 15 модулей + Библиотека</li> <li><b>Программы:</b> «Путь вверх» по Маслоу</li> <li><b>Программы:</b> Все квесты</li> </ul> </div> </div> <div class="tariff-contact"> Telegram: <a href="https://t.me/romanistkasecret_bot" target="_blank">@romanistkasecret_bot</a><br> Почта: <a href="mailto:romanistka.secret@yandex.ru">romanistka.secret@yandex.ru</a> <p class="paywall-phrase">«Хочу Карту жизни. Уровень такой-то»</p> </div>`;
 document.getElementById('modalOverlay').classList.add('on');
 }
 function showUpgradeModal() {
@@ -285,6 +285,7 @@ document.querySelectorAll('#newActionPleasant button, #newActionActive button, #
 function closeSectorModal(){document.getElementById('sectorModal').classList.remove('on');}
 window.addActionToSector=(id)=>{
 const t=document.getElementById('newActionText').value.trim();if(!t)return;
+if(userPlan==='free' && S.actions.length >= LIMITS_FREE.actions){ showToast(`Лимит Free: максимум ${LIMITS_FREE.actions} действий`); return; }
 const p=document.querySelector('#newActionPleasant button.on').dataset.val==='true';
 const ac=document.querySelector('#newActionActive button.on').dataset.val==='true';
 const so=document.querySelector('#newActionSocial button.on').dataset.val==='true';
@@ -378,6 +379,7 @@ document.getElementById('modalOverlay').classList.add('on');
 };
 window.addWish=()=>{
 const t=document.getElementById('newWishText').value.trim();if(!t){alert('Введи текст');return;}
+if(userPlan==='free' && S.wishes.length >= LIMITS_FREE.wishes){ showToast(`Лимит Free: максимум ${LIMITS_FREE.wishes} желаний`); return; }
 S.wishes.push({id:'w'+Date.now(),text:t,sect:document.getElementById('newWishSect').value,status:'active',createdAt:Date.now(),note:document.getElementById('newWishNote').value.trim(),maslowLevel:document.getElementById('newWishMaslow').value||null,resolveBy:null});
 save();closeModal();renderWishMap();
 };
@@ -449,11 +451,11 @@ window.deleteWish=id=>{if(!confirm('Удалить?'))return;S.wishes=S.wishes.f
 // ===== ФОКУС =====
 function renderFocus(){ if(curSub.focus==='monitor')renderMonitor(); else if(curSub.focus==='tracker')renderTracker(); else if(curSub.focus==='calendar')renderCalendar(); }
 
-// п.16: Монитор = экран Рекомендаций
+// п.16, 17, 18, 19, 20: Монитор = экран Рекомендаций
 function renderMonitor(){
 const c=document.getElementById('focusMonitorContent');if(!c)return;
 const today=getTodayKey();
-// п.17: Генерация рекомендаций раз в сутки
+// п.17: Генерация раз в сутки
 if(!S.dailyRecs||S.dailyRecs.date!==today){
 S.dailyRecs={date:today,items:getRecommendations().map(r=>({id:r.id,status:'active'}))};
 save();
@@ -466,13 +468,13 @@ const h=S.habits.find(h=>h.completedDates.includes(today));
 if(g||h){item.status='done';item.doneAt=Date.now();}
 });
 save();
-// п.19: Фильтр рекомендаций
+
 const recs=getRecommendations();
 let filteredRecs=recs;
 if(recFilter==='urgent')filteredRecs=recs.filter(r=>r.priority<=3);
 else if(recFilter==='growth')filteredRecs=recs.filter(r=>r.priority>3&&r.priority<99);
-else if(recFilter==='done')filteredRecs=recs.filter(r=>r.id==='done');
-// Топ-рекомендация
+else if(recFilter==='done')filteredRecs=[];
+
 const topRec=filteredRecs[0];
 let topHtml='';
 if(topRec){
@@ -482,7 +484,6 @@ topHtml=`<div class="rec-top">
  <button class="rec-top-action" onclick="${topRec.action}">${iconSvg('arrowRight',14)} Перейти</button>
 </div>`;
 }
-// Полный список
 let listHtml='';
 if(filteredRecs.length>1){
 listHtml=`<div class="recommendations-block">
@@ -490,7 +491,6 @@ listHtml=`<div class="recommendations-block">
  <ul class="rec-list">${filteredRecs.slice(1).map(r=>`<li onclick="${r.action}">${iconSvg(r.icon,14)}<span>${r.text}</span>${r.badge?`<span class="rec-badge ${r.badge.cls}">${r.badge.text}</span>`:''}</li>`).join('')}</ul>
 </div>`;
 }
-// п.19: Фильтр
 const filterHtml=`<div class="rec-filters">
  <button class="rec-filter ${recFilter==='all'?'on':''}" onclick="recFilter='all';renderMonitor()">Все</button>
  <button class="rec-filter ${recFilter==='urgent'?'on':''}" onclick="recFilter='urgent';renderMonitor()">Срочные</button>
@@ -500,7 +500,19 @@ const filterHtml=`<div class="rec-filters">
 c.innerHTML=`${filterHtml}${topHtml}${listHtml}`;
 }
 
-// п.21: Трекер с кругом, трендом, периодичностью, трёхуровневой структурой
+// п.21: Трекер с трёхуровневой структурой
+function getHabitLevel(h){
+const freeHabits=['Сон 8 часов','Стакан тёплой воды утром','Зарядка 5 мин','Ходить пешком'];
+const proHabits=['Медитация 5 мин','Сурья намаскар','Массаж сухой щёткой','День без сахара'];
+const premHabits=['День фокуса на ресурсе','Новая активность/нед','Дробное питание 6 раз в день','Ритуал тренировки'];
+if(freeHabits.includes(h.text)) return 'free';
+if(proHabits.includes(h.text)) return 'pro';
+if(premHabits.includes(h.text)) return 'premium';
+return 'custom';
+}
+function getPeriodicityLabel(p){ if(!p||p==='daily') return 'ежедневно'; if(p==='weekly') return 'по расписанию'; if(p==='scheduled') return 'по расписанию'; return p; }
+function getPeriodicityClass(p){ if(!p||p==='daily') return 'daily'; if(p==='weekly') return 'weekly'; if(p==='scheduled') return 'scheduled'; return 'scheduled'; }
+
 function renderTracker(){
 const c=document.getElementById('focusTrackerContent');if(!c)return;
 const today=getTodayKey();
@@ -508,13 +520,13 @@ const prog=getTodayProgress();
 const radius=62,circ=2*Math.PI*radius,off=circ-(prog.pct/100)*circ;
 const comp=prog.pct===100&&prog.total>0;
 const week=getWeekGrid();
-// Разделяем привычки по уровням
+
 const freeHabits=S.habits.filter(h=>getHabitLevel(h)==='free'||getHabitLevel(h)==='custom');
 const proHabits=S.habits.filter(h=>getHabitLevel(h)==='pro');
 const premHabits=S.habits.filter(h=>getHabitLevel(h)==='premium');
 const showPro=isPro();
 const showPrem=isPremium();
-// Круг прогресса
+
 const circleHtml=`<div class="rhythm-progress-wrap">
  <div class="rhythm-progress-circle">
  <svg viewBox="0 0 160 160">
@@ -528,7 +540,7 @@ const circleHtml=`<div class="rhythm-progress-wrap">
  <div class="value">${prog.done} из ${prog.total}</div>
  </div>
 </div>`;
-// Тренд за неделю (PRO+)
+
 let trendHtml='';
 if(showPro){
 const last7=Array.from({length:7},(_,i)=>getDayKey(-i));
@@ -563,9 +575,9 @@ trendHtml=`<div class="rhythm-trend">
  </div>
 </div>`;
 }
-// Рендер секции привычек
+
 function renderHabitSection(title,subtitle,habits,sectionClass){
-if(!habits.length)return '';
+if(!habits.length) return '';
 let html=`<div class="program-section-header ${sectionClass}"><h4>${title}</h4><p>${subtitle}</p></div>`;
 html+=`<div class="rhythm-habit-list">`;
 habits.forEach(h=>{
@@ -585,19 +597,16 @@ html+=`<div class="rhythm-habit-row clickable ${done?'done':''}" onclick="openEd
 html+=`</div>`;
 return html;
 }
+
 let html=`<div class="rhythm-today">
  <div class="rhythm-date">${new Date().toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'}).toUpperCase()}</div>
  ${circleHtml}
  ${trendHtml}
  ${renderHabitSection('Фундамент','Делается даже на нуле энергии. Это то, что даёт силы на всё остальное.',freeHabits,'')}
 `;
-if(showPro&&proHabits.length){
-html+=renderHabitSection('Шаги','Осознанные ритуалы. Делаются, когда есть ресурс.',proHabits,'steps');
-}
-if(showPrem&&premHabits.length){
-html+=renderHabitSection('Максимум','Если есть прилив. Не обязательна. Сделала — бонус, не сделала — не вина.',premHabits,'max');
-}
-// Тизеры апгрейда
+if(showPro&&proHabits.length) html+=renderHabitSection('Шаги','Осознанные ритуалы. Делаются, когда есть ресурс.',proHabits,'steps');
+if(showPrem&&premHabits.length) html+=renderHabitSection('Максимум','Если есть прилив. Не обязательна. Сделала — бонус, не сделала — не вина.',premHabits,'max');
+
 if(!showPro){
 html+=`<div class="tracker-upgrade-cta"><p>🔒 Ещё 8 привычек — в PRO и Premium</p><button class="btn sm pro" onclick="showUpgradeModal()">Получить PRO</button></div>`;
 } else if(!showPrem){
@@ -614,27 +623,7 @@ c.querySelectorAll('.rh-check-btn').forEach(el=>el.onclick=(e)=>{e.stopPropagati
 c.querySelectorAll('.week-dot').forEach(el=>el.onclick=()=>toggleHabitOnDate(el.dataset.habit,el.dataset.day));
 const ma=document.getElementById('markAllBtn');if(ma)ma.onclick=()=>{S.habits.forEach(h=>{if(!h.completedDates.includes(today)){h.completedDates.push(today);if(h.frozen){h.frozen=false;h.frozenUntil=null;}}recalcStreak(h);});save();renderTracker();};
 }
-function getHabitLevel(h){
-const freeHabits=['Сон 8 часов','Стакан тёплой воды утром','Зарядка 5 мин','Ходить пешком'];
-const proHabits=['Медитация 5 мин','Сурья намаскар','Массаж сухой щёткой','День без сахара'];
-const premHabits=['День фокуса на ресурсе','Новая активность/нед','Дробное питание 6 раз в день','Ритуал тренировки'];
-if(freeHabits.includes(h.text))return 'free';
-if(proHabits.includes(h.text))return 'pro';
-if(premHabits.includes(h.text))return 'premium';
-return 'custom';
-}
-function getPeriodicityLabel(p){
-if(!p||p==='daily')return 'ежедневно';
-if(p==='weekly')return 'по расписанию';
-if(p==='scheduled')return 'по расписанию';
-return p;
-}
-function getPeriodicityClass(p){
-if(!p||p==='daily')return 'daily';
-if(p==='weekly')return 'weekly';
-if(p==='scheduled')return 'scheduled';
-return 'scheduled';
-}
+
 window.openAddHabitModal=()=>{
 const m=document.getElementById('modalContent');
 m.innerHTML=`<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">✕</button>
@@ -647,7 +636,7 @@ document.getElementById('modalOverlay').classList.add('on');
 };
 window.addHabit=()=>{
 const t=document.getElementById('newHabitText').value.trim();if(!t){alert('Введи текст');return;}
-// Проверка дубля (п.29)
+if(userPlan==='free' && S.habits.length >= LIMITS_FREE.habits){ showToast(`Лимит Free: максимум ${LIMITS_FREE.habits} привычек`); return; }
 const exists=S.habits.some(h=>h.text===t);
 if(exists){showToast('Эта привычка уже в трекере');return;}
 S.habits.push({id:'h'+Date.now(),text:t,sect:document.getElementById('newHabitSect').value,streak:0,lastDone:'',completedDates:[],bestStreak:0,periodicity:document.getElementById('newHabitPeriodicity').value||'daily'});
@@ -735,13 +724,13 @@ function renderPlan(){ if(curSub.plan==='tree')renderTree(); else if(curSub.plan
 // п.8: Подраздел «Задачи»
 function renderTasks(){
 const c=document.getElementById('planTasksContent');if(!c)return;
-// п.26: Лимит Free
-if(userPlan==='free'&&S.tasks.length>=LIMITS_FREE.tasks){
+if(userPlan==='free' && S.tasks.length >= LIMITS_FREE.tasks){
 c.innerHTML=`<div class="limit-warning">${iconSvg('alertTriangle',16)} <strong>Лимит Free:</strong> максимум ${LIMITS_FREE.tasks} задач. Перейди на PRO для безлимита.</div>`;
 return;
 }
 let filtered=[...S.tasks];
-const taskFilter=document.getElementById('taskFilter')?.value||'all';
+const taskFilterEl=document.getElementById('taskFilter');
+const taskFilter=taskFilterEl?taskFilterEl.value:'all';
 if(taskFilter==='done')filtered=filtered.filter(t=>t.done);
 else if(taskFilter==='active')filtered=filtered.filter(t=>!t.done);
 const sorted=filtered.sort((a,b)=>{
@@ -764,13 +753,12 @@ const g=S.goals.find(g=>g.id===t.goalId);
 return `<div class="goal-task ${t.done?'done':''}">
  <div class="goal-task-check ${t.done?'done':''}" onclick="toggleTask('${t.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17l-5-5"/></svg></div>
  <div class="goal-task-text" onclick="openEditTaskModal('${t.id}')">${t.text}${g?`<div style="font-size:10px;color:var(--ink-soft);margin-top:2px">${g.text}</div>`:''}</div>
- ${t.date?`<span class="goal-task-deadline">до ${t.date}</span>`:''}
 </div>`;
 }).join('');
 } else {
 html+=`<div class="card empty"><div class="ic">${iconSvg('list',30)}</div><h3>Нет задач</h3><p>Добавь первую задачу</p><button class="btn sm" onclick="openAddTaskModal()">+ Добавить задачу</button></div>`;
 }
-html+=`</div><button class="btn" onclick="openAddTaskModal()">+ Добавить задачу</button>`;
+html+=`</div><button class="btn" onclick="openAddTaskModal()" style="margin-top:10px">+ Добавить задачу</button>`;
 c.innerHTML=html;
 }
 window.openAddTaskModal=()=>{
@@ -792,7 +780,7 @@ sel.innerHTML='<option value="">— без подцели —</option>'+(g?.subg
 };
 window.addTask=()=>{
 const t=document.getElementById('newTaskText').value.trim();if(!t){alert('Введи текст');return;}
-if(userPlan==='free'&&S.tasks.length>=LIMITS_FREE.tasks){showToast(`Лимит Free: максимум ${LIMITS_FREE.tasks} задач`);return;}
+if(userPlan==='free' && S.tasks.length >= LIMITS_FREE.tasks){ showToast(`Лимит Free: максимум ${LIMITS_FREE.tasks} задач`); return; }
 S.tasks.push({id:'t'+Date.now(),text:t,date:document.getElementById('newTaskDate').value||null,goalId:document.getElementById('newTaskGoal').value||null,subgoalId:document.getElementById('newTaskSubgoal').value||null,quadrant:'',size:'',done:false,priority:'medium',createdAt:Date.now()});
 save();closeModal();renderTasks();
 };
@@ -862,7 +850,7 @@ document.getElementById('modalOverlay').classList.add('on');
 };
 window.addGoal=()=>{
 const t=document.getElementById('newGoalText').value.trim();if(!t){alert('Введи текст');return;}
-if(userPlan==='free'&&S.goals.length>=LIMITS_FREE.goals){showToast(`Лимит Free: максимум ${LIMITS_FREE.goals} целей`);return;}
+if(userPlan==='free' && S.goals.length >= LIMITS_FREE.goals){ showToast(`Лимит Free: максимум ${LIMITS_FREE.goals} целей`); return; }
 const gid='g'+Date.now();
 S.goals.push({id:gid,text:t,sect:document.getElementById('newGoalSect').value,deadline:document.getElementById('newGoalDeadline').value,criterion:document.getElementById('newGoalCriterion').value.trim(),progress:0,priority:'medium',subgoals:[],toolData:{},createdAt:Date.now(),completedAt:null});
 recalcGoalPriority(gid);
@@ -1037,7 +1025,7 @@ window.saveWhy5Modal=()=>{const tool=PRACTICES.find(t=>t.id==='why5');const resu
 window.transferWhy5ToGoal=()=>{const r=S.toolsResults&&S.toolsResults.why5;if(!r||!r.why5){alert('Заполни 5 Почему');return;}S.goals.push({id:'g'+Date.now(),text:'Решить: '+r.why5,sect:'grow',deadline:'',criterion:'',progress:0,priority:'high',subgoals:[],toolData:{why5:r},createdAt:Date.now(),completedAt:null});save();alert('Цель создана');closeModal();go('plan');document.querySelector('[data-s=tree]').click();};
 function renderDiary(){
 const c=document.getElementById('reflectionDiaryContent');if(!c)return;
-if(userPlan==='free'&&S.diary.length>=LIMITS_FREE.diary){
+if(userPlan==='free' && S.diary.length >= LIMITS_FREE.diary){
 c.innerHTML=`<div class="limit-warning">${iconSvg('alertTriangle',16)} <strong>Лимит Free:</strong> максимум ${LIMITS_FREE.diary} записей. Перейди на PRO для безлимита.</div>`;
 return;
 }
@@ -1117,19 +1105,24 @@ function openModule(n){
 const nn=parseInt(n,10);
 const m=MODULES.find(x=>x.n===nn);
 if(!m)return;
-if(!canViewPremium(m)){showPaywallModal('modules');return;}
+// п.22: Модуль 4 доступен всем, но с размытием
+if(m.n===4){
 document.getElementById('guideTopTitle').textContent='Модуль';
-const hl=!!m.link;
-if(m.n===4&&m.topics){
 const topicsHtml=renderModuleTopics(m);
+const hl=!!m.link;
 const ob=hl?`<button class="guide-cta" onclick="window.open('${m.link}','_blank')">${iconSvg('arrowRight',18)} Открыть на платформе</button>`:`<div class="card empty" style="margin-top:8px"><h3>Модуль готовится</h3></div>`;
 const rb=hl?`<div class="reg-box"><div class="reg-box-title">Как открыть модуль</div><div class="reg-step"><span class="rn">1</span><span>Нажми «Открыть на платформе».</span></div><div class="reg-step"><span class="rn">2</span><span>Если доступ не открылся, напиши в бот <a href="https://t.me/romanistkasecret_bot" target="_blank" style="color:var(--accent-soft)">@romanistkasecret_bot</a> фразу: «Хочу бесплатный доступ к Платформе».</span></div></div>`:'';
 document.getElementById('guideBody').innerHTML=`<div class="guide-hero"><div class="guide-hero-top"><span class="guide-hero-cat">Модуль ${m.n}</span><span class="guide-hero-time">Тема</span></div><h2>${m.t}</h2><p>${m.d}</p></div><div class="guide-section-title">О модуле</div><div class="guide-step"><div class="guide-step-body"><div class="guide-step-text" style="margin-bottom:0">${m.text}</div></div></div>${topicsHtml}${rb}${ob}`;
-} else {
+document.getElementById('guideOverlay').classList.add('on');
+document.getElementById('guideOverlay').scrollTop=0;
+return;
+}
+if(!canViewPremium(m)){showPaywallModal('modules');return;}
+document.getElementById('guideTopTitle').textContent='Модуль';
+const hl=!!m.link;
 const ob=hl?`<button class="guide-cta" onclick="window.open('${m.link}','_blank')">${iconSvg('arrowRight',18)} Открыть на платформе</button>`:`<div class="card empty" style="margin-top:8px"><h3>Модуль готовится</h3></div>`;
 const rb=hl?`<div class="reg-box"><div class="reg-box-title">Как открыть модуль</div><div class="reg-step"><span class="rn">1</span><span>Нажми «Открыть на платформе».</span></div><div class="reg-step"><span class="rn">2</span><span>Если доступ не открылся, напиши в бот <a href="https://t.me/romanistkasecret_bot" target="_blank" style="color:var(--accent-soft)">@romanistkasecret_bot</a> фразу: «Хочу бесплатный доступ к Платформе».</span></div></div>`:'';
 document.getElementById('guideBody').innerHTML=`<div class="guide-hero"><div class="guide-hero-top"><span class="guide-hero-cat">${m.isLibrary?'Материалы':'Модуль '+m.n}</span><span class="guide-hero-time">Тема</span></div><h2>${m.t}</h2><p>${m.d}</p></div><div class="guide-section-title">О модуле</div><div class="guide-step"><div class="guide-step-body"><div class="guide-step-text" style="margin-bottom:0">${m.text}</div></div></div>${rb}${ob}`;
-}
 document.getElementById('guideOverlay').classList.add('on');
 document.getElementById('guideOverlay').scrollTop=0;
 }
@@ -1239,7 +1232,7 @@ window.openEditTaskModal=id=>{const t=S.tasks.find(x=>x.id===id);if(!t)return;co
 window.saveTask=id=>{const t=S.tasks.find(x=>x.id===id);if(!t)return;const txt=document.getElementById('editTaskText').value.trim();if(!txt){alert('Введи текст');return;}t.text=txt;t.date=document.getElementById('editTaskDate').value||null;t.goalId=document.getElementById('editTaskGoal').value||null;save();closeModal();show();};
 window.deleteTask=id=>{if(!confirm('Удалить?'))return;S.tasks=S.tasks.filter(t=>t.id!==id);save();closeModal();show();};
 
-// п.15, п.20: Рекомендации + апсейл всегда
+// п.15, 20: Рекомендации + апсейл всегда
 function getRecommendations(){
 const recs=[];
 const today=getTodayKey();
@@ -1365,13 +1358,13 @@ function toggleGuideCheck(k,gid){if(!S.guideProgress)S.guideProgress={};S.guideP
 function renderTips(){
 const c=document.getElementById('baseTips');
 const vis=tipFilter==='all'?TIPS:tipFilter==='program'?TIPS.filter(t=>t.program):TIPS.filter(t=>t.sector===tipFilter);
-const fc=vis.filter(t=>canView(t)).length;
-let fh=`<button class="tip-filter ${tipFilter==='all'?'on':''}" style="${tipFilter==='all'?'background:var(--accent)':''}" data-tf="all">Все</button>`+SECTORS.map(s=>`<button class="tip-filter ${tipFilter===s.id?'on':''}" style="${tipFilter===s.id?'background:'+SECTOR_COLORS[s.id]:''}" data-tf="${s.id}">${s.n}</button>`).join('')+`<button class="tip-filter program ${tipFilter==='program'?'on':''}" data-tf="program">Программа</button>`;
+const fc=vis.filter(t=>canView(t)||isAdmin()).length;
+let fh=`<button class="tip-filter program ${tipFilter==='program'?'on':''}" data-tf="program">Программа</button>`+`<button class="tip-filter ${tipFilter==='all'?'on':''}" style="${tipFilter==='all'?'background:var(--accent)':''}" data-tf="all">Все</button>`+SECTORS.map(s=>`<button class="tip-filter ${tipFilter===s.id?'on':''}" style="${tipFilter===s.id?'background:'+SECTOR_COLORS[s.id]:''}" data-tf="${s.id}">${s.n}</button>`).join('');
 let ch=vis.map(t=>{
 const s=SECTORS.find(x=>x.id===t.sector);
 const col=SECTOR_COLORS[t.sector]||'#8a9a7b';
 const io=tipOpen===t.id;
-const lk=!canView(t);
+const lk=!isAdmin()&&!canView(t);
 const cs=`background:${col}22;color:${col}`;
 let bh;
 if(lk){
@@ -1404,8 +1397,7 @@ function renderProducts(){const c=document.getElementById('baseProducts');const 
 function closeModal(){document.getElementById('modalOverlay').classList.remove('on');}
 
 // ===== ЦИТАТЫ =====
-// п.1: Цитата показывается при входе на всех уровнях
-// п.4: Новая логика по уровням
+// п.1, п.4, п.5
 function checkDailyQuote(){
 const today=getTodayKey();
 if(userPlan==='free'){
@@ -1432,7 +1424,7 @@ save();
 window.nextQuote=()=>{S.lastQuoteIndex=(S.lastQuoteIndex+1)%QUOTES.length;save();showQuoteModal();};
 
 // ===== ПРОФИЛЬ =====
-// п.3: Бейдж админа отдельно от уровня
+// п.3: Бейдж админа отдельно
 function renderMe(){document.getElementById('inName').value=S.name||'';document.getElementById('profileAvatar').textContent=(S.name||'Я').trim().charAt(0).toUpperCase()||'М';document.getElementById('profileEmail').textContent=userEmail||'—';updatePlanInfo();renderProfileTariffInfo();}
 function updatePlanInfo(){
 const pn={free:'Free',pro:'PRO',premium:'Premium'};
@@ -1496,7 +1488,7 @@ function closeOnb(){document.getElementById('onbOverlay').classList.remove('on')
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>go(t.dataset.t));
 
 // ===== FIREBASE =====
-function startFirebaseListener(){if(!window.firebaseOnAuth)return;window.firebaseOnAuth(window.firebaseAuth,user=>{if(user){userId=user.uid;userEmail=user.email||null;window.firebaseGetDoc(window.firebaseDoc(window.firebaseDb,'users',userId)).then(snap=>{if(snap.exists()){const cd=snap.data().data;if(cd&&cd.sectors){S=cd;localStorage.setItem(KEY,JSON.stringify(S));}const ud=snap.data();userPlan=ud.plan||'free';if(user.metadata){const p={email:user.email};if(!ud.createdAt&&user.metadata.creationTime)p.createdAt=user.metadata.creationTime;if(user.metadata.lastSignInTime)p.lastSignInAt=user.metadata.lastSignInTime;window.firebaseSetDoc(window.firebaseDoc(window.firebaseDb,'users',userId),p,{merge:true}).catch(()=>{});}if(ud.planExpiresAt)S.planExpiresAt=ud.planExpiresAt;if(ud.planHistory)S.planHistory=ud.planHistory;S._createdAt=ud.createdAt||(user.metadata&&user.metadata.creationTime)||null;S._lastSignInAt=(user.metadata&&user.metadata.lastSignInTime)||ud.lastSignInAt||null;}else{userPlan='free';if(user.metadata){window.firebaseSetDoc(window.firebaseDoc(window.firebaseDb,'users',userId),{email:user.email,plan:'free',createdAt:user.metadata.creationTime,lastSignInAt:user.metadata.lastSignInTime,updatedAt:Date.now(),data:fresh()}).catch(()=>{});S._createdAt=user.metadata.creationTime;S._lastSignInAt=user.metadata.lastSignInTime;}}if(typeof S.onbDone==='boolean')S.onbDone=S.onbDone?{wheel:true}:{};showApp();checkPlanExpiry();if(!S.onbDone||!S.onbDone.wheel)setTimeout(()=>showOnb('wheel'),400);}).catch(()=>{userPlan='free';showApp();checkPlanExpiry();if(!S.onbDone||!S.onbDone.wheel)setTimeout(()=>showOnb('wheel'),400);});}else{userId=null;userEmail=null;userPlan='free';hideApp();setAuthStatus('','');}});}
+function startFirebaseListener(){if(!window.firebaseOnAuth)return;window.firebaseOnAuth(window.firebaseAuth,user=>{if(user){userId=user.uid;userEmail=user.email||null;window.firebaseGetDoc(window.firebaseDoc(window.firebaseDb,'users',userId)).then(snap=>{if(snap.exists()){const cd=snap.data().data;if(cd&&cd.sectors){S=cd;localStorage.setItem(KEY,JSON.stringify(S));}const ud=snap.data();userPlan=ud.plan||'free';if(user.metadata){const p={email:user.email};if(!ud.createdAt&&user.metadata.creationTime)p.createdAt=user.metadata.creationTime;if(user.metadata.lastSignInTime)p.lastSignInAt=user.metadata.lastSignInTime;window.firebaseSetDoc(window.firebaseDoc(window.firebaseDb,'users',userId),p,{merge:true}).catch(()=>{});}if(ud.planExpiresAt)S.planExpiresAt=ud.planExpiresAt;if(ud.planHistory)S.planHistory=ud.planHistory;S._createdAt=ud.createdAt||(user.metadata&&user.metadata.creationTime)||null;S._lastSignInAt=(user.metadata&&user.metadata.lastSignInTime)||ud.lastSignInAt||null;}else{userPlan='free';if(user.metadata){window.firebaseSetDoc(window.firebaseDoc(window.firebaseDb,'users',userId),{email:user.email,plan:'free',createdAt:user.metadata.creationTime,lastSignInAt:user.metadata.lastSignInTime,updatedAt:Date.now(),data:fresh()}).catch(()=>{});S._createdAt=user.metadata.creationTime;S._lastSignInAt=user.metadata.lastSignInTime;}}if(!S.onbDone||typeof S.onbDone!=='object')S.onbDone={};showApp();checkPlanExpiry();if(!S.onbDone.intro){setTimeout(()=>showOnb('intro'),400);} else if(!S.onbDone.wheel){setTimeout(()=>showOnb('wheel'),400);}).catch(()=>{userPlan='free';showApp();checkPlanExpiry();if(!S.onbDone||!S.onbDone.intro)setTimeout(()=>showOnb('intro'),400);});}else{userId=null;userEmail=null;userPlan='free';hideApp();setAuthStatus('','');}});}
 if(window.firebaseReady)startFirebaseListener();else window.onFirebaseReady=startFirebaseListener;
 if('serviceWorker'in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').then(r=>console.log('SW:',r.scope)).catch(e=>console.log('SW fail:',e));});}
 rollDay();

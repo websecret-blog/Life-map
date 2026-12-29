@@ -1,4 +1,3 @@
-// sw.js v5.5
 const CACHE_NAME = 'space-v55';
 const ASSETS_TO_CACHE = [
   './',
@@ -19,11 +18,11 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) => {
-        console.log('[SW] Кэширование ресурсов v5.5');
+        console.log('[SW v5.5] Кэширование ресурсов');
         return cache.addAll(ASSETS_TO_CACHE);
       })
       .catch((err) => {
-        console.warn('[SW] Не удалось закэшировать все ресурсы:', err);
+        console.warn('[SW v5.5] Не удалось закэшировать все ресурсы:', err);
       })
   );
   // Активируем новый SW сразу, не ждём закрытия старого
@@ -38,14 +37,15 @@ self.addEventListener('activate', (event) => {
         cacheNames
           .filter((name) => name !== CACHE_NAME)
           .map((name) => {
-            console.log('[SW] Удаление старого кэша:', name);
+            console.log('[SW v5.5] Удаление старого кэша:', name);
             return caches.delete(name);
           })
       );
+    }).then(() => {
+      // Берём контроль над всеми страницами сразу
+      return self.clients.claim();
     })
   );
-  // Берём контроль над всеми страницами сразу
-  self.clients.claim();
 });
 
 // ===== FETCH: стратегия для разных типов запросов =====
@@ -89,7 +89,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 3. Статика (JS, CSS, изображения, manifest) — cache-first
+  // 3. Статика (JS, CSS, изображения, manifest) — network-first с обновлением кэша
   if (
     event.request.destination === 'script' ||
     event.request.destination === 'style' ||
@@ -101,9 +101,19 @@ self.addEventListener('fetch', (event) => {
     url.pathname.endsWith('.ico')
   ) {
     event.respondWith(
-      caches.match(event.request).then((cached) => {
-        return cached || fetch(event.request);
-      })
+      fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200) {
+            const responseClone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, responseClone);
+            });
+          }
+          return response;
+        })
+        .catch(() => {
+          return caches.match(event.request);
+        })
     );
     return;
   }
@@ -111,7 +121,7 @@ self.addEventListener('fetch', (event) => {
   // 4. Firebase и другие внешние API — только сеть (не кэшируем)
   if (
     url.hostname.includes('firebase') ||
-    url.hostname.includes('googleapis.com') && !url.hostname.includes('fonts') ||
+    (url.hostname.includes('googleapis.com') && !url.hostname.includes('fonts')) ||
     url.hostname.includes('yandexcloud.net')
   ) {
     event.respondWith(fetch(event.request));
@@ -137,7 +147,6 @@ self.addEventListener('fetch', (event) => {
 });
 
 // ===== ОБНОВЛЕНИЕ КЭША ПО ЗАПРОСУ =====
-// Вызывается из приложения при необходимости
 self.addEventListener('message', (event) => {
   if (event.data === 'SKIP_WAITING') {
     self.skipWaiting();

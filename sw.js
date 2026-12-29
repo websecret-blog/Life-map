@@ -1,4 +1,5 @@
-const CACHE_NAME = 'space-v55';
+// sw.js v5.5-2
+const CACHE_NAME = 'space-v55-2'; // ← Изменён ключ!
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -9,59 +10,49 @@ const ASSETS_TO_CACHE = [
   './favicon.ico',
   './favicon-96x96.png',
   './apple-touch-icon.png',
-  './logo.png',
-  'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap'
+  './logo.png'
 ];
 
-// ===== УСТАНОВКА: кэшируем основные файлы =====
+// ===== УСТАНОВКА =====
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => {
-        console.log('[SW v5.5] Кэширование ресурсов');
-        return cache.addAll(ASSETS_TO_CACHE);
-      })
-      .catch((err) => {
-        console.warn('[SW v5.5] Не удалось закэшировать все ресурсы:', err);
-      })
-  );
-  // Активируем новый SW сразу, не ждём закрытия старого
-  self.skipWaiting();
+  console.log('[SW v5.5-2] Установка');
+  self.skipWaiting(); // ← Сразу активируем, не ждём
 });
 
-// ===== АКТИВАЦИЯ: удаляем старые кэши =====
+// ===== АКТИВАЦИЯ: удаляем ВСЕ старые кеши =====
 self.addEventListener('activate', (event) => {
+  console.log('[SW v5.5-2] Активация, очищаем старые кеши');
   event.waitUntil(
     caches.keys().then((cacheNames) => {
       return Promise.all(
-        cacheNames
-          .filter((name) => name !== CACHE_NAME)
-          .map((name) => {
-            console.log('[SW v5.5] Удаление старого кэша:', name);
+        cacheNames.map((name) => {
+          if (name !== CACHE_NAME) {
+            console.log('[SW v5.5-2] Удаляем кеш:', name);
             return caches.delete(name);
-          })
+          }
+        })
       );
     }).then(() => {
-      // Берём контроль над всеми страницами сразу
-      return self.clients.claim();
+      return self.clients.claim(); // ← Берём контроль над всеми вкладками
     })
   );
 });
 
-// ===== FETCH: стратегия для разных типов запросов =====
+// ===== FETCH: network-first для всех файлов приложения =====
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-
-  // 1. Навигация (HTML) — network-first, fallback на кэш
+  
+  // 1. Навигация (HTML) — network-first
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request)
         .then((response) => {
-          // Клонируем и сохраняем в кэш для оффлайн
-          const responseClone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseClone);
-          });
+          if (response && response.status === 200) {
+            const responseClone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, responseClone);
+            });
+          }
           return response;
         })
         .catch(() => {
@@ -73,23 +64,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. Шрифты Google — cache-first с долгим TTL
-  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
-    event.respondWith(
-      caches.match(event.request).then((cached) => {
-        return cached || fetch(event.request).then((response) => {
-          const responseClone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseClone);
-          });
-          return response;
-        });
-      })
-    );
-    return;
-  }
-
-  // 3. Статика (JS, CSS, изображения, manifest) — network-first с обновлением кэша
+  // 2. JS, CSS, изображения — network-first
   if (
     event.request.destination === 'script' ||
     event.request.destination === 'style' ||
@@ -118,17 +93,33 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 4. Firebase и другие внешние API — только сеть (не кэшируем)
+  // 3. Шрифты Google — cache-first
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        return cached || fetch(event.request).then((response) => {
+          const responseClone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, responseClone);
+          });
+          return response;
+        });
+      })
+    );
+    return;
+  }
+
+  // 4. Firebase и внешние API — только сеть
   if (
     url.hostname.includes('firebase') ||
-    (url.hostname.includes('googleapis.com') && !url.hostname.includes('fonts')) ||
+    url.hostname.includes('googleapis.com') ||
     url.hostname.includes('yandexcloud.net')
   ) {
     event.respondWith(fetch(event.request));
     return;
   }
 
-  // 5. Всё остальное — network-first с fallback на кэш
+  // 5. Всё остальное — network-first
   event.respondWith(
     fetch(event.request)
       .then((response) => {
@@ -146,7 +137,7 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// ===== ОБНОВЛЕНИЕ КЭША ПО ЗАПРОСУ =====
+// ===== ОБНОВЛЕНИЕ ПО ЗАПРОСУ =====
 self.addEventListener('message', (event) => {
   if (event.data === 'SKIP_WAITING') {
     self.skipWaiting();

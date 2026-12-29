@@ -1,80 +1,150 @@
-// sw.js v5.4
-var CACHE_NAME = 'romanistka-v17'; // ← обновлено с v16 на v17
-
-var ASSETS_TO_CACHE = [
+// sw.js v5.5
+const CACHE_NAME = 'space-v55';
+const ASSETS_TO_CACHE = [
   './',
   './index.html',
-  './styles.css',
   './data.js',
+  './styles.css',
   './app.js',
   './manifest.json',
-  './logo.png',
   './favicon.ico',
   './favicon-96x96.png',
-  './apple-touch-icon.png'
+  './apple-touch-icon.png',
+  './logo.png',
+  'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap'
 ];
 
-self.addEventListener('install', function(event) {
-  console.log('[SW] Installing', CACHE_NAME);
+// ===== УСТАНОВКА: кэшируем основные файлы =====
+self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(function(cache) {
-        console.log('[SW] Caching app shell');
+      .then((cache) => {
+        console.log('[SW] Кэширование ресурсов v5.5');
         return cache.addAll(ASSETS_TO_CACHE);
       })
-      .catch(function(err) {
-        console.warn('[SW] Cache addAll failed:', err);
+      .catch((err) => {
+        console.warn('[SW] Не удалось закэшировать все ресурсы:', err);
       })
   );
+  // Активируем новый SW сразу, не ждём закрытия старого
   self.skipWaiting();
 });
 
-self.addEventListener('activate', function(event) {
-  console.log('[SW] Activating', CACHE_NAME);
+// ===== АКТИВАЦИЯ: удаляем старые кэши =====
+self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then(function(cacheNames) {
+    caches.keys().then((cacheNames) => {
       return Promise.all(
-        cacheNames.filter(function(cacheName) {
-          return cacheName !== CACHE_NAME;
-        }).map(function(cacheName) {
-          console.log('[SW] Deleting old cache:', cacheName);
-          return caches.delete(cacheName);
-        })
+        cacheNames
+          .filter((name) => name !== CACHE_NAME)
+          .map((name) => {
+            console.log('[SW] Удаление старого кэша:', name);
+            return caches.delete(name);
+          })
       );
     })
   );
+  // Берём контроль над всеми страницами сразу
   self.clients.claim();
 });
 
-self.addEventListener('fetch', function(event) {
-  // Для HTML-документов — network first, иначе cache first
+// ===== FETCH: стратегия для разных типов запросов =====
+self.addEventListener('fetch', (event) => {
+  const url = new URL(event.request.url);
+
+  // 1. Навигация (HTML) — network-first, fallback на кэш
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request)
-        .then(function(response) {
-          var responseClone = response.clone();
-          caches.open(CACHE_NAME).then(function(cache) {
+        .then((response) => {
+          // Клонируем и сохраняем в кэш для оффлайн
+          const responseClone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => {
             cache.put(event.request, responseClone);
           });
           return response;
         })
-        .catch(function() {
-          return caches.match(event.request).then(function(response) {
-            return response || caches.match('./index.html');
+        .catch(() => {
+          return caches.match(event.request).then((cached) => {
+            return cached || caches.match('./index.html');
           });
         })
     );
-  } else {
+    return;
+  }
+
+  // 2. Шрифты Google — cache-first с долгим TTL
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
     event.respondWith(
-      caches.match(event.request)
-        .then(function(response) {
-          return response || fetch(event.request);
-        })
-        .catch(function() {
-          if (event.request.destination === 'document') {
-            return caches.match('./index.html');
-          }
-        })
+      caches.match(event.request).then((cached) => {
+        return cached || fetch(event.request).then((response) => {
+          const responseClone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, responseClone);
+          });
+          return response;
+        });
+      })
     );
+    return;
+  }
+
+  // 3. Статика (JS, CSS, изображения, manifest) — cache-first
+  if (
+    event.request.destination === 'script' ||
+    event.request.destination === 'style' ||
+    event.request.destination === 'image' ||
+    event.request.destination === 'manifest' ||
+    url.pathname.endsWith('.js') ||
+    url.pathname.endsWith('.css') ||
+    url.pathname.endsWith('.png') ||
+    url.pathname.endsWith('.ico')
+  ) {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        return cached || fetch(event.request);
+      })
+    );
+    return;
+  }
+
+  // 4. Firebase и другие внешние API — только сеть (не кэшируем)
+  if (
+    url.hostname.includes('firebase') ||
+    url.hostname.includes('googleapis.com') && !url.hostname.includes('fonts') ||
+    url.hostname.includes('yandexcloud.net')
+  ) {
+    event.respondWith(fetch(event.request));
+    return;
+  }
+
+  // 5. Всё остальное — network-first с fallback на кэш
+  event.respondWith(
+    fetch(event.request)
+      .then((response) => {
+        if (response && response.status === 200) {
+          const responseClone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, responseClone);
+          });
+        }
+        return response;
+      })
+      .catch(() => {
+        return caches.match(event.request);
+      })
+  );
+});
+
+// ===== ОБНОВЛЕНИЕ КЭША ПО ЗАПРОСУ =====
+// Вызывается из приложения при необходимости
+self.addEventListener('message', (event) => {
+  if (event.data === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+  if (event.data === 'CLEAR_CACHE') {
+    caches.keys().then((names) => {
+      names.forEach((name) => caches.delete(name));
+    });
   }
 });

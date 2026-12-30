@@ -143,26 +143,32 @@
     <div class="sub" data-s="products"><div id="baseProducts"></div></div>
   </section>
 
-  <!-- ПРОФИЛЬ -->
+  <!-- v5.6.3: НАСТРОЙКИ (вместо ПРОФИЛЬ) -->
   <section class="panel" data-p="me">
-    <div class="sec"><div class="sec-head"><h2>Профиль</h2></div>
+    <div class="sec"><div class="sec-head"><h2>Настройки</h2></div>
       <div class="card">
-        <div class="profile-header">
-          <div class="profile-avatar" id="profileAvatar">М</div>
-          <div style="flex:1;min-width:0">
-            <input class="profile-name-input" id="inName" value="Моя карта">
-            <div class="profile-email" id="profileEmail">—</div>
-          </div>
+        <button class="help-btn" onclick="showOnb('settings')" title="Как пользоваться настройками">?</button>
+        
+        <!-- Табы настроек -->
+        <div class="settings-tabs">
+          <button class="settings-tab on" data-tab="account" onclick="switchSettingsTab('account')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            Аккаунт
+          </button>
+          <button class="settings-tab" data-tab="levels" onclick="switchSettingsTab('levels')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
+            Уровни
+          </button>
+          <button class="settings-tab" data-tab="faq" onclick="switchSettingsTab('faq')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            FAQ
+          </button>
         </div>
-        <button class="btn" id="saveMe">Сохранить</button>
-        <div class="profile-section-title">Уровень</div>
-        <div id="planInfo" style="margin-bottom:12px"></div>
-        <div id="profileTariffInfo"></div>
-        <div class="profile-section-title">Аккаунт</div>
-        <div class="profile-link" onclick="openPasswordModal()">Сменить пароль <span class="arrow">›</span></div>
-        <div class="profile-link danger" onclick="openDeleteModal()">Удалить аккаунт <span class="arrow">›</span></div>
-        <div class="profile-link" onclick="doLogout()">Выйти из аккаунта <span class="arrow">›</span></div>
-        <div class="app-footer">v5.6 · Карта жизни</div>
+
+        <!-- Контент табов (рендерится через app.js) -->
+        <div id="settings-content"></div>
+
+        <div class="app-footer">v5.6.3 · Карта жизни</div>
       </div>
     </div>
   </section>

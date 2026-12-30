@@ -1,5 +1,5 @@
-// sw.js v5.6.1
-const CACHE_NAME = 'space-v561';
+// sw.js v5.6.3
+const CACHE_NAME = 'space-v563';
 
 // Список старых кэшей для очистки
 const OLD_CACHES = [
@@ -14,19 +14,19 @@ const OLD_CACHES = [
 
 // ===== УСТАНОВКА =====
 self.addEventListener('install', (event) => {
-  console.log('[SW v5.6.1] Установка');
+  console.log('[SW v5.6.3] Установка');
   self.skipWaiting();
 });
 
 // ===== АКТИВАЦИЯ: удаляем ВСЕ старые кэши =====
 self.addEventListener('activate', (event) => {
-  console.log('[SW v5.6.1] Активация, очищаем старые кэши');
+  console.log('[SW v5.6.3] Активация, очищаем старые кэши');
   event.waitUntil(
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames.map((name) => {
           if (name !== CACHE_NAME) {
-            console.log('[SW v5.6.1] Удаляем кеш:', name);
+            console.log('[SW v5.6.3] Удаляем кеш:', name);
             return caches.delete(name);
           }
         })

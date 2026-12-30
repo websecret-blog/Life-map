@@ -279,6 +279,15 @@ return {scores,fuels};
 function renderState(){
 const {scores,fuels}=computeFilteredScores();
 SECTORS.forEach(s=>{S.sectors[s.id].score=scores[s.id];S.sectors[s.id].dominantFuel=fuels[s.id];});
+
+// v5.6: добавляем банер для Колеса
+const wheelSub=document.querySelector('.sub[data-s="wheel"]');
+if(wheelSub && !wheelSub.querySelector('.tips-hero')){
+  const banner=document.createElement('div');
+  banner.innerHTML=renderTabBanner('Колесо баланса','12 сфер твоей жизни','target','wheel');
+  wheelSub.insertBefore(banner, wheelSub.firstChild);
+}
+
 renderBalance(); renderRadar(); renderSectList(); renderFilters(); renderWishMap();
 }
 function renderFilters(){
@@ -435,7 +444,17 @@ S.actions=S.actions.filter(x=>x.id!==id);save();closeModal();renderState();
 // ===== КАРТА ЖЕЛАНИЙ =====
 function renderWishMap(){
 migrateWishes();
+
+// v5.6: добавляем банер для Карты желаний
+const wmapSub=document.querySelector('.sub[data-s="wmap"]');
+if(wmapSub && !wmapSub.querySelector('.tips-hero')){
+  const banner=document.createElement('div');
+  banner.innerHTML=renderTabBanner('Карта желаний','Звёздное небо твоих мечт','star','wmap');
+  wmapSub.insertBefore(banner, wmapSub.firstChild);
+}
+
 const by={};SECTORS.forEach(s=>by[s.id]=S.wishes.filter(w=>w.sect===s.id));
+// v5.6: цветные кружки вместо иконок
 const mf=[{id:'all',label:'Все',color:'#a89f95'},{id:'active',label:'Мечта',color:'#e8d090'},{id:'goal',label:'В цели',color:'#d4a843'},{id:'fulfilled',label:'Исполнено',color:'#a8b898'}];
 const fr=document.getElementById('wishMapFilter');
 fr.innerHTML=mf.map(f=>`<button class="chip-dark ${wishMapFilter===f.id?'on':''}" data-wf="${f.id}"><span class="dot" style="background:${f.color}"></span>${f.label}</button>`).join('');
@@ -463,6 +482,7 @@ function renderWishListSection(){
 const c=document.getElementById('wMapList');
 let fw=wishFilter==='all'?S.wishes:S.wishes.filter(w=>w.sect===wishFilter);
 if(wishMaslowFilter!=='all')fw=fw.filter(w=>w.maslowLevel===wishMaslowFilter);
+// v5.6: фильтрация списка желаний по статусу (теми же чипами что и карта)
 if(wishMapFilter!=='all')fw=fw.filter(w=>w.status===wishMapFilter);
 const sorted=[...fw].sort((a,b)=>{if(a.status==='fulfilled'&&b.status!=='fulfilled')return 1;if(a.status!=='fulfilled'&&b.status==='fulfilled')return -1;return (b.createdAt||0)-(a.createdAt||0);});
 const sl={active:'Мечта',goal:'В цели',fulfilled:'Исполнено'};
@@ -508,6 +528,7 @@ ${w.status!=='fulfilled'?`<button class="btn ghost" onclick="changeWishStatus('$
  <div class="modal-actions"><button class="btn" onclick="openEditWishModal('${w.id}');closeModal()">Редактировать</button><button class="btn ghost" onclick="closeModal()">Закрыть</button></div>`;
 document.getElementById('modalOverlay').classList.add('on');
 }
+// v5.6: "В цель" обновляет Дерево + тост
 window.changeWishStatus=(id,st)=>{
 const w=S.wishes.find(x=>x.id===id);if(!w)return;
 if(st==='goal'){
@@ -622,6 +643,8 @@ function getPeriodicityClass(p){ if(!p||p==='daily') return 'daily'; if(p==='wee
 
 function renderTracker(){
 const c=document.getElementById('focusTrackerContent');if(!c)return;
+c.innerHTML=renderTabBanner('Трекер','Твой ежедневный ритм','flame','tracker')+`<div id="tracker-inner"></div>`;
+const inner=document.getElementById('tracker-inner');
 const today=getTodayKey();
 const prog=getTodayProgress();
 const radius=62,circ=2*Math.PI*radius,off=circ-(prog.pct/100)*circ;
@@ -701,8 +724,7 @@ if(trackerFocusSectors.length>0){
 
 html+=`</div>
 <button class="btn" onclick="openAddHabitModal()" style="margin-bottom:10px">+ Добавить привычку</button>`;
-c.innerHTML=renderTabBanner('Трекер','Твой ежедневный ритм','flame','tracker')+`<div id="tracker-inner"></div>`;
-document.getElementById('tracker-inner').innerHTML=html;
+inner.innerHTML=html;
 }
 window.toggleTrackerFocus=(sid)=>{
 if(trackerFocusSectors.includes(sid)){
@@ -808,6 +830,7 @@ window.openEntryFromCalendar=(type,id,dk)=>{closeModal();if(type==='diary')openE
 // ===== ПЛАН =====
 function renderPlan(){ if(curSub.plan==='tree')renderTree(); else if(curSub.plan==='tasks')renderTasks(); else if(curSub.plan==='tools')renderTools(); }
 
+// v5.6: Задачи — кнопки вместо select + фильтры по сферам + оформление как привычки + бейдж HARD
 function renderTasks(){
 const c=document.getElementById('planTasksContent');if(!c)return;
 if(userPlan==='free' && S.tasks.length >= LIMITS_FREE.tasks){
@@ -1596,7 +1619,7 @@ html+=`</div>`;
 return html;
 }
 
-// Legacy for module 4
+// Legacy для модуля 4
 function renderModuleTopics(m){ return renderModuleTopicsGeneric(m); }
 
 window.addHabitFromTip=(tipId)=>{

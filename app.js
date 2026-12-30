@@ -1,4 +1,4 @@
-// app.js v5.5.4
+// app.js v5.5.5
 var KEY = 'space_v55';
 var activeFilter = 'all';
 var onbStep = 0, currentOnbKey = 'wheel';
@@ -14,6 +14,8 @@ var tipOpen = null, tipFilter = 'all', guideFilter = 'all';
 var currentTest = null, currentQuestion = 0, testAnswers = [];
 var currentQuest = null;
 var treeFilter = 'all', treeSort = 'deadline';
+var treeSectorFilter = 'all';
+var taskSectorFilter = 'all';
 var recFilter = 'all';
 var ADMIN_UID = 'Ky8RVPWU6RcnvMN8awqFuWxskvr1';
 function isAdmin(){ return userId === ADMIN_UID; }
@@ -72,8 +74,6 @@ setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300)
 }
 
 // ===== ОНБОРДИНГ: две функции =====
-// showOnb() — всегда открывает (для кнопки "?")
-// showOnbIfNeeded() — только если не пройден (для автопоказа)
 function showOnb(key){
 currentOnbKey=key||'wheel';
 onbStep=0;
@@ -85,7 +85,7 @@ if(S.onbDone&&S.onbDone[key]) return;
 showOnb(key);
 }
 
-// ===== ОБНОВЛЕНИЕ ПЛАНА В РЕАЛЬНОМ ВРЕМЕНИ =====
+// ===== ОБНОВЛЕНИЕ ПЛАНА =====
 async function refreshPlan(){
 if(!userId||!window.firebaseGetDoc) return;
 try{
@@ -152,14 +152,6 @@ await window.firebaseSetDoc(ref, { plan: 'free', planExpiresAt: null, planHistor
 save(); updateTabLocks(); show();
 showToast('⚠️ Уровень '+oldPlan.toUpperCase()+' истёк → Free');
 }
-function showPlanExpiredToast(oldPlan) {
-const t = document.createElement('div');
-t.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);background:var(--accent-deep);color:#fff;padding:14px 20px;border-radius:14px;font-size:13px;font-weight:500;z-index:9999;box-shadow:0 8px 24px rgba(45,74,62,.3);max-width:90%;text-align:center;line-height:1.4;font-family:Inter,sans-serif';
-t.innerHTML = `Срок уровня <b>${oldPlan.toUpperCase()}</b> истёк.<br>Аккаунт переведён на <b>Free</b>.`;
-document.body.appendChild(t);
-setTimeout(() => { t.style.transition='opacity .4s'; t.style.opacity='0'; }, 5000);
-setTimeout(() => t.remove(), 5600);
-}
 
 // ===== PAYWALL =====
 function showPaywallModal(f){
@@ -206,7 +198,6 @@ S._tasksMigrated=true;
 }
 function migrateAll(){ migrateHabits(); migrateWishes(); migrateGoals(); migrateTasks(); if(!S.dayPlan)S.dayPlan=null; if(!S.mentorSeen)S.mentorSeen={}; if(!S.planHistory)S.planHistory=[]; if(!S.dailyRecs)S.dailyRecs=null; recalcAllGoalPriorities(); }
 
-// v5.5.4: save() БЕЗ поля plan — клиент не управляет тарифом
 function save(){
 localStorage.setItem(KEY,JSON.stringify(S));
 if(userId&&window.firebaseDb){
@@ -294,11 +285,7 @@ const filters=[{id:'all',label:'Всё',color:null},{id:'energy',label:'Исто
 const row=document.getElementById('filterRow');
 row.innerHTML=filters.map(f=>`<button class="chip ${activeFilter===f.id?'on':''}" data-filter="${f.id}">${f.color?`<span class="dot" style="background:${f.color}"></span>`:''}${f.label}</button>`).join('');
 row.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{activeFilter=c.dataset.filter;renderState();});
-const lg=document.getElementById('radarLegend');
-if(activeFilter==='all')lg.innerHTML=`<span><i style="background:var(--energy-soft)"></i>Источник</span><span><i style="background:#7a6b8a"></i>Дыра</span>`;
-else if(activeFilter==='energy')lg.innerHTML=`<span><i style="background:var(--energy-soft)"></i>Источник энергии</span>`;
-else if(activeFilter==='drain')lg.innerHTML=`<span><i style="background:#7a6b8a"></i>Энергетическая дыра</span>`;
-else lg.innerHTML=`<span><i style="background:${FUEL_COLORS[activeFilter]}"></i>${FUEL_LABELS[activeFilter]}</span>`;
+// v5.5.5: легенда убрана
 }
 function renderBalance(){
 const total=SECTORS.reduce((s,x)=>s+S.sectors[x.id].score,0);
@@ -346,20 +333,73 @@ ah=`<div style="margin-top:16px"><div style="font-size:11px;color:var(--ink-soft
  </div>`;}).join('')}</div>`;
 } else ah=`<div style="margin-top:16px;text-align:center;color:var(--ink-light);font-size:13px;padding:14px;background:var(--bg);border-radius:12px">Нет действий. Добавь ниже.</div>`;
 const scColor=sc>0?'var(--energy-soft)':sc<0?'#7a6b8a':'#a89f95';
-document.getElementById('sectorModalBody').innerHTML=`<div style="text-align:center"><div style="width:48px;height:48px;border-radius:12px;background:var(--bg);display:grid;place-items:center;margin:0 auto 12px;color:${dc}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${ICONS[s.ic]||''}</svg></div><h3>${s.n}</h3><div style="font-size:11px;color:var(--ink-soft)">Гормон: ${dl}</div></div> <div class="modal-score" style="color:${scColor}">${sc>0?'+':''}${sc}</div> <div class="modal-verdict" style="color:${dc}">${v.label}</div> ${acts.length?`<div class="hormone-bars"><div class="hormone-bar-title">Гормональное топливо</div>${hormoneBars}</div>`:''} ${ah} <div style="margin-top:16px;padding:14px;background:var(--bg);border-radius:12px;border:1px solid var(--line)"> <div style="font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Новое действие</div> <input id="newActionText" placeholder="Например: Прогулка 20 мин"> <div style="font-size:11px;color:var(--ink-soft);margin:10px 0 4px">Приятное / Неприятное</div> <div class="toggle-group" id="newActionPleasant"><button class="on" data-val="true">Приятное (+1)</button><button data-val="false">Неприятное (−1)</button></div> <div style="font-size:11px;color:var(--ink-soft);margin:10px 0 4px">Активное / Пассивное</div> <div class="toggle-group" id="newActionActive"><button class="on" data-val="true">Активное</button><button data-val="false">Пассивное</button></div> <div style="font-size:11px;color:var(--ink-soft);margin:10px 0 4px">Индивидуальное / Социальное</div> <div class="toggle-group" id="newActionSocial"><button class="on" data-val="false">Индивидуальное</button><button data-val="true">Социальное</button></div> <button class="btn" onclick="addActionToSector('${id}')" style="margin-top:12px">+ Добавить действие</button> </div> <div class="modal-actions"><button class="btn ghost" onclick="closeSectorModal()">Закрыть</button></div>`;
+// v5.5.5: кнопка вместо inline-формы
+document.getElementById('sectorModalBody').innerHTML=`<div style="text-align:center"><div style="width:48px;height:48px;border-radius:12px;background:var(--bg);display:grid;place-items:center;margin:0 auto 12px;color:${dc}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${ICONS[s.ic]||''}</svg></div><h3>${s.n}</h3><div style="font-size:11px;color:var(--ink-soft)">Гормон: ${dl}</div></div> <div class="modal-score" style="color:${scColor}">${sc>0?'+':''}${sc}</div> <div class="modal-verdict" style="color:${dc}">${v.label}</div> ${acts.length?`<div class="hormone-bars"><div class="hormone-bar-title">Гормональное топливо</div>${hormoneBars}</div>`:''} ${ah} <button class="btn" onclick="openAddActionModal('${id}')" style="margin-top:16px">+ Добавить действие</button> <div class="modal-actions"><button class="btn ghost" onclick="closeSectorModal()">Закрыть</button></div>`;
 document.getElementById('sectorModal').classList.add('on');
-document.querySelectorAll('#newActionPleasant button, #newActionActive button, #newActionSocial button').forEach(b=>b.onclick=()=>{const g=b.parentElement;g.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');});
 }
 function closeSectorModal(){document.getElementById('sectorModal').classList.remove('on');}
-window.addActionToSector=(id)=>{
-const t=document.getElementById('newActionText').value.trim();if(!t)return;
-if(userPlan==='free' && S.actions.length >= LIMITS_FREE.actions){ showToast(`Лимит Free: максимум ${LIMITS_FREE.actions} действий`); return; }
-const p=document.querySelector('#newActionPleasant button.on').dataset.val==='true';
-const ac=document.querySelector('#newActionActive button.on').dataset.val==='true';
-const so=document.querySelector('#newActionSocial button.on').dataset.val==='true';
-S.actions.push({id:'a'+Date.now(),text:t,sect:id,pleasant:p,active:ac,social:so});
-save();closeSectorModal();renderState();
+
+// v5.5.5: модалка добавления действия (отдельная, как у желаний)
+window.openAddActionModal = (sectorId) => {
+  const s = SECTORS.find(x => x.id === sectorId);
+  if (!s) return;
+  closeSectorModal();
+  const m = document.getElementById('modalContent');
+  m.innerHTML = `
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>Новое действие</h3>
+    <p class="hint" style="margin-bottom:14px">Сфера: <b>${s.n}</b></p>
+    <div class="modal-field">
+      <label class="hint">Текст действия</label>
+      <input id="newActionText" placeholder="Например: Прогулка 20 мин" style="margin-top:6px">
+    </div>
+    <div style="font-size:11px;color:var(--ink-soft);margin:10px 0 4px">Приятное / Неприятное</div>
+    <div class="toggle-group" id="newActionPleasant">
+      <button class="on" data-val="true">Приятное (+1)</button>
+      <button data-val="false">Неприятное (−1)</button>
+    </div>
+    <div style="font-size:11px;color:var(--ink-soft);margin:10px 0 4px">Активное / Пассивное</div>
+    <div class="toggle-group" id="newActionActive">
+      <button class="on" data-val="true">Активное</button>
+      <button data-val="false">Пассивное</button>
+    </div>
+    <div style="font-size:11px;color:var(--ink-soft);margin:10px 0 4px">Индивидуальное / Социальное</div>
+    <div class="toggle-group" id="newActionSocial">
+      <button class="on" data-val="false">Индивидуальное</button>
+      <button data-val="true">Социальное</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="saveNewAction('${sectorId}')">Добавить</button>
+      <button class="btn ghost" onclick="closeModal()">Отмена</button>
+    </div>`;
+  document.getElementById('modalOverlay').classList.add('on');
+  document.querySelectorAll('#newActionPleasant button, #newActionActive button, #newActionSocial button').forEach(b => {
+    b.onclick = () => {
+      const g = b.parentElement;
+      g.querySelectorAll('button').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+    };
+  });
 };
+
+window.saveNewAction = (sectorId) => {
+  const t = document.getElementById('newActionText').value.trim();
+  if (!t) { alert('Введи текст действия'); return; }
+  if (userPlan === 'free' && S.actions.length >= LIMITS_FREE.actions) {
+    showToast(`Лимит Free: максимум ${LIMITS_FREE.actions} действий`);
+    return;
+  }
+  const p = document.querySelector('#newActionPleasant button.on').dataset.val === 'true';
+  const ac = document.querySelector('#newActionActive button.on').dataset.val === 'true';
+  const so = document.querySelector('#newActionSocial button.on').dataset.val === 'true';
+  S.actions.push({ id: 'a' + Date.now(), text: t, sect: sectorId, pleasant: p, active: ac, social: so });
+  save();
+  closeModal();
+  renderState();
+  showToast('Действие добавлено ✓');
+};
+
 window.openEditActionModal=(id)=>{
 const a=S.actions.find(x=>x.id===id);if(!a)return;
 const m=document.getElementById('modalContent');
@@ -398,9 +438,10 @@ S.actions=S.actions.filter(x=>x.id!==id);save();closeModal();renderState();
 function renderWishMap(){
 migrateWishes();
 const by={};SECTORS.forEach(s=>by[s.id]=S.wishes.filter(w=>w.sect===s.id));
-const mf=[{id:'all',label:'Все',icon:'<circle cx="12" cy="12" r="10"/>'},{id:'active',label:'Мечта',icon:'<circle cx="12" cy="12" r="4"/>'},{id:'goal',label:'В цели',icon:'<path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/>'},{id:'fulfilled',label:'Исполнено',icon:'<path d="M20 6L9 17l-5-5"/>'}];
+// v5.5.5: цветные кружки вместо иконок
+const mf=[{id:'all',label:'Все',color:'#a89f95'},{id:'active',label:'Мечта',color:'#e8d090'},{id:'goal',label:'В цели',color:'#d4a843'},{id:'fulfilled',label:'Исполнено',color:'#a8b898'}];
 const fr=document.getElementById('wishMapFilter');
-fr.innerHTML=mf.map(f=>`<button class="chip-dark ${wishMapFilter===f.id?'on':''}" data-wf="${f.id}"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${f.icon}</svg></span>${f.label}</button>`).join('');
+fr.innerHTML=mf.map(f=>`<button class="chip-dark ${wishMapFilter===f.id?'on':''}" data-wf="${f.id}"><span class="dot" style="background:${f.color}"></span>${f.label}</button>`).join('');
 fr.querySelectorAll('.chip-dark').forEach(c=>c.onclick=()=>{wishMapFilter=c.dataset.wf;renderWishMap();});
 const vis=w=>wishMapFilter==='all'?w:w.filter(x=>x.status===wishMapFilter);
 const total=S.wishes.filter(w=>w.status!=='fulfilled').length;
@@ -418,7 +459,7 @@ const[ix,iy]=polar(cx,cy,R+22,mid);svg+=`<g transform="translate(${ix-7},${iy-7}
 });
 svg+=`<circle cx="${cx}" cy="${cy}" r="22" fill="#2a2035" stroke="#3a3045" stroke-width="1"/><g transform="translate(${cx-10},${cy-10})" style="color:#8a9a7b"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></g>`;
 document.getElementById('starMap').innerHTML=svg;
-document.getElementById('starMapLegend').innerHTML=`<span><span class="dot" style="background:var(--energy-soft)"></span>Мечта</span><span><span class="dot" style="background:#d4a843"></span>В цели</span><span><span class="dot" style="background:#a8b898"></span>Исполнено</span><span><span class="dot" style="background:#55505e"></span>Пусто</span>`;
+// v5.5.5: легенда убрана
 document.getElementById('wMapDetail').innerHTML=`<div class="wish-summary"><div class="wish-stat"><div class="num" style="color:var(--accent-soft)">${total}</div><div class="lbl">Активных</div></div><div class="wish-stat"><div class="num" style="color:#a8b898">${ful}</div><div class="lbl">Исполнено</div></div><div class="wish-stat"><div class="num" style="color:#7a6b8a">${empty.length}</div><div class="lbl">Пустых сфер</div></div><div class="wish-stat"><div class="num" style="color:var(--energy-soft)">${bright.length}</div><div class="lbl">Ярких</div></div></div>${empty.length?`<div class="hint" style="margin-top:10px">Слепые зоны: ${empty.map(s=>s.n).join(', ')}</div>`:''}`;
 renderWishListSection();
 }
@@ -426,6 +467,8 @@ function renderWishListSection(){
 const c=document.getElementById('wMapList');
 let fw=wishFilter==='all'?S.wishes:S.wishes.filter(w=>w.sect===wishFilter);
 if(wishMaslowFilter!=='all')fw=fw.filter(w=>w.maslowLevel===wishMaslowFilter);
+// v5.5.5: фильтрация списка желаний по статусу (теми же чипами что и карта)
+if(wishMapFilter!=='all')fw=fw.filter(w=>w.status===wishMapFilter);
 const sorted=[...fw].sort((a,b)=>{if(a.status==='fulfilled'&&b.status!=='fulfilled')return 1;if(a.status!=='fulfilled'&&b.status==='fulfilled')return -1;return (b.createdAt||0)-(a.createdAt||0);});
 const sl={active:'Мечта',goal:'В цели',fulfilled:'Исполнено'};
 function age(t){if(!t)return '';const d=Math.floor((Date.now()-t)/864e5);if(d<1)return 'создано сегодня';if(d===1)return 'создано 1 день назад';if(d<5)return 'создано '+d+' дня назад';if(d<21)return 'создано '+d+' дней назад';if(d<30)return 'создано '+Math.floor(d/7)+' нед. назад';return 'создано '+Math.floor(d/30)+' мес. назад';}
@@ -470,13 +513,19 @@ ${w.status!=='fulfilled'?`<button class="btn ghost" onclick="changeWishStatus('$
  <div class="modal-actions"><button class="btn" onclick="openEditWishModal('${w.id}');closeModal()">Редактировать</button><button class="btn ghost" onclick="closeModal()">Закрыть</button></div>`;
 document.getElementById('modalOverlay').classList.add('on');
 }
+// v5.5.5: "В цель" обновляет Дерево + тост
 window.changeWishStatus=(id,st)=>{
 const w=S.wishes.find(x=>x.id===id);if(!w)return;
 if(st==='goal'){
 S.goals.push({id:'g'+Date.now(),text:w.text,sect:w.sect,deadline:'',criterion:'',progress:0,priority:'medium',subgoals:[],toolData:{},createdAt:Date.now(),completedAt:null});
 S.wishes=S.wishes.filter(x=>x.id!==id);
-} else w.status=st;
 save();closeModal();renderWishMap();
+if(curTab==='plan' && curSub.plan==='tree') renderPlan();
+showToast('Желание превратилось в цель ✓');
+} else {
+w.status=st;
+save();closeModal();renderWishMap();
+}
 };
 function openEditWishModal(id){
 const w=S.wishes.find(x=>x.id===id);if(!w)return;
@@ -519,7 +568,6 @@ window.deleteWish=id=>{if(!confirm('Удалить?'))return;S.wishes=S.wishes.f
 // ===== ФОКУС =====
 function renderFocus(){ if(curSub.focus==='monitor')renderMonitor(); else if(curSub.focus==='tracker')renderTracker(); else if(curSub.focus==='calendar')renderCalendar(); }
 
-// Монитор: фильтры ПОД рекомендациями
 function renderMonitor(){
 const c=document.getElementById('focusMonitorContent');if(!c)return;
 const today=getTodayKey();
@@ -555,7 +603,6 @@ listHtml=`<div class="recommendations-block">
  <ul class="rec-list">${filteredRecs.slice(1).map(r=>`<li onclick="${r.action}">${iconSvg(r.icon,14)}<span>${r.text}</span>${r.badge?`<span class="rec-badge ${r.badge.cls}">${r.badge.text}</span>`:''}</li>`).join('')}</ul>
 </div>`;
 }
-// v5.5.4: фильтры ПОД рекомендациями
 const filterHtml=`<div class="rec-filters">
  <button class="rec-filter ${recFilter==='all'?'on':''}" onclick="recFilter='all';renderMonitor()">Все</button>
  <button class="rec-filter ${recFilter==='urgent'?'on':''}" onclick="recFilter='urgent';renderMonitor()">Срочные</button>
@@ -779,7 +826,7 @@ window.openEntryFromCalendar=(type,id,dk)=>{closeModal();if(type==='diary')openE
 // ===== ПЛАН =====
 function renderPlan(){ if(curSub.plan==='tree')renderTree(); else if(curSub.plan==='tasks')renderTasks(); else if(curSub.plan==='tools')renderTools(); }
 
-// Задачи: кнопки вместо select
+// v5.5.5: Задачи — кнопки вместо select + фильтры по сферам + оформление как привычки
 function renderTasks(){
 const c=document.getElementById('planTasksContent');if(!c)return;
 if(userPlan==='free' && S.tasks.length >= LIMITS_FREE.tasks){
@@ -790,6 +837,11 @@ let filtered=[...S.tasks];
 const taskFilter=window._taskFilter||'all';
 if(taskFilter==='done')filtered=filtered.filter(t=>t.done);
 else if(taskFilter==='active')filtered=filtered.filter(t=>!t.done);
+// v5.5.5: фильтр по сфере
+if(taskSectorFilter!=='all')filtered=filtered.filter(t=>{
+  const g=S.goals.find(g=>g.id===t.goalId);
+  return g && g.sect===taskSectorFilter;
+});
 const sorted=filtered.sort((a,b)=>{
 if(a.date&&b.date)return a.date.localeCompare(b.date);
 if(a.date)return -1;
@@ -801,13 +853,27 @@ let html=`<div class="goal-tree"><h4>${iconSvg('list',20)} Задачи</h4>
  <button class="goal-tree-filter ${taskFilter==='all'?'on':''}" onclick="window._taskFilter='all';renderTasks()">Все</button>
  <button class="goal-tree-filter ${taskFilter==='active'?'on':''}" onclick="window._taskFilter='active';renderTasks()">Активные</button>
  <button class="goal-tree-filter ${taskFilter==='done'?'on':''}" onclick="window._taskFilter='done';renderTasks()">✓ Выполненные</button>
+</div>
+<div class="goal-tree-filters" style="margin-top:8px">
+ <button class="goal-tree-filter ${taskSectorFilter==='all'?'on':''}" onclick="taskSectorFilter='all';renderTasks()">Все сферы</button>
+ ${SECTORS.map(s=>`<button class="goal-tree-filter ${taskSectorFilter===s.id?'on':''}" onclick="taskSectorFilter='${s.id}';renderTasks()" style="${taskSectorFilter===s.id?'background:'+SECTOR_COLORS[s.id]:''}">${s.n}</button>`).join('')}
 </div>`;
 if(sorted.length){
 html+=sorted.map(t=>{
 const g=S.goals.find(g=>g.id===t.goalId);
+const s=g?SECTORS.find(x=>x.id===g.sect):null;
+const sectIcon=s?ICONS[s.ic]:ICONS.target;
+const sectColor=s?SECTOR_COLORS[s.sect]||'#8a9a7b':'#8a9a7b';
+const qBadge=t.quadrant?`<span class="task-badge ${t.quadrant}">${t.quadrant==='do'?'Сделать':t.quadrant==='plan'?'Запланировать':t.quadrant==='delegate'?'Делегировать':'Удалить'}</span>`:'';
+const sg=t.subgoalId?(g?.subgoals||[]).find(sg=>sg.id===t.subgoalId):null;
 return `<div class="goal-task ${t.done?'done':''}">
  <div class="goal-task-check ${t.done?'done':''}" onclick="toggleTask('${t.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17l-5-5"/></svg></div>
- <div class="goal-task-text" onclick="openEditTaskModal('${t.id}')">${t.text}${g?`<div style="font-size:10px;color:var(--ink-soft);margin-top:2px">${g.text}</div>`:''}</div>
+ <div class="goal-task-icon" style="background:${sectColor}20;color:${sectColor}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${sectIcon}</svg></div>
+ <div class="goal-task-body">
+   <div class="goal-task-text" onclick="openEditTaskModal('${t.id}')">${t.text}</div>
+   ${g?`<div class="goal-task-goal">${g.text}${sg?' → '+sg.text:''}</div>`:''}
+ </div>
+ ${qBadge}
 </div>`;
 }).join('');
 } else {
@@ -822,21 +888,28 @@ m.innerHTML=`<div class="modal-handle"></div><button class="modal-close" onclick
 <h3>Новая задача</h3>
  <div class="modal-field"><label class="hint">Текст</label><input id="newTaskText" placeholder="Что нужно сделать?" style="margin-top:6px"></div>
  <div class="modal-field"><label class="hint">Дата (необязательно)</label><input id="newTaskDate" type="date" style="margin-top:6px"></div>
- <div class="modal-field"><label class="hint">Цель (необязательно)</label><select id="newTaskGoal" style="margin-top:6px"><option value="">— не привязана —</option>${S.goals.map(g=>`<option value="${g.id}">${g.text}</option>`).join('')}</select></div>
- <div class="modal-field"><label class="hint">Подцель (необязательно)</label><select id="newTaskSubgoal" style="margin-top:6px"><option value="">— без подцели —</option></select></div>
+ <div class="modal-field"><label class="hint">Цель (необязательно)</label><select id="newTaskGoal" style="margin-top:6px" onchange="updateTaskSubgoalSelect()"><option value="">— не привязана —</option>${S.goals.map(g=>`<option value="${g.id}">${g.text}</option>`).join('')}</select></div>
+ <div class="modal-field" id="taskSubgoalField" style="display:none"><label class="hint">Подцель (необязательно)</label><select id="newTaskSubgoal" style="margin-top:6px"><option value="">— без подцели —</option></select></div>
  <div class="modal-actions"><button class="btn" onclick="addTask()">Добавить</button><button class="btn ghost" onclick="closeModal()">Отмена</button></div>`;
 document.getElementById('modalOverlay').classList.add('on');
-document.getElementById('newTaskGoal').onchange=function(){
-const gid=this.value;
-const g=S.goals.find(x=>x.id===gid);
+};
+
+window.updateTaskSubgoalSelect=()=>{
+const gid=document.getElementById('newTaskGoal').value;
+const field=document.getElementById('taskSubgoalField');
 const sel=document.getElementById('newTaskSubgoal');
+if(!gid){field.style.display='none';return;}
+const g=S.goals.find(x=>x.id===gid);
+const subs=g?.subgoals||[];
+if(subs.length===0){field.style.display='none';return;}
+field.style.display='block';
 sel.innerHTML='<option value="">— без подцели —</option>'+(g?.subgoals||[]).map(sg=>`<option value="${sg.id}">${sg.text}</option>`).join('');
 };
-};
+
 window.addTask=()=>{
 const t=document.getElementById('newTaskText').value.trim();if(!t){alert('Введи текст');return;}
 if(userPlan==='free' && S.tasks.length >= LIMITS_FREE.tasks){ showToast(`Лимит Free: максимум ${LIMITS_FREE.tasks} задач`); return; }
-S.tasks.push({id:'t'+Date.now(),text:t,date:document.getElementById('newTaskDate').value||null,goalId:document.getElementById('newTaskGoal').value||null,subgoalId:document.getElementById('newTaskSubgoal').value||null,quadrant:'',size:'',done:false,priority:'medium',createdAt:Date.now()});
+S.tasks.push({id:'t'+Date.now(),text:t,date:document.getElementById('newTaskDate').value||null,goalId:document.getElementById('newTaskGoal').value||null,subgoalId:document.getElementById('newTaskSubgoal')?.value||null,quadrant:'',size:'',done:false,priority:'medium',createdAt:Date.now()});
 save();closeModal();renderTasks();
 };
 window.toggleTask=(id)=>{const t=S.tasks.find(x=>x.id===id);if(!t)return;t.done=!t.done;save();renderTasks();};
@@ -849,6 +922,8 @@ if(treeFilter==='hot')filtered=filtered.filter(g=>{const today=getTodayKey();ret
 else if(treeFilter==='active')filtered=filtered.filter(g=>g.progress>0&&g.progress<100);
 else if(treeFilter==='stuck')filtered=filtered.filter(g=>g.progress===0&&(Date.now()-(g.createdAt||0))>30*864e5);
 else if(treeFilter==='done')filtered=filtered.filter(g=>g.progress>=100);
+// v5.5.5: фильтр по сфере
+if(treeSectorFilter!=='all')filtered=filtered.filter(g=>g.sect===treeSectorFilter);
 if(treeSort==='deadline')filtered.sort((a,b)=>{if(!a.deadline&&!b.deadline)return 0;if(!a.deadline)return 1;if(!b.deadline)return -1;return a.deadline.localeCompare(b.deadline);});
 else if(treeSort==='priority'){const ord={high:0,medium:1,low:2};filtered.sort((a,b)=>(ord[a.priority]||1)-(ord[b.priority]||1));}
 else if(treeSort==='sector')filtered.sort((a,b)=>(a.sect||'').localeCompare(b.sect||''));
@@ -860,6 +935,10 @@ html+=`<div class="goal-tree-filters">
  <button class="goal-tree-filter ${treeFilter==='active'?'on':''}" onclick="treeFilter='active';renderTree()">В работе</button>
  <button class="goal-tree-filter ${treeFilter==='stuck'?'on':''}" onclick="treeFilter='stuck';renderTree()">Без движения</button>
  <button class="goal-tree-filter ${treeFilter==='done'?'on':''}" onclick="treeFilter='done';renderTree()">Завершённые</button>
+</div>
+<div class="goal-tree-filters" style="margin-top:8px">
+ <button class="goal-tree-filter ${treeSectorFilter==='all'?'on':''}" onclick="treeSectorFilter='all';renderTree()">Все сферы</button>
+ ${SECTORS.map(s=>`<button class="goal-tree-filter ${treeSectorFilter===s.id?'on':''}" onclick="treeSectorFilter='${s.id}';renderTree()" style="${treeSectorFilter===s.id?'background:'+SECTOR_COLORS[s.id]:''}">${s.n}</button>`).join('')}
 </div>`;
 filtered.forEach(g=>{
 const s=SECTORS.find(x=>x.id===g.sect);
@@ -870,7 +949,10 @@ const open=S._treeOpen&&S._treeOpen[g.id];
 const sectClass='sect-'+g.sect;
 const prLabel=g.priority==='high'?'Высокий':g.priority==='low'?'Низкий':'Средний';
 const sectIcon=s?ICONS[s.ic]:ICONS.target;
-html+=`<div class="goal-node root ${sectClass}"><div class="goal-node-head"><div class="goal-node-toggle ${open?'open':''}" onclick="toggleGoalNode('${g.id}')">${open?'−':'+'}</div><div class="goal-node-icon root"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor">${sectIcon}</svg></div><div class="goal-node-title" onclick="openEditGoalModal('${g.id}')">${g.text}</div><div class="goal-node-priority ${g.priority||'medium'}">${prLabel}</div><button class="goal-node-add" onclick="openAddGoalTask('${g.id}')">+</button></div><div class="goal-node-meta"><span>${s?s.n:''}</span><span>${pr}%</span>${g.deadline?`<span>до ${g.deadline}</span>`:''}${tasks.length?`<span>${tasks.filter(t=>t.done).length}/${tasks.length} задач</span>`:''}</div><div class="goal-node-progress"><div class="goal-node-progress-fill" style="width:${pr}%"></div></div>`;
+// v5.5.5: вычёркивание завершённых целей
+const completedClass=pr>=100?' completed':'';
+const completedMark=pr>=100?' ✓':'';
+html+=`<div class="goal-node root ${sectClass}"><div class="goal-node-head"><div class="goal-node-toggle ${open?'open':''}" onclick="toggleGoalNode('${g.id}')">${open?'−':'+'}</div><div class="goal-node-icon root"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor">${sectIcon}</svg></div><div class="goal-node-title${completedClass}" onclick="openEditGoalModal('${g.id}')">${g.text}${completedMark}</div><div class="goal-node-priority ${g.priority||'medium'}">${prLabel}</div><button class="goal-node-add" onclick="openAddGoalTask('${g.id}')" title="Добавить задачу">+</button><button class="goal-node-add" onclick="openAddSubgoalModal('${g.id}')" title="Добавить подцель" style="margin-left:4px;background:var(--energy-cream);color:var(--energy-soft);border-color:var(--energy-soft)">⊞</button></div><div class="goal-node-meta"><span>${s?s.n:''}</span><span>${pr}%</span>${g.deadline?`<span>до ${g.deadline}</span>`:''}${tasks.length?`<span>${tasks.filter(t=>t.done).length}/${tasks.length} задач</span>`:''}</div><div class="goal-node-progress"><div class="goal-node-progress-fill" style="width:${pr}%"></div></div>`;
  if(open){
    if(tasks.length){
      const sorted=[...tasks].sort((a,b)=>{
@@ -883,8 +965,11 @@ html+=`<div class="goal-node root ${sectClass}"><div class="goal-node-head"><div
      });
      html+='</div>';
    }
-   if(subs.length){subs.forEach(sg=>{const so=S._treeOpen&&S._treeOpen['sg_'+sg.id];html+=`<div class="goal-node sub"><div class="goal-node-head"><div class="goal-node-toggle ${so?'open':''}" onclick="toggleGoalNode('sg_${sg.id}')">${so?'−':'+'}</div><div class="goal-node-icon sub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div><div class="goal-node-title">${sg.text}</div><button class="goal-node-add" onclick="openAddSubgoalTask('${g.id}','${sg.id}')">+</button></div><div class="goal-node-progress"><div class="goal-node-progress-fill" style="width:${sg.progress||0}%"></div></div>`;if(so&&sg.tasks&&sg.tasks.length){html+='<div class="goal-node-children">';sg.tasks.forEach(t=>{html+=`<div class="goal-task ${t.done?'done':''}"><div class="goal-task-check ${t.done?'done':''}" onclick="toggleSubgoalTask('${g.id}','${sg.id}','${t.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17l-5-5"/></svg></div><div class="goal-task-text">${t.text}</div></div>`;});html+='</div>';}html+='</div>';});}
-   if(!tasks.length&&!subs.length)html+='<div style="padding:12px;text-align:center;color:var(--ink-soft);font-size:var(--font-caption)">Нет задач. Нажми "+" чтобы добавить.</div>';
+   if(subs.length){subs.forEach(sg=>{const so=S._treeOpen&&S._treeOpen['sg_'+sg.id];
+     const sgCompleted=sg.progress>=100?' completed':'';
+     const sgMark=sg.progress>=100?' ✓':'';
+     html+=`<div class="goal-node sub"><div class="goal-node-head"><div class="goal-node-toggle ${so?'open':''}" onclick="toggleGoalNode('sg_${sg.id}')">${so?'−':'+'}</div><div class="goal-node-icon sub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div><div class="goal-node-title${sgCompleted}" onclick="openEditSubgoalModal('${g.id}','${sg.id}')">${sg.text}${sgMark}</div><button class="goal-node-add" onclick="openAddSubgoalTask('${g.id}','${sg.id}')">+</button></div><div class="goal-node-progress"><div class="goal-node-progress-fill" style="width:${sg.progress||0}%"></div></div>`;if(so&&sg.tasks&&sg.tasks.length){html+='<div class="goal-node-children">';sg.tasks.forEach(t=>{html+=`<div class="goal-task ${t.done?'done':''}"><div class="goal-task-check ${t.done?'done':''}" onclick="toggleSubgoalTask('${g.id}','${sg.id}','${t.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17l-5-5"/></svg></div><div class="goal-task-text">${t.text}</div></div>`;});html+='</div>';}html+='</div>';});}
+   if(!tasks.length&&!subs.length)html+='<div style="padding:12px;text-align:center;color:var(--ink-soft);font-size:var(--font-caption)">Нет задач. Нажми "+" чтобы добавить задачу, или "⊞" чтобы добавить подцель.</div>';
  }
  html+='</div>';
 });
@@ -892,6 +977,77 @@ html+='</div><button class="btn" onclick="openAddGoalModal()">+ Добавить
 c.innerHTML=html;
 }
 window.toggleGoalNode=id=>{if(!S._treeOpen)S._treeOpen={};S._treeOpen[id]=!S._treeOpen[id];save();renderTree();};
+
+// v5.5.5: модалки подцелей
+window.openAddSubgoalModal=(goalId)=>{
+  const g=S.goals.find(x=>x.id===goalId);
+  if(!g)return;
+  const m=document.getElementById('modalContent');
+  m.innerHTML=`<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">✕</button>
+  <h3>Новая подцель</h3>
+  <p class="hint" style="margin-bottom:14px">Для цели: <b>${g.text}</b></p>
+  <div class="modal-field"><label class="hint">Текст подцели</label><input id="newSubgoalText" placeholder="Например: Пройти 3 урока" style="margin-top:6px"></div>
+  <div class="modal-field"><label class="hint">Дедлайн (необязательно)</label><input id="newSubgoalDeadline" type="date" style="margin-top:6px"></div>
+  <div class="modal-actions"><button class="btn" onclick="saveNewSubgoal('${goalId}')">Создать</button><button class="btn ghost" onclick="closeModal()">Отмена</button></div>`;
+  document.getElementById('modalOverlay').classList.add('on');
+};
+
+window.saveNewSubgoal=(goalId)=>{
+  const g=S.goals.find(x=>x.id===goalId);
+  if(!g)return;
+  const t=document.getElementById('newSubgoalText').value.trim();
+  if(!t){alert('Введи текст подцели');return;}
+  if(!g.subgoals)g.subgoals=[];
+  g.subgoals.push({
+    id:'sg'+Date.now(),
+    text:t,
+    deadline:document.getElementById('newSubgoalDeadline').value||null,
+    progress:0,
+    tasks:[]
+  });
+  recalcGoalProgress(goalId);
+  save();closeModal();renderPlan();
+};
+
+window.openEditSubgoalModal=(goalId,subgoalId)=>{
+  const g=S.goals.find(x=>x.id===goalId);
+  if(!g)return;
+  const sg=g.subgoals.find(x=>x.id===subgoalId);
+  if(!sg)return;
+  const m=document.getElementById('modalContent');
+  m.innerHTML=`<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">✕</button>
+  <h3>Редактировать подцель</h3>
+  <div class="modal-field"><label class="hint">Текст</label><input id="editSubgoalText" value="${sg.text.replace(/"/g,'&quot;')}" style="margin-top:6px"></div>
+  <div class="modal-field"><label class="hint">Дедлайн</label><input id="editSubgoalDeadline" type="date" value="${sg.deadline||''}" style="margin-top:6px"></div>
+  <div style="font-size:12px;color:var(--ink-soft);margin:10px 0">Прогресс: ${sg.progress}% · Задач: ${(sg.tasks||[]).length}</div>
+  <div class="modal-actions">
+    <button class="btn" onclick="saveEditSubgoal('${goalId}','${subgoalId}')">Сохранить</button>
+    <button class="btn danger" onclick="deleteSubgoal('${goalId}','${subgoalId}')">Удалить</button>
+  </div>`;
+  document.getElementById('modalOverlay').classList.add('on');
+};
+
+window.saveEditSubgoal=(goalId,subgoalId)=>{
+  const g=S.goals.find(x=>x.id===goalId);
+  if(!g)return;
+  const sg=g.subgoals.find(x=>x.id===subgoalId);
+  if(!sg)return;
+  const t=document.getElementById('editSubgoalText').value.trim();
+  if(!t){alert('Введи текст');return;}
+  sg.text=t;
+  sg.deadline=document.getElementById('editSubgoalDeadline').value||null;
+  save();closeModal();renderPlan();
+};
+
+window.deleteSubgoal=(goalId,subgoalId)=>{
+  if(!confirm('Удалить подцель и все её задачи?'))return;
+  const g=S.goals.find(x=>x.id===goalId);
+  if(!g)return;
+  g.subgoals=g.subgoals.filter(x=>x.id!==subgoalId);
+  recalcGoalProgress(goalId);
+  save();closeModal();renderPlan();
+};
+
 window.openAddGoalModal=()=>{
 const m=document.getElementById('modalContent');
 m.innerHTML=`<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">✕</button>
@@ -911,9 +1067,23 @@ S.goals.push({id:gid,text:t,sect:document.getElementById('newGoalSect').value,de
 recalcGoalPriority(gid);
 save();closeModal();renderPlan();
 };
+// v5.5.5: секция "Подцели" в модалке редактирования цели
 window.openEditGoalModal=id=>{
 const g=S.goals.find(x=>x.id===id);if(!g)return;
 const m=document.getElementById('modalContent');
+const subs=g.subgoals||[];
+const subsHtml=subs.length
+  ? subs.map(sg=>`<div class="goal-subgoal-item" onclick="openEditSubgoalModal('${g.id}','${sg.id}')">
+      <div class="goal-subgoal-text">${sg.text}</div>
+      <div class="goal-subgoal-meta">
+        <span>${sg.progress}%</span>
+        ${sg.deadline?`<span>до ${sg.deadline}</span>`:''}
+        <span>${(sg.tasks||[]).length} задач</span>
+      </div>
+      <div class="goal-subgoal-bar"><div class="goal-subgoal-bar-fill" style="width:${sg.progress}%"></div></div>
+    </div>`).join('')
+  : '<div style="font-size:13px;color:var(--ink-soft);text-align:center;padding:10px">Нет подцелей</div>';
+
 m.innerHTML=`<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">✕</button>
 <h3>Редактировать цель</h3>
  <div class="modal-field"><label class="hint">Текст</label><input id="editGoalText" value="${g.text.replace(/"/g,'&quot;')}" style="margin-top:6px"></div>
@@ -921,7 +1091,14 @@ m.innerHTML=`<div class="modal-handle"></div><button class="modal-close" onclick
  <div class="modal-field"><label class="hint">Дедлайн</label><input id="editGoalDeadline" type="date" value="${g.deadline||''}" style="margin-top:6px"></div>
  <div class="modal-field"><label class="hint">Критерий</label><textarea id="editGoalCriterion" style="margin-top:6px">${g.criterion||''}</textarea></div>
  <div class="modal-field"><label class="hint">Прогресс: <span id="editGoalProgressVal">${g.progress||0}</span>%</label><input id="editGoalProgress" type="range" min="0" max="100" value="${g.progress||0}" style="margin-top:6px;width:100%"></div>
- <div class="modal-actions">
+ <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
+   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+     <label class="hint" style="margin:0;font-weight:600;text-transform:uppercase;letter-spacing:.06em">Подцели (${subs.length})</label>
+     <button class="btn sm" onclick="openAddSubgoalModal('${g.id}');closeModal()" style="width:auto;padding:6px 12px">+ Подцель</button>
+   </div>
+   <div class="goal-subgoals-list">${subsHtml}</div>
+ </div>
+ <div class="modal-actions" style="margin-top:16px">
  <button class="btn" onclick="saveEditGoal('${g.id}')">Сохранить</button>
  <button class="btn danger" onclick="deleteGoal('${g.id}')">Удалить</button>
  </div>`;
@@ -966,7 +1143,7 @@ window.saveGoalTask=(gid,tid)=>{const t=S.tasks.find(x=>x.id===tid);if(!t)return
 window.deleteGoalTask=(gid,tid)=>{if(!confirm('Удалить?'))return;S.tasks=S.tasks.filter(t=>t.id!==tid);recalcGoalProgress(gid);save();closeModal();renderPlan();};
 window.toggleGoalTask=(gid,tid)=>{const t=S.tasks.find(x=>x.id===tid);if(!t)return;t.done=!t.done;recalcGoalProgress(gid);recalcGoalPriority(gid);save();renderPlan();};
 window.openAddSubgoalTask=(gid,sgid)=>{const m=document.getElementById('modalContent');m.innerHTML=`<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">✕</button><h3>Новая задача в подцели</h3><div class="modal-field"><input id="subgoalTaskText" placeholder="Что нужно сделать?" style="margin-top:6px"></div><div class="modal-actions"><button class="btn" onclick="addSubgoalTask('${gid}','${sgid}')">Добавить</button><button class="btn ghost" onclick="closeModal()">Отмена</button></div>`;document.getElementById('modalOverlay').classList.add('on');};
-window.addSubgoalTask=(gid,sgid)=>{const g=S.goals.find(x=>x.id===gid);if(!g)return;const sg=g.subgoals.find(x=>x.id===sgid);if(!sg)return;const t=document.getElementById('subgoalTaskText').value.trim();if(!t)return;sg.tasks.push({id:'sgt'+Date.now(),text:t,done:false});recalcSubgoalProgress(sg);recalcGoalProgress(gid);save();closeModal();renderPlan();};
+window.addSubgoalTask=(gid,sgid)=>{const g=S.goals.find(x=>x.id===gid);if(!g)return;const sg=g.subgoals.find(x=>x.id===sgid);if(!sg)return;const t=document.getElementById('subgoalTaskText').value.trim();if(!t)return;if(!sg.tasks)sg.tasks=[];sg.tasks.push({id:'sgt'+Date.now(),text:t,done:false});recalcSubgoalProgress(sg);recalcGoalProgress(gid);save();closeModal();renderPlan();};
 window.toggleSubgoalTask=(gid,sgid,tid)=>{const g=S.goals.find(x=>x.id===gid);if(!g)return;const sg=g.subgoals.find(x=>x.id===sgid);if(!sg)return;const t=sg.tasks.find(x=>x.id===tid);if(!t)return;t.done=!t.done;recalcSubgoalProgress(sg);recalcGoalProgress(gid);save();renderPlan();};
 function recalcSubgoalProgress(sg){const t=sg.tasks||[];if(!t.length){sg.progress=0;return;}sg.progress=Math.round((t.filter(x=>x.done).length/t.length)*100);}
 function recalcGoalProgress(gid){const g=S.goals.find(x=>x.id===gid);if(!g)return;const tasks=S.tasks.filter(t=>t.goalId===gid);const subs=g.subgoals||[];let tot=0,cnt=0;if(tasks.length){tot+=(tasks.filter(t=>t.done).length/tasks.length)*100;cnt++;}if(subs.length){tot+=subs.reduce((s,x)=>s+(x.progress||0),0)/subs.length;cnt++;}if(cnt)g.progress=Math.round(tot/cnt);}
@@ -1060,7 +1237,64 @@ if(!S.toolsResults)S.toolsResults={};
 S.toolsResults.decompose={date:Date.now(),goal:s.goal,subgoals:s.subgoals};
 save();closeModal();alert('Сохранено');go('plan');document.querySelector('[data-s=tree]').click();
 };
-window.open135Modal=()=>{const m=document.getElementById('modalContent');const today=getTodayKey();const dp=S.dayPlan&&S.dayPlan.date===today?S.dayPlan:{goalId:null,subgoalIds:[],taskIds:[]};const g=S.goals.find(x=>x.id===dp.goalId);const unTasks=S.tasks.filter(t=>!t.done&&t.date!==today);m.innerHTML=`<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">✕</button><h3>План на сегодня (1-3-5)</h3><div class="modal-field"><label class="hint">1 Цель дня</label><select id="p135-goal" onchange="renderP135Subgoals()"><option value="">— Выбрать цель —</option>${S.goals.map(x=>`<option value="${x.id}" ${dp.goalId===x.id?'selected':''}>${x.text}</option>`).join('')}</select></div><div class="modal-field"><label class="hint">3 Подцели</label><div id="p135-subgoals" style="display:flex;flex-wrap:wrap;gap:6px">${(dp.subgoalIds||[]).map(sgid=>{const sg=g?.subgoals?.find(s=>s.id===sgid);return sg?`<span class="chip on" data-sg="${sgid}">${sg.text}<span onclick="remove135Subgoal('${sgid}')" style="margin-left:6px;cursor:pointer">✕</span></span>`:'';}).join('')}</div><select id="p135-subgoal-select" onchange="add135Subgoal(this.value)" style="margin-top:6px"><option value="">+ Добавить подцель</option>${(g?.subgoals||[]).map(sg=>`<option value="${sg.id}">${sg.text}</option>`).join('')}</select></div><div class="modal-field"><label class="hint">5 Задач</label><div id="p135-tasks" style="display:flex;flex-wrap:wrap;gap:6px">${(dp.taskIds||[]).map(tid=>{const t=S.tasks.find(x=>x.id===tid);return t?`<span class="chip on" data-t="${tid}">${t.text}<span onclick="remove135Task('${tid}')" style="margin-left:6px;cursor:pointer">✕</span></span>`:'';}).join('')}</div><select id="p135-task-select" onchange="add135Task(this.value)" style="margin-top:6px"><option value="">+ Добавить задачу</option>${unTasks.map(t=>`<option value="${t.id}">${t.text}</option>`).join('')}</select></div><div class="modal-actions"><button class="btn" onclick="save135Plan()">Сохранить план</button><button class="btn ghost" onclick="closeModal()">Отмена</button></div>`;document.getElementById('modalOverlay').classList.add('on');};
+window.open135Modal=()=>{
+  const m=document.getElementById('modalContent');
+  const today=getTodayKey();
+  const dp=S.dayPlan&&S.dayPlan.date===today?S.dayPlan:{goalId:null,subgoalIds:[],taskIds:[]};
+  const g=S.goals.find(x=>x.id===dp.goalId);
+  const unTasks=S.tasks.filter(t=>!t.done&&t.date!==today);
+  const subs=g?.subgoals||[];
+  const subsHtml=(dp.subgoalIds||[]).map(sgid=>{
+    const sg=subs.find(s=>s.id===sgid);
+    return sg?`<span class="chip on" data-sg="${sgid}">${sg.text}<span onclick="remove135Subgoal('${sgid}')" style="margin-left:6px;cursor:pointer">✕</span></span>`:'';
+  }).join('');
+  const subsOptions=subs.length?subs.map(sg=>`<option value="${sg.id}">${sg.text}</option>`).join(''):'<option value="">— нет подцелей —</option>';
+  m.innerHTML=`<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">✕</button>
+  <h3>План на сегодня (1-3-5)</h3>
+  <div class="modal-field"><label class="hint">1 Цель дня</label>
+    <select id="p135-goal" onchange="update135Subgoals()" style="margin-top:6px">
+      <option value="">— Выбрать цель —</option>
+      ${S.goals.map(x=>`<option value="${x.id}" ${dp.goalId===x.id?'selected':''}>${x.text}</option>`).join('')}
+    </select></div>
+  <div class="modal-field" id="p135-subgoal-field" style="${subs.length?'':'display:none'}">
+    <label class="hint">3 Подцели</label>
+    <div id="p135-subgoals" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${subsHtml}</div>
+    <select id="p135-subgoal-select" onchange="add135Subgoal(this.value)" style="margin-top:6px">
+      <option value="">+ Добавить подцель</option>
+      ${subsOptions}
+    </select></div>
+  <div class="modal-field"><label class="hint">5 Задач</label>
+    <div id="p135-tasks" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">
+      ${(dp.taskIds||[]).map(tid=>{
+        const t=S.tasks.find(x=>x.id===tid);
+        return t?`<span class="chip on" data-t="${tid}">${t.text}<span onclick="remove135Task('${tid}')" style="margin-left:6px;cursor:pointer">✕</span></span>`:'';
+      }).join('')}
+    </div>
+    <select id="p135-task-select" onchange="add135Task(this.value)" style="margin-top:6px">
+      <option value="">+ Добавить задачу</option>
+      ${unTasks.map(t=>`<option value="${t.id}">${t.text}</option>`).join('')}
+    </select></div>
+  <div class="modal-actions">
+    <button class="btn" onclick="save135Plan()">Сохранить план</button>
+    <button class="btn ghost" onclick="closeModal()">Отмена</button>
+  </div>`;
+  document.getElementById('modalOverlay').classList.add('on');
+};
+
+window.update135Subgoals=()=>{
+  const gid=document.getElementById('p135-goal').value;
+  const field=document.getElementById('p135-subgoal-field');
+  const sel=document.getElementById('p135-subgoal-select');
+  const list=document.getElementById('p135-subgoals');
+  if(!gid){field.style.display='none';return;}
+  const g=S.goals.find(x=>x.id===gid);
+  const subs=g?.subgoals||[];
+  if(subs.length===0){field.style.display='none';return;}
+  field.style.display='block';
+  sel.innerHTML='<option value="">+ Добавить подцель</option>'+subs.map(sg=>`<option value="${sg.id}">${sg.text}</option>`).join('');
+  list.innerHTML='';
+};
+
 window.renderP135Subgoals=()=>{const gid=document.getElementById('p135-goal').value;const g=S.goals.find(x=>x.id===gid);const sel=document.getElementById('p135-subgoal-select');if(sel)sel.innerHTML='<option value="">+ Добавить подцель</option>'+(g?.subgoals||[]).map(sg=>`<option value="${sg.id}">${sg.text}</option>`).join('');document.getElementById('p135-subgoals').innerHTML='';};
 window.add135Subgoal=sgid=>{if(!sgid)return;const dp=S.dayPlan&&S.dayPlan.date===getTodayKey()?S.dayPlan:{date:getTodayKey(),goalId:document.getElementById('p135-goal').value,subgoalIds:[],taskIds:[]};if(!dp.subgoalIds.includes(sgid))dp.subgoalIds.push(sgid);S.dayPlan=dp;open135Modal();};
 window.remove135Subgoal=sgid=>{if(S.dayPlan)S.dayPlan.subgoalIds=S.dayPlan.subgoalIds.filter(id=>id!==sgid);open135Modal();};
@@ -1154,7 +1388,6 @@ c.innerHTML=hero+cards;
 function openQuest(id){const q=QUESTS.find(x=>x.id===id);if(!q)return;if(!canView(q)){showPaywallModal('program');return;}currentQuest=id;document.getElementById('guideTopTitle').textContent='Квест';const p=S.questProgress[id]||{};const sh=q.steps.map(st=>{const dn=!!p[st.num];return `<div class="guide-step ${dn?'qstep-done':''}"><div class="qstep-check ${dn?'done':''}" data-qstep="${st.num}">${dn?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke:#fff"><path d="M20 6L9 17l-5-5"/></svg>':st.num}</div><div class="guide-step-body"><div class="guide-step-title">${st.title}</div><div class="guide-step-text">${st.task}</div></div></div>`;}).join('');const dn=questDone(q);document.getElementById('guideBody').innerHTML=`<div class="guide-hero"><div class="guide-hero-top"><span class="guide-hero-cat">Квест</span><span class="guide-hero-time">${dn} из ${q.steps.length}</span></div><div class="guide-hero-ic">${ROUTE_ICON}</div><h2>${q.title}</h2><p>${q.description}</p></div><div class="guide-section-title">Шаги</div>${sh}`;document.getElementById('guideOverlay').classList.add('on');document.getElementById('guideOverlay').scrollTop=0;document.querySelectorAll('#guideBody .qstep-check').forEach(el=>el.onclick=()=>toggleQuestStep(id,parseInt(el.dataset.qstep)));}
 function toggleQuestStep(qid,num){if(!S.questProgress)S.questProgress={};const p=S.questProgress[qid]=S.questProgress[qid]||{};p[num]=!p[num];save();if(currentQuest===qid)openQuest(qid);renderQuests();}
 
-// v5.5.4: Модули доступны всем уровням
 function renderModules(){
 const c=document.getElementById('progModules');
 const hero=`<div class="tips-hero"><div class="th-icon">${iconSvg('bookOpen',26)}</div><div><h3>Модули</h3><p>Большие темы программы наставника</p></div><button class="help-btn dark" onclick="showOnb('modules')">?</button></div>`;
@@ -1165,7 +1398,6 @@ return `<div class="module-item" onclick="openModule('${m.n}')"><div class="modu
 c.innerHTML=hero+cards;
 }
 
-// v5.5.4: Разная логика для Модуля 1, 2-3, 4-15
 function openModule(n){
 const nn=parseInt(n,10);
 const m=MODULES.find(x=>x.n===nn);
@@ -1213,7 +1445,6 @@ document.getElementById('guideOverlay').classList.add('on');
 document.getElementById('guideOverlay').scrollTop=0;
 }
 
-// v5.5.4: Кнопки на связанные элементы модуля
 function getModuleLinkedButtons(m){
 if(!m.linked) return '';
 let html='';

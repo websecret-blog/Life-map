@@ -1,36 +1,34 @@
-// sw.js v5.5.4
-const CACHE_NAME = 'space-v554';
+// sw.js v5.5.5
+const CACHE_NAME = 'space-v555';
 
-// Список старых кэшей для очистки
 const OLD_CACHES = [
   'space-v54',
   'space-v55',
   'space-v55-2',
-  'space-v553'
+  'space-v553',
+  'space-v554'
 ];
 
 // ===== УСТАНОВКА =====
 self.addEventListener('install', (event) => {
-  console.log('[SW v5.5.4] Установка');
-  // Немедленно активируем новый SW, не ждём закрытия вкладок
+  console.log('[SW v5.5.5] Установка');
   self.skipWaiting();
 });
 
 // ===== АКТИВАЦИЯ: удаляем ВСЕ старые кэши =====
 self.addEventListener('activate', (event) => {
-  console.log('[SW v5.5.4] Активация, очищаем старые кэши');
+  console.log('[SW v5.5.5] Активация, очищаем старые кэши');
   event.waitUntil(
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames.map((name) => {
           if (name !== CACHE_NAME) {
-            console.log('[SW v5.5.4] Удаляем кеш:', name);
+            console.log('[SW v5.5.5] Удаляем кеш:', name);
             return caches.delete(name);
           }
         })
       );
     }).then(() => {
-      // Захватываем все вкладки сразу
       return self.clients.claim();
     })
   );

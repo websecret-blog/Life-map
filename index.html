@@ -122,7 +122,12 @@
         <div id="focusTrackerContent"></div>
       </div>
     </div>
-    <div class="sub" data-s="calendar"><div id="focusCalendarContent"></div></div>
+    <div class="sub" data-s="calendar">
+      <div class="card">
+        <button class="help-btn" onclick="showOnb('calendar')" title="Как работает Календарь">?</button>
+        <div id="focusCalendarContent"></div>
+      </div>
+    </div>
   </section>
 
   <!-- РЕФЛЕКСИЯ -->
@@ -132,9 +137,19 @@
       <button data-s="analysis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/></svg>Анализ</button>
       <button data-s="diary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Дневник</button>
     </div>
-    <div class="sub on" data-s="tests"><div id="reflectionTestsContent"></div></div>
+    <div class="sub on" data-s="tests">
+      <div class="card">
+        <button class="help-btn" onclick="showOnb('tests')" title="О тестах">?</button>
+        <div id="reflectionTestsContent"></div>
+      </div>
+    </div>
     <div class="sub" data-s="analysis"><div id="reflectionAnalysisContent"></div></div>
-    <div class="sub" data-s="diary"><div id="reflectionDiaryContent"></div></div>
+    <div class="sub" data-s="diary">
+      <div class="card">
+        <button class="help-btn" onclick="showOnb('diary')" title="Как вести дневник">?</button>
+        <div id="reflectionDiaryContent"></div>
+      </div>
+    </div>
   </section>
 
   <!-- ПРОГРАММЫ -->
@@ -158,7 +173,12 @@
     </div>
     <div class="sub on" data-s="guides" id="baseGuides"></div>
     <div class="sub" data-s="tips" id="baseTips"></div>
-    <div class="sub" data-s="products" id="baseProducts"></div>
+    <div class="sub" data-s="products">
+      <div class="card">
+        <button class="help-btn" onclick="showOnb('products')" title="О продуктах">?</button>
+        <div id="baseProducts"></div>
+      </div>
+    </div>
   </section>
 
   <!-- ПРОФИЛЬ -->
@@ -180,7 +200,7 @@
         <div class="profile-link" onclick="openPasswordModal()">Сменить пароль <span class="arrow">›</span></div>
         <div class="profile-link danger" onclick="openDeleteModal()">Удалить аккаунт <span class="arrow">›</span></div>
         <div class="profile-link" onclick="doLogout()">Выйти из аккаунта <span class="arrow">›</span></div>
-        <div class="app-footer">v5.5.3 · Карта жизни</div>
+        <div class="app-footer">v5.5.4 · Карта жизни</div>
       </div>
     </div>
   </section>

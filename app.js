@@ -1,4 +1,4 @@
-// app.js v5.5.3
+// app.js v5.5.4
 var KEY = 'space_v55';
 var activeFilter = 'all';
 var onbStep = 0, currentOnbKey = 'wheel';
@@ -71,7 +71,7 @@ requestAnimationFrame(() => { t.classList.add('show'); });
 setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); }, duration);
 }
 
-// ===== ОБНОВЛЕНИЕ ПЛАНА (v5.5.3 — ВСЕГДА обновляем planExpiresAt) =====
+// ===== ОБНОВЛЕНИЕ ПЛАНА (v5.5.4 — ВСЕГДА обновляем planExpiresAt) =====
 async function refreshPlan(){
 if(!userId||!window.firebaseGetDoc) return;
 try{
@@ -101,7 +101,7 @@ showToast('Уровень: '+oldPlan.toUpperCase()+' → '+userPlan.toUpperCase(
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refreshPlan(); });
 window.addEventListener('pageshow',()=>{ refreshPlan(); });
 
-// ===== АВТО-СБРОС УРОВНЯ (v5.5.3 — читает из Firebase) =====
+// ===== АВТО-СБРОС УРОВНЯ =====
 async function checkPlanExpiry() {
 if (!userPlan || userPlan === 'free') return;
 if (!userId) return;
@@ -192,7 +192,7 @@ S._tasksMigrated=true;
 }
 function migrateAll(){ migrateHabits(); migrateWishes(); migrateGoals(); migrateTasks(); if(!S.dayPlan)S.dayPlan=null; if(!S.mentorSeen)S.mentorSeen={}; if(!S.planHistory)S.planHistory=[]; if(!S.dailyRecs)S.dailyRecs=null; recalcAllGoalPriorities(); }
 
-// v5.5.3: save() БЕЗ поля plan — клиент не управляет тарифом
+// v5.5.4: save() БЕЗ поля plan — клиент не управляет тарифом
 function save(){
 localStorage.setItem(KEY,JSON.stringify(S));
 if(userId&&window.firebaseDb){
@@ -1140,28 +1140,32 @@ c.innerHTML=hero+cards;
 function openQuest(id){const q=QUESTS.find(x=>x.id===id);if(!q)return;if(!canView(q)){showPaywallModal('program');return;}currentQuest=id;document.getElementById('guideTopTitle').textContent='Квест';const p=S.questProgress[id]||{};const sh=q.steps.map(st=>{const dn=!!p[st.num];return `<div class="guide-step ${dn?'qstep-done':''}"><div class="qstep-check ${dn?'done':''}" data-qstep="${st.num}">${dn?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke:#fff"><path d="M20 6L9 17l-5-5"/></svg>':st.num}</div><div class="guide-step-body"><div class="guide-step-title">${st.title}</div><div class="guide-step-text">${st.task}</div></div></div>`;}).join('');const dn=questDone(q);document.getElementById('guideBody').innerHTML=`<div class="guide-hero"><div class="guide-hero-top"><span class="guide-hero-cat">Квест</span><span class="guide-hero-time">${dn} из ${q.steps.length}</span></div><div class="guide-hero-ic">${ROUTE_ICON}</div><h2>${q.title}</h2><p>${q.description}</p></div><div class="guide-section-title">Шаги</div>${sh}`;document.getElementById('guideOverlay').classList.add('on');document.getElementById('guideOverlay').scrollTop=0;document.querySelectorAll('#guideBody .qstep-check').forEach(el=>el.onclick=()=>toggleQuestStep(id,parseInt(el.dataset.qstep)));}
 function toggleQuestStep(qid,num){if(!S.questProgress)S.questProgress={};const p=S.questProgress[qid]=S.questProgress[qid]||{};p[num]=!p[num];save();if(currentQuest===qid)openQuest(qid);renderQuests();}
 
-function renderModules(){const c=document.getElementById('progModules');const hero=`<div class="tips-hero"><div class="th-icon">${iconSvg('bookOpen',26)}</div><div><h3>Модули</h3><p>Большие темы программы наставника</p></div><button class="help-btn dark" onclick="showOnb('modules')">?</button></div>`;const cards=MODULES.map(m=>{const lk=!canViewPremium(m);const lbl=m.isLibrary?iconSvg('bookOpen',20):m.n;return `<div class="module-item ${lk?'locked':''}" onclick="${lk?`showPaywallModal('modules')`:`openModule('${m.n}')`}"><div class="module-num">${lbl}</div><div class="module-info"><div class="module-title">${m.t}</div><div class="module-desc">${m.d}</div></div>${lk?'<span class="module-badge pro">Premium</span>':''}</div>`;}).join('');c.innerHTML=hero+cards;}
+// v5.5.4: Модули доступны ВСЕМ уровням (без блокировки)
+function renderModules(){
+const c=document.getElementById('progModules');
+const hero=`<div class="tips-hero"><div class="th-icon">${iconSvg('bookOpen',26)}</div><div><h3>Модули</h3><p>Большие темы программы наставника</p></div><button class="help-btn dark" onclick="showOnb('modules')">?</button></div>`;
+const cards=MODULES.map(m=>{
+const lbl=m.isLibrary?iconSvg('bookOpen',20):m.n;
+return `<div class="module-item" onclick="openModule('${m.n}')"><div class="module-num">${lbl}</div><div class="module-info"><div class="module-title">${m.t}</div><div class="module-desc">${m.d}</div></div></div>`;
+}).join('');
+c.innerHTML=hero+cards;
+}
 function openModule(n){
 const nn=parseInt(n,10);
 const m=MODULES.find(x=>x.n===nn);
 if(!m)return;
+document.getElementById('guideTopTitle').textContent='Модуль';
+const hl=!!m.link;
+const ob=hl?`<button class="guide-cta" onclick="window.open('${m.link}','_blank')">${iconSvg('arrowRight',18)} Открыть на платформе</button>`:`<div class="card empty" style="margin-top:8px"><h3>Модуль готовится</h3></div>`;
+const rb=hl?`<div class="reg-box"><div class="reg-box-title">Как открыть модуль</div><div class="reg-step"><span class="rn">1</span><span>Нажми «Открыть на платформе».</span></div><div class="reg-step"><span class="rn">2</span><span>Если доступ не открылся, напиши в бот <a href="https://t.me/romanistkasecret_bot" target="_blank" style="color:var(--accent-soft)">@romanistkasecret_bot</a> фразу: «Хочу бесплатный доступ к Платформе».</span></div></div>`:'';
+let contentHtml=`<div class="guide-section-title">О модуле</div><div class="guide-step"><div class="guide-step-body"><div class="guide-step-text" style="margin-bottom:0">${m.text}</div></div></div>`;
 if(m.n===4){
-document.getElementById('guideTopTitle').textContent='Модуль';
-const topicsHtml=renderModuleTopics(m);
-const hl=!!m.link;
-const ob=hl?`<button class="guide-cta" onclick="window.open('${m.link}','_blank')">${iconSvg('arrowRight',18)} Открыть на платформе</button>`:`<div class="card empty" style="margin-top:8px"><h3>Модуль готовится</h3></div>`;
-const rb=hl?`<div class="reg-box"><div class="reg-box-title">Как открыть модуль</div><div class="reg-step"><span class="rn">1</span><span>Нажми «Открыть на платформе».</span></div><div class="reg-step"><span class="rn">2</span><span>Если доступ не открылся, напиши в бот <a href="https://t.me/romanistkasecret_bot" target="_blank" style="color:var(--accent-soft)">@romanistkasecret_bot</a> фразу: «Хочу бесплатный доступ к Платформе».</span></div></div>`:'';
-document.getElementById('guideBody').innerHTML=`<div class="guide-hero"><div class="guide-hero-top"><span class="guide-hero-cat">Модуль ${m.n}</span><span class="guide-hero-time">Тема</span></div><h2>${m.t}</h2><p>${m.d}</p></div><div class="guide-section-title">О модуле</div><div class="guide-step"><div class="guide-step-body"><div class="guide-step-text" style="margin-bottom:0">${m.text}</div></div></div>${topicsHtml}${rb}${ob}`;
-document.getElementById('guideOverlay').classList.add('on');
-document.getElementById('guideOverlay').scrollTop=0;
-return;
+contentHtml+=renderModuleTopics(m);
 }
-if(!canViewPremium(m)){showPaywallModal('modules');return;}
-document.getElementById('guideTopTitle').textContent='Модуль';
-const hl=!!m.link;
-const ob=hl?`<button class="guide-cta" onclick="window.open('${m.link}','_blank')">${iconSvg('arrowRight',18)} Открыть на платформе</button>`:`<div class="card empty" style="margin-top:8px"><h3>Модуль готовится</h3></div>`;
-const rb=hl?`<div class="reg-box"><div class="reg-box-title">Как открыть модуль</div><div class="reg-step"><span class="rn">1</span><span>Нажми «Открыть на платформе».</span></div><div class="reg-step"><span class="rn">2</span><span>Если доступ не открылся, напиши в бот <a href="https://t.me/romanistkasecret_bot" target="_blank" style="color:var(--accent-soft)">@romanistkasecret_bot</a> фразу: «Хочу бесплатный доступ к Платформе».</span></div></div>`:'';
-document.getElementById('guideBody').innerHTML=`<div class="guide-hero"><div class="guide-hero-top"><span class="guide-hero-cat">${m.isLibrary?'Материалы':'Модуль '+m.n}</span><span class="guide-hero-time">Тема</span></div><h2>${m.t}</h2><p>${m.d}</p></div><div class="guide-section-title">О модуле</div><div class="guide-step"><div class="guide-step-body"><div class="guide-step-text" style="margin-bottom:0">${m.text}</div></div></div>${rb}${ob}`;
+if(!isPremium()){
+contentHtml+=`<div class="module-teaser"><div style="font-size:var(--font-caption-sm);color:var(--ink-soft);margin-bottom:10px">🔒 Полный контент модуля доступен в Premium</div><div style="font-size:var(--font-body-sm);color:var(--ink);line-height:1.5;margin-bottom:14px">В модуле вы найдёте: подробные инструкции, практические упражнения, видеоуроки, чек-листы и дополнительные материалы.</div><button class="btn sm pro" onclick="showUpgradeModal()" style="width:auto">Перейти на Premium</button></div>`;
+}
+document.getElementById('guideBody').innerHTML=`<div class="guide-hero"><div class="guide-hero-top"><span class="guide-hero-cat">${m.isLibrary?'Материалы':'Модуль '+m.n}</span><span class="guide-hero-time">Тема</span></div><h2>${m.t}</h2><p>${m.d}</p></div>${contentHtml}${rb}${ob}`;
 document.getElementById('guideOverlay').classList.add('on');
 document.getElementById('guideOverlay').scrollTop=0;
 }
@@ -1430,7 +1434,7 @@ const m=MODULES.find(x=>x.n===4);
 if(m)openModule('4');
 if(curTab==='base'&&curSub.base==='tips'){renderTips();}
 }
-function renderProducts(){const c=document.getElementById('baseProducts');const hero=`<div class="tips-hero"><div class="th-icon">${iconSvg('gift',26)}</div><div><h3>Продукты</h3><p>Программы и материалы от наставника</p></div></div>`;const tl={checklist:'Чек-лист',guide:'Гайд',intensive:'Интенсив',channel:'ТГ-канал',course:'Курс',session:'Сессия'};const types=['all','checklist','guide','intensive','channel'];let fh=`<button class="product-filter ${productFilter==='all'?'on':''}" data-pf="all">Все</button>`+types.slice(1).map(t=>`<button class="product-filter ${productFilter===t?'on':''}" data-pf="${t}">${tl[t]}</button>`).join('');const vis=productFilter==='all'?PRODUCTS:PRODUCTS.filter(p=>p.type===productFilter);const cards=vis.map(p=>{const bh=p.badge?`<span class="product-badge ${p.badge==='NEW'?'new':'hit'}">${p.badge}</span>`:'';return `<div class="product-card"><div class="product-ic">${iconSvg(p.icon,24)}</div><div class="product-meta"><div class="product-type">${p.typeLabel}</div><div class="product-title">${p.title}</div><div class="product-desc">${p.desc}</div><div class="product-footer">${bh}<button class="product-btn" onclick="window.open('${p.link}','_blank')">Открыть ${iconSvg('arrowRight',12)}</button></div></div></div>`;}).join('');c.innerHTML=hero+`<div class="product-filters">${fh}</div>`+cards;c.querySelectorAll('.product-filter').forEach(b=>b.onclick=()=>{productFilter=b.dataset.pf;renderProducts();});}
+function renderProducts(){const c=document.getElementById('baseProducts');const hero=`<div class="tips-hero"><div class="th-icon">${iconSvg('gift',26)}</div><div><h3>Продукты</h3><p>Программы и материалы от наставника</p></div><button class="help-btn dark" onclick="showOnb('products')">?</button></div>`;const tl={checklist:'Чек-лист',guide:'Гайд',intensive:'Интенсив',channel:'ТГ-канал',course:'Курс',session:'Сессия'};const types=['all','checklist','guide','intensive','channel'];let fh=`<button class="product-filter ${productFilter==='all'?'on':''}" data-pf="all">Все</button>`+types.slice(1).map(t=>`<button class="product-filter ${productFilter===t?'on':''}" data-pf="${t}">${tl[t]}</button>`).join('');const vis=productFilter==='all'?PRODUCTS:PRODUCTS.filter(p=>p.type===productFilter);const cards=vis.map(p=>{const bh=p.badge?`<span class="product-badge ${p.badge==='NEW'?'new':'hit'}">${p.badge}</span>`:'';return `<div class="product-card"><div class="product-ic">${iconSvg(p.icon,24)}</div><div class="product-meta"><div class="product-type">${p.typeLabel}</div><div class="product-title">${p.title}</div><div class="product-desc">${p.desc}</div><div class="product-footer">${bh}<button class="product-btn" onclick="window.open('${p.link}','_blank')">Открыть ${iconSvg('arrowRight',12)}</button></div></div></div>`;}).join('');c.innerHTML=hero+`<div class="product-filters">${fh}</div>`+cards;c.querySelectorAll('.product-filter').forEach(b=>b.onclick=()=>{productFilter=b.dataset.pf;renderProducts();});}
 function closeModal(){document.getElementById('modalOverlay').classList.remove('on');}
 
 // ===== ЦИТАТЫ =====
@@ -1527,9 +1531,8 @@ document.getElementById('onbNext').onclick=()=>{const steps=ONBOARDS[currentOnbK
 function closeOnb(){document.getElementById('onbOverlay').classList.remove('on');}
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>go(t.dataset.t));
 
-// ===== FIREBASE (v5.5.3 — правильный порядок: сначала план, потом expiry) =====
+// ===== FIREBASE =====
 function startFirebaseListener(){if(!window.firebaseOnAuth)return;window.firebaseOnAuth(window.firebaseAuth,user=>{if(user){userId=user.uid;userEmail=user.email||null;window.firebaseGetDoc(window.firebaseDoc(window.firebaseDb,'users',userId)).then(snap=>{if(snap.exists()){const cd=snap.data().data;if(cd&&cd.sectors){S=cd;localStorage.setItem(KEY,JSON.stringify(S));}const ud=snap.data();userPlan=ud.plan||'free';S.planExpiresAt=ud.planExpiresAt||null;if(ud.planHistory)S.planHistory=ud.planHistory;if(user.metadata){const p={email:user.email};if(!ud.createdAt&&user.metadata.creationTime)p.createdAt=user.metadata.creationTime;if(user.metadata.lastSignInTime)p.lastSignInAt=user.metadata.lastSignInTime;window.firebaseSetDoc(window.firebaseDoc(window.firebaseDb,'users',userId),p,{merge:true}).catch(()=>{});}S._createdAt=ud.createdAt||(user.metadata&&user.metadata.creationTime)||null;S._lastSignInAt=(user.metadata&&user.metadata.lastSignInTime)||ud.lastSignInAt||null;}else{userPlan='free';S.planExpiresAt=null;if(user.metadata){window.firebaseSetDoc(window.firebaseDoc(window.firebaseDb,'users',userId),{email:user.email,plan:'free',createdAt:user.metadata.creationTime,lastSignInAt:user.metadata.lastSignInTime,updatedAt:Date.now(),data:fresh()}).catch(()=>{});S._createdAt=user.metadata.creationTime;S._lastSignInAt=user.metadata.lastSignInTime;}}if(!S.onbDone||typeof S.onbDone!=='object')S.onbDone={};showApp();checkPlanExpiry();if(!S.onbDone.intro){setTimeout(()=>showOnb('intro'),400);} else if(!S.onbDone.wheel){setTimeout(()=>showOnb('wheel'),400);}
-// v5.5.3: периодическая проверка плана каждые 30 секунд
 if(planPollTimer)clearInterval(planPollTimer);
 planPollTimer=setInterval(()=>{ if(userId) refreshPlan(); },30000);
 }).catch(()=>{userPlan='free';S.planExpiresAt=null;showApp();checkPlanExpiry();if(!S.onbDone||!S.onbDone.intro)setTimeout(()=>showOnb('intro'),400);});}else{userId=null;userEmail=null;userPlan='free';S.planExpiresAt=null;hideApp();setAuthStatus('','');}});}

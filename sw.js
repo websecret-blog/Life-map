@@ -1,45 +1,42 @@
-// sw.js v5.5.3 — принудительная очистка кэша
-const CACHE_NAME = 'space-v553';
-const ASSETS_TO_CACHE = [
-  './',
-  './index.html',
-  './data.js',
-  './styles.css',
-  './app.js',
-  './manifest.json',
-  './favicon.ico',
-  './favicon-96x96.png',
-  './apple-touch-icon.png',
-  './logo.png',
-  'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap'
+// sw.js v5.5.4
+const CACHE_NAME = 'space-v554';
+
+// Список старых кэшей для очистки
+const OLD_CACHES = [
+  'space-v54',
+  'space-v55',
+  'space-v55-2',
+  'space-v553'
 ];
 
-// ===== УСТАНОВКА: сразу активируем новый SW =====
+// ===== УСТАНОВКА =====
 self.addEventListener('install', (event) => {
-  console.log('[SW v5.5.3] Установка');
+  console.log('[SW v5.5.4] Установка');
+  // Немедленно активируем новый SW, не ждём закрытия вкладок
   self.skipWaiting();
 });
 
 // ===== АКТИВАЦИЯ: удаляем ВСЕ старые кэши =====
 self.addEventListener('activate', (event) => {
-  console.log('[SW v5.5.3] Активация, очищаем ВСЕ старые кэши');
+  console.log('[SW v5.5.4] Активация, очищаем старые кэши');
   event.waitUntil(
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames.map((name) => {
           if (name !== CACHE_NAME) {
-            console.log('[SW v5.5.3] Удаляем кеш:', name);
+            console.log('[SW v5.5.4] Удаляем кеш:', name);
             return caches.delete(name);
           }
         })
       );
     }).then(() => {
+      // Захватываем все вкладки сразу
       return self.clients.claim();
     })
   );
 });
 
-// ===== FETCH: network-first для ВСЕХ файлов приложения =====
+// ===== FETCH: network-first для всех файлов приложения =====
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
@@ -65,16 +62,18 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. Статика (JS, CSS, изображения) — network-first
+  // 2. Статика (JS, CSS, изображения, шрифты) — network-first
   if (
     event.request.destination === 'script' ||
     event.request.destination === 'style' ||
     event.request.destination === 'image' ||
     event.request.destination === 'manifest' ||
+    event.request.destination === 'font' ||
     url.pathname.endsWith('.js') ||
     url.pathname.endsWith('.css') ||
     url.pathname.endsWith('.png') ||
-    url.pathname.endsWith('.ico')
+    url.pathname.endsWith('.ico') ||
+    url.pathname.endsWith('.json')
   ) {
     event.respondWith(
       fetch(event.request)
@@ -94,33 +93,18 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 3. Шрифты Google — cache-first
-  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
-    event.respondWith(
-      caches.match(event.request).then((cached) => {
-        return cached || fetch(event.request).then((response) => {
-          const responseClone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseClone);
-          });
-          return response;
-        });
-      })
-    );
-    return;
-  }
-
-  // 4. Firebase и внешние API — только сеть
+  // 3. Firebase и внешние API — только сеть (не кэшируем)
   if (
     url.hostname.includes('firebase') ||
     url.hostname.includes('googleapis.com') ||
-    url.hostname.includes('yandexcloud.net')
+    url.hostname.includes('yandexcloud.net') ||
+    url.hostname.includes('gstatic.com')
   ) {
     event.respondWith(fetch(event.request));
     return;
   }
 
-  // 5. Всё остальное — network-first
+  // 4. Всё остальное — network-first
   event.respondWith(
     fetch(event.request)
       .then((response) => {
@@ -138,7 +122,7 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// ===== ОБНОВЛЕНИЕ ПО ЗАПРОСУ =====
+// ===== СООБЩЕНИЯ =====
 self.addEventListener('message', (event) => {
   if (event.data === 'SKIP_WAITING') {
     self.skipWaiting();

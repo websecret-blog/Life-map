@@ -71,7 +71,21 @@ requestAnimationFrame(() => { t.classList.add('show'); });
 setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); }, duration);
 }
 
-// ===== ОБНОВЛЕНИЕ ПЛАНА (v5.5.4 — ВСЕГДА обновляем planExpiresAt) =====
+// ===== ОНБОРДИНГ: две функции =====
+// showOnb() — всегда открывает (для кнопки "?")
+// showOnbIfNeeded() — только если не пройден (для автопоказа)
+function showOnb(key){
+currentOnbKey=key||'wheel';
+onbStep=0;
+renderOnbStep();
+document.getElementById('onbOverlay').classList.add('on');
+}
+function showOnbIfNeeded(key){
+if(S.onbDone&&S.onbDone[key]) return;
+showOnb(key);
+}
+
+// ===== ОБНОВЛЕНИЕ ПЛАНА В РЕАЛЬНОМ ВРЕМЕНИ =====
 async function refreshPlan(){
 if(!userId||!window.firebaseGetDoc) return;
 try{
@@ -505,6 +519,7 @@ window.deleteWish=id=>{if(!confirm('Удалить?'))return;S.wishes=S.wishes.f
 // ===== ФОКУС =====
 function renderFocus(){ if(curSub.focus==='monitor')renderMonitor(); else if(curSub.focus==='tracker')renderTracker(); else if(curSub.focus==='calendar')renderCalendar(); }
 
+// Монитор: фильтры ПОД рекомендациями
 function renderMonitor(){
 const c=document.getElementById('focusMonitorContent');if(!c)return;
 const today=getTodayKey();
@@ -540,13 +555,14 @@ listHtml=`<div class="recommendations-block">
  <ul class="rec-list">${filteredRecs.slice(1).map(r=>`<li onclick="${r.action}">${iconSvg(r.icon,14)}<span>${r.text}</span>${r.badge?`<span class="rec-badge ${r.badge.cls}">${r.badge.text}</span>`:''}</li>`).join('')}</ul>
 </div>`;
 }
+// v5.5.4: фильтры ПОД рекомендациями
 const filterHtml=`<div class="rec-filters">
  <button class="rec-filter ${recFilter==='all'?'on':''}" onclick="recFilter='all';renderMonitor()">Все</button>
  <button class="rec-filter ${recFilter==='urgent'?'on':''}" onclick="recFilter='urgent';renderMonitor()">Срочные</button>
  <button class="rec-filter ${recFilter==='growth'?'on':''}" onclick="recFilter='growth';renderMonitor()">Рост</button>
  <button class="rec-filter ${recFilter==='done'?'on':''}" onclick="recFilter='done';renderMonitor()">✓ Проработано</button>
 </div>`;
-c.innerHTML=`${filterHtml}${topHtml}${listHtml}`;
+c.innerHTML=`${topHtml}${listHtml}${filterHtml}`;
 }
 
 function getHabitLevel(h){
@@ -763,6 +779,7 @@ window.openEntryFromCalendar=(type,id,dk)=>{closeModal();if(type==='diary')openE
 // ===== ПЛАН =====
 function renderPlan(){ if(curSub.plan==='tree')renderTree(); else if(curSub.plan==='tasks')renderTasks(); else if(curSub.plan==='tools')renderTools(); }
 
+// Задачи: кнопки вместо select
 function renderTasks(){
 const c=document.getElementById('planTasksContent');if(!c)return;
 if(userPlan==='free' && S.tasks.length >= LIMITS_FREE.tasks){
@@ -770,8 +787,7 @@ c.innerHTML=`<div class="limit-warning">${iconSvg('alertTriangle',16)} <strong>�
 return;
 }
 let filtered=[...S.tasks];
-const taskFilterEl=document.getElementById('taskFilter');
-const taskFilter=taskFilterEl?taskFilterEl.value:'all';
+const taskFilter=window._taskFilter||'all';
 if(taskFilter==='done')filtered=filtered.filter(t=>t.done);
 else if(taskFilter==='active')filtered=filtered.filter(t=>!t.done);
 const sorted=filtered.sort((a,b)=>{
@@ -782,11 +798,9 @@ return b.createdAt-a.createdAt;
 });
 let html=`<div class="goal-tree"><h4>${iconSvg('list',20)} Задачи</h4>
 <div class="goal-tree-filters">
- <select id="taskFilter" onchange="renderTasks()" style="padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:var(--font-caption)">
- <option value="all" ${taskFilter==='all'?'selected':''}>Все</option>
- <option value="active" ${taskFilter==='active'?'selected':''}>Активные</option>
- <option value="done" ${taskFilter==='done'?'selected':''}>✓ Выполненные</option>
- </select>
+ <button class="goal-tree-filter ${taskFilter==='all'?'on':''}" onclick="window._taskFilter='all';renderTasks()">Все</button>
+ <button class="goal-tree-filter ${taskFilter==='active'?'on':''}" onclick="window._taskFilter='active';renderTasks()">Активные</button>
+ <button class="goal-tree-filter ${taskFilter==='done'?'on':''}" onclick="window._taskFilter='done';renderTasks()">✓ Выполненные</button>
 </div>`;
 if(sorted.length){
 html+=sorted.map(t=>{
@@ -1140,7 +1154,7 @@ c.innerHTML=hero+cards;
 function openQuest(id){const q=QUESTS.find(x=>x.id===id);if(!q)return;if(!canView(q)){showPaywallModal('program');return;}currentQuest=id;document.getElementById('guideTopTitle').textContent='Квест';const p=S.questProgress[id]||{};const sh=q.steps.map(st=>{const dn=!!p[st.num];return `<div class="guide-step ${dn?'qstep-done':''}"><div class="qstep-check ${dn?'done':''}" data-qstep="${st.num}">${dn?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke:#fff"><path d="M20 6L9 17l-5-5"/></svg>':st.num}</div><div class="guide-step-body"><div class="guide-step-title">${st.title}</div><div class="guide-step-text">${st.task}</div></div></div>`;}).join('');const dn=questDone(q);document.getElementById('guideBody').innerHTML=`<div class="guide-hero"><div class="guide-hero-top"><span class="guide-hero-cat">Квест</span><span class="guide-hero-time">${dn} из ${q.steps.length}</span></div><div class="guide-hero-ic">${ROUTE_ICON}</div><h2>${q.title}</h2><p>${q.description}</p></div><div class="guide-section-title">Шаги</div>${sh}`;document.getElementById('guideOverlay').classList.add('on');document.getElementById('guideOverlay').scrollTop=0;document.querySelectorAll('#guideBody .qstep-check').forEach(el=>el.onclick=()=>toggleQuestStep(id,parseInt(el.dataset.qstep)));}
 function toggleQuestStep(qid,num){if(!S.questProgress)S.questProgress={};const p=S.questProgress[qid]=S.questProgress[qid]||{};p[num]=!p[num];save();if(currentQuest===qid)openQuest(qid);renderQuests();}
 
-// v5.5.4: Модули доступны ВСЕМ уровням (без блокировки)
+// v5.5.4: Модули доступны всем уровням
 function renderModules(){
 const c=document.getElementById('progModules');
 const hero=`<div class="tips-hero"><div class="th-icon">${iconSvg('bookOpen',26)}</div><div><h3>Модули</h3><p>Большие темы программы наставника</p></div><button class="help-btn dark" onclick="showOnb('modules')">?</button></div>`;
@@ -1150,25 +1164,110 @@ return `<div class="module-item" onclick="openModule('${m.n}')"><div class="modu
 }).join('');
 c.innerHTML=hero+cards;
 }
+
+// v5.5.4: Разная логика для Модуля 1, 2-3, 4-15
 function openModule(n){
 const nn=parseInt(n,10);
 const m=MODULES.find(x=>x.n===nn);
 if(!m)return;
 document.getElementById('guideTopTitle').textContent='Модуль';
 const hl=!!m.link;
-const ob=hl?`<button class="guide-cta" onclick="window.open('${m.link}','_blank')">${iconSvg('arrowRight',18)} Открыть на платформе</button>`:`<div class="card empty" style="margin-top:8px"><h3>Модуль готовится</h3></div>`;
+let ob='';
+if(hl){
+if(m.n===1){
+ob=`<button class="guide-cta" onclick="window.open('${m.link}','_blank')">${iconSvg('arrowRight',18)} Открыть на платформе</button>`;
+} else if(isPremium()){
+ob=`<button class="guide-cta" onclick="window.open('${m.link}','_blank')">${iconSvg('arrowRight',18)} Открыть на платформе</button>`;
+} else {
+ob=`<button class="guide-cta" onclick="showPaywallModal('modules')" style="background:var(--line);color:var(--ink-soft)">${iconSvg('lock',18)} Открыть на платформе (Premium)</button>`;
+}
+} else {
+ob=`<div class="card empty" style="margin-top:8px"><h3>Модуль готовится</h3></div>`;
+}
 const rb=hl?`<div class="reg-box"><div class="reg-box-title">Как открыть модуль</div><div class="reg-step"><span class="rn">1</span><span>Нажми «Открыть на платформе».</span></div><div class="reg-step"><span class="rn">2</span><span>Если доступ не открылся, напиши в бот <a href="https://t.me/romanistkasecret_bot" target="_blank" style="color:var(--accent-soft)">@romanistkasecret_bot</a> фразу: «Хочу бесплатный доступ к Платформе».</span></div></div>`:'';
 let contentHtml=`<div class="guide-section-title">О модуле</div><div class="guide-step"><div class="guide-step-body"><div class="guide-step-text" style="margin-bottom:0">${m.text}</div></div></div>`;
+if(m.n>=1 && m.n<=3 && m.linked){
+contentHtml+=getModuleLinkedButtons(m);
+}
 if(m.n===4){
 contentHtml+=renderModuleTopics(m);
 }
-if(!isPremium()){
+if(m.n>=4 && m.n<=15 && m.sector){
+const sectorTips=TIPS.filter(t=>t.sector===m.sector && (t.isFree || isAdmin() || canView(t)));
+const sectorGuides=GUIDES.filter(g=>g.sector===m.sector && (g.isFree || isAdmin() || canView(g)));
+if(sectorTips.length || sectorGuides.length){
+contentHtml+=`<div class="guide-section-title">📚 Материалы по сфере</div>`;
+if(sectorTips.length){
+contentHtml+=`<div class="module-linked-card"><div class="module-linked-icon">💡</div><div class="module-linked-info"><div class="module-linked-title">Советы по сфере</div><div class="module-linked-desc">${sectorTips.length} практик</div></div><button class="module-linked-btn" onclick="closeGuide();go('base');curSub.base='tips';tipFilter='${m.sector}';show()">Читать советы</button></div>`;
+}
+if(sectorGuides.length){
+contentHtml+=`<div class="module-linked-card"><div class="module-linked-icon">📖</div><div class="module-linked-info"><div class="module-linked-title">Гайды по сфере</div><div class="module-linked-desc">${sectorGuides.length} инструкций</div></div><button class="module-linked-btn" onclick="closeGuide();go('base');curSub.base='guides';guideFilter='${m.sector}';show()">Читать гайды</button></div>`;
+}
+}
+}
+if(m.n!==1 && !isPremium()){
 contentHtml+=`<div class="module-teaser"><div style="font-size:var(--font-caption-sm);color:var(--ink-soft);margin-bottom:10px">🔒 Полный контент модуля доступен в Premium</div><div style="font-size:var(--font-body-sm);color:var(--ink);line-height:1.5;margin-bottom:14px">В модуле вы найдёте: подробные инструкции, практические упражнения, видеоуроки, чек-листы и дополнительные материалы.</div><button class="btn sm pro" onclick="showUpgradeModal()" style="width:auto">Перейти на Premium</button></div>`;
 }
 document.getElementById('guideBody').innerHTML=`<div class="guide-hero"><div class="guide-hero-top"><span class="guide-hero-cat">${m.isLibrary?'Материалы':'Модуль '+m.n}</span><span class="guide-hero-time">Тема</span></div><h2>${m.t}</h2><p>${m.d}</p></div>${contentHtml}${rb}${ob}`;
 document.getElementById('guideOverlay').classList.add('on');
 document.getElementById('guideOverlay').scrollTop=0;
 }
+
+// v5.5.4: Кнопки на связанные элементы модуля
+function getModuleLinkedButtons(m){
+if(!m.linked) return '';
+let html='';
+if(m.linked.quests && m.linked.quests.length){
+m.linked.quests.forEach(qid=>{
+const q=QUESTS.find(x=>x.id===qid);
+if(!q) return;
+const hasAccess = q.isFree || isPro();
+const btnClass = hasAccess ? '' : 'locked';
+const btnOnclick = hasAccess ? `onclick="closeGuide();go('programs');curSub.programs='quests';show();openQuest('${qid}')"` : `onclick="showPaywallModal('program')"`;
+html+=`<div class="module-linked-card"><div class="module-linked-icon">🗺️</div><div class="module-linked-info"><div class="module-linked-title">Квест «${q.title}»</div><div class="module-linked-desc">${q.description}</div></div><button class="module-linked-btn ${btnClass}" ${btnOnclick}>${hasAccess?'Начать квест':iconSvg('lock',12)+' PRO'}</button></div>`;
+});
+}
+if(m.linked.tools && m.linked.tools.length){
+m.linked.tools.forEach(tid=>{
+const tool=TOOLS.find(t=>t.id===tid);
+if(!tool) return;
+const hasAccess = tool.isFree || isPro();
+const btnClass = hasAccess ? '' : 'locked';
+const btnOnclick = hasAccess ? `onclick="closeGuide();go('plan');curSub.plan='tools';show();openTool('${tid}')"` : `onclick="showPaywallModal('${tool.feature}')"`;
+html+=`<div class="module-linked-card"><div class="module-linked-icon">🛠️</div><div class="module-linked-info"><div class="module-linked-title">${tool.title}</div><div class="module-linked-desc">${tool.desc}</div></div><button class="module-linked-btn ${btnClass}" ${btnOnclick}>${hasAccess?'Открыть':iconSvg('lock',12)+' PRO'}</button></div>`;
+});
+}
+if(m.linked.tests && m.linked.tests.length){
+m.linked.tests.forEach(tid=>{
+const testName = tid==='burnout'?'Тест на выгорание':tid==='hormone'?'Тест на гормон':'Тест на ресурс';
+const hasAccess = tid==='burnout' || isPro();
+const btnClass = hasAccess ? '' : 'locked';
+const btnOnclick = hasAccess ? `onclick="closeGuide();go('reflection');curSub.reflection='tests';show();startTest('${tid}')"` : `onclick="showPaywallModal('tests_pro')"`;
+html+=`<div class="module-linked-card"><div class="module-linked-icon">📊</div><div class="module-linked-info"><div class="module-linked-title">${testName}</div><div class="module-linked-desc">Определи свой стартовый уровень</div></div><button class="module-linked-btn ${btnClass}" ${btnOnclick}>${hasAccess?'Пройти тест':iconSvg('lock',12)+' PRO'}</button></div>`;
+});
+}
+if(m.linked.guides && m.linked.guides.length){
+m.linked.guides.forEach(gid=>{
+const g=GUIDES.find(x=>x.id===gid);
+if(!g) return;
+const hasAccess = g.isFree || isPro();
+const btnClass = hasAccess ? '' : 'locked';
+const btnOnclick = hasAccess ? `onclick="closeGuide();go('base');curSub.base='guides';show();openGuide('${gid}')"` : `onclick="showPaywallModal('base')"`;
+html+=`<div class="module-linked-card"><div class="module-linked-icon">📖</div><div class="module-linked-info"><div class="module-linked-title">${g.title}</div><div class="module-linked-desc">${g.description}</div></div><button class="module-linked-btn ${btnClass}" ${btnOnclick}>${hasAccess?'Читать':iconSvg('lock',12)+' PRO'}</button></div>`;
+});
+}
+if(m.linked.tips && m.linked.tips.length){
+const visibleTips = m.linked.tips.filter(tid=>{
+const t=TIPS.find(x=>x.id===tid);
+return t && (t.isFree || isAdmin() || canView(t));
+});
+if(visibleTips.length){
+html+=`<div class="module-linked-card"><div class="module-linked-icon">💡</div><div class="module-linked-info"><div class="module-linked-title">Советы по теме</div><div class="module-linked-desc">${visibleTips.length} практик</div></div><button class="module-linked-btn" onclick="closeGuide();go('base');curSub.base='tips';show()">Читать советы</button></div>`;
+}
+}
+return html ? `<div class="guide-section-title">🎯 Начни с этого</div>${html}` : '';
+}
+
 function renderModuleTopics(m){
 const topics=m.topics||[];
 const isFreeUser=userPlan==='free';
@@ -1522,20 +1621,13 @@ document.getElementById('authSignInBtn').onclick=async()=>{const em=document.get
 document.getElementById('authSignUpBtn').onclick=async()=>{const em=document.getElementById('authEmail').value.trim(),pw=document.getElementById('authPassword').value;if(!em||!pw){setAuthStatus('Введи email и пароль','error');return;}if(pw.length<6){setAuthStatus('Минимум 6 символов','error');return;}setAuthStatus('Регистрация…','');try{await window.firebaseCreateUser(window.firebaseAuth,em,pw);setAuthStatus('Аккаунт создан','success');}catch(e){setAuthStatus('Ошибка: '+(e.code==='auth/email-already-in-use'?'Email уже зарегистрирован':e.message),'error');}};
 
 // ===== ОНБОРДИНГ =====
-function showOnb(key){
-if(S.onbDone&&S.onbDone[key])return;
-currentOnbKey=key||'wheel';onbStep=0;renderOnbStep();document.getElementById('onbOverlay').classList.add('on');
-}
 function renderOnbStep(){const steps=ONBOARDS[currentOnbKey]||ONBOARDS.wheel;const s=steps[onbStep];document.getElementById('onbTag').textContent=s.tag;document.getElementById('onbTitle').textContent=s.title;document.getElementById('onbText').textContent=s.text;document.getElementById('onbDots').innerHTML=steps.map((_,i)=>`<span class="${i===onbStep?'on':''}"></span>`).join('');document.getElementById('onbNext').textContent=onbStep===steps.length-1?'Понятно →':'Далее →';}
 document.getElementById('onbNext').onclick=()=>{const steps=ONBOARDS[currentOnbKey]||ONBOARDS.wheel;if(onbStep<steps.length-1){onbStep++;renderOnbStep();}else{if(typeof S.onbDone!=='object'||S.onbDone===null)S.onbDone={};S.onbDone[currentOnbKey]=true;save();closeOnb();}};
 function closeOnb(){document.getElementById('onbOverlay').classList.remove('on');}
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>go(t.dataset.t));
 
 // ===== FIREBASE =====
-function startFirebaseListener(){if(!window.firebaseOnAuth)return;window.firebaseOnAuth(window.firebaseAuth,user=>{if(user){userId=user.uid;userEmail=user.email||null;window.firebaseGetDoc(window.firebaseDoc(window.firebaseDb,'users',userId)).then(snap=>{if(snap.exists()){const cd=snap.data().data;if(cd&&cd.sectors){S=cd;localStorage.setItem(KEY,JSON.stringify(S));}const ud=snap.data();userPlan=ud.plan||'free';S.planExpiresAt=ud.planExpiresAt||null;if(ud.planHistory)S.planHistory=ud.planHistory;if(user.metadata){const p={email:user.email};if(!ud.createdAt&&user.metadata.creationTime)p.createdAt=user.metadata.creationTime;if(user.metadata.lastSignInTime)p.lastSignInAt=user.metadata.lastSignInTime;window.firebaseSetDoc(window.firebaseDoc(window.firebaseDb,'users',userId),p,{merge:true}).catch(()=>{});}S._createdAt=ud.createdAt||(user.metadata&&user.metadata.creationTime)||null;S._lastSignInAt=(user.metadata&&user.metadata.lastSignInTime)||ud.lastSignInAt||null;}else{userPlan='free';S.planExpiresAt=null;if(user.metadata){window.firebaseSetDoc(window.firebaseDoc(window.firebaseDb,'users',userId),{email:user.email,plan:'free',createdAt:user.metadata.creationTime,lastSignInAt:user.metadata.lastSignInTime,updatedAt:Date.now(),data:fresh()}).catch(()=>{});S._createdAt=user.metadata.creationTime;S._lastSignInAt=user.metadata.lastSignInTime;}}if(!S.onbDone||typeof S.onbDone!=='object')S.onbDone={};showApp();checkPlanExpiry();if(!S.onbDone.intro){setTimeout(()=>showOnb('intro'),400);} else if(!S.onbDone.wheel){setTimeout(()=>showOnb('wheel'),400);}
-if(planPollTimer)clearInterval(planPollTimer);
-planPollTimer=setInterval(()=>{ if(userId) refreshPlan(); },30000);
-}).catch(()=>{userPlan='free';S.planExpiresAt=null;showApp();checkPlanExpiry();if(!S.onbDone||!S.onbDone.intro)setTimeout(()=>showOnb('intro'),400);});}else{userId=null;userEmail=null;userPlan='free';S.planExpiresAt=null;hideApp();setAuthStatus('','');}});}
+function startFirebaseListener(){if(!window.firebaseOnAuth)return;window.firebaseOnAuth(window.firebaseAuth,user=>{if(user){userId=user.uid;userEmail=user.email||null;window.firebaseGetDoc(window.firebaseDoc(window.firebaseDb,'users',userId)).then(snap=>{if(snap.exists()){const cd=snap.data().data;if(cd&&cd.sectors){S=cd;localStorage.setItem(KEY,JSON.stringify(S));}const ud=snap.data();userPlan=ud.plan||'free';S.planExpiresAt=ud.planExpiresAt||null;if(ud.planHistory)S.planHistory=ud.planHistory;if(user.metadata){const p={email:user.email};if(!ud.createdAt&&user.metadata.creationTime)p.createdAt=user.metadata.creationTime;if(user.metadata.lastSignInTime)p.lastSignInAt=user.metadata.lastSignInTime;window.firebaseSetDoc(window.firebaseDoc(window.firebaseDb,'users',userId),p,{merge:true}).catch(()=>{});}S._createdAt=ud.createdAt||(user.metadata&&user.metadata.creationTime)||null;S._lastSignInAt=(user.metadata&&user.metadata.lastSignInTime)||ud.lastSignInAt||null;}else{userPlan='free';S.planExpiresAt=null;if(user.metadata){window.firebaseSetDoc(window.firebaseDoc(window.firebaseDb,'users',userId),{email:user.email,plan:'free',createdAt:user.metadata.creationTime,lastSignInAt:user.metadata.lastSignInTime,updatedAt:Date.now(),data:fresh()}).catch(()=>{});S._createdAt=user.metadata.creationTime;S._lastSignInAt=user.metadata.lastSignInTime;}}if(!S.onbDone||typeof S.onbDone!=='object')S.onbDone={};showApp();checkPlanExpiry();setTimeout(()=>{showOnbIfNeeded('intro');},400);if(planPollTimer)clearInterval(planPollTimer);planPollTimer=setInterval(()=>{ if(userId) refreshPlan(); },30000);}).catch(()=>{userPlan='free';S.planExpiresAt=null;showApp();checkPlanExpiry();setTimeout(()=>{showOnbIfNeeded('intro');},400);});}else{userId=null;userEmail=null;userPlan='free';S.planExpiresAt=null;hideApp();setAuthStatus('','');}});}
 if(window.firebaseReady)startFirebaseListener();else window.onFirebaseReady=startFirebaseListener;
 if('serviceWorker'in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').then(r=>console.log('SW:',r.scope)).catch(e=>console.log('SW fail:',e));});}
 rollDay();

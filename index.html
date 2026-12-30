@@ -138,10 +138,7 @@
       <button data-s="diary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Дневник</button>
     </div>
     <div class="sub on" data-s="tests">
-      <div class="card">
-        <button class="help-btn" onclick="showOnb('tests')" title="О тестах">?</button>
-        <div id="reflectionTestsContent"></div>
-      </div>
+      <div id="reflectionTestsContent"></div>
     </div>
     <div class="sub" data-s="analysis"><div id="reflectionAnalysisContent"></div></div>
     <div class="sub" data-s="diary">
@@ -174,10 +171,7 @@
     <div class="sub on" data-s="guides" id="baseGuides"></div>
     <div class="sub" data-s="tips" id="baseTips"></div>
     <div class="sub" data-s="products">
-      <div class="card">
-        <button class="help-btn" onclick="showOnb('products')" title="О продуктах">?</button>
-        <div id="baseProducts"></div>
-      </div>
+      <div id="baseProducts"></div>
     </div>
   </section>
 
@@ -185,6 +179,7 @@
   <section class="panel" data-p="me">
     <div class="sec"><div class="sec-head"><h2>Профиль</h2></div>
       <div class="card">
+        <button class="help-btn" onclick="showOnb('intro')" title="Вводный онбординг">?</button>
         <div class="profile-header">
           <div class="profile-avatar" id="profileAvatar">М</div>
           <div style="flex:1;min-width:0">

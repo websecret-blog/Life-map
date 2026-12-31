@@ -2,16 +2,16 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Карта жизни — Управление ресурсами тела и психики</title>
-<meta name="description" content="Приложение для осознанной жизни: колесо баланса, карта желаний, трекер привычек, цели, дневник, тесты, квесты и программа наставника.">
+<meta name="description" content="Приложение для управления ресурсами: колесо баланса, карта желаний, трекер привычек, цели, дневник, тесты, квесты. 12 сфер жизни в одном месте.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Карта жизни — Управление ресурсами тела и психики">
-<meta property="og:description" content="12 сфер жизни, трекер привычек, цели, дневник, тесты, квесты и программа наставника в одном приложении.">
+<meta property="og:description" content="12 сфер жизни, трекер привычек, цели, дневник, тесты, квесты. Начни бесплатно.">
 <meta property="og:image" content="https://storage.yandexcloud.net/energy-intensiv/life%20map%20og.JPG">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f4efe8;
@@ -29,506 +29,320 @@
   --energy-soft:#b89860;
   --energy-pale:#e8dcc0;
   --energy-cream:#f5f0e3;
-  --font-display:48px;
-  --font-title:32px;
-  --font-heading:24px;
-  --font-subhead:20px;
-  --font-body:16px;
-  --font-body-sm:14px;
-  --font-caption:12px;
 }
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;font-size:var(--font-body-sm);overflow-x:hidden}
-.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
-h1,h2,h3,h4{font-family:'Cormorant Garamond',serif;font-weight:600;line-height:1.2;color:var(--ink)}
-h1{font-size:var(--font-display)}
-h2{font-size:var(--font-title);margin-bottom:12px}
-h3{font-size:var(--font-heading)}
-h4{font-size:var(--font-subhead)}
-p{color:var(--ink-soft)}
-a{color:var(--accent-soft);text-decoration:none}
-a:hover{text-decoration:underline}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;font-size:16px}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
 
-/* ===== HEADER ===== */
-.header{position:sticky;top:0;background:rgba(244,239,232,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:100;padding:14px 0}
-.header-inner{display:flex;justify-content:space-between;align-items:center}
-.logo{display:flex;align-items:center;gap:10px;font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--accent-deep)}
-.logo-icon{width:36px;height:36px;border-radius:50%;background:var(--accent-soft);display:grid;place-items:center}
-.logo-icon svg{width:20px;height:20px;stroke:#fff;stroke-width:1.5}
-.nav{display:flex;gap:24px}
-.nav a{font-size:var(--font-caption);font-weight:500;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em}
-.nav a:hover{color:var(--accent-soft);text-decoration:none}
-@media(max-width:700px){.nav{display:none}}
+/* ===== STICKY NAV ===== */
+.nav{position:sticky;top:0;z-index:50;background:rgba(244,239,232,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav-inner{max-width:900px;margin:0 auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--accent-deep)}
+.brand svg{width:30px;height:27px;flex-shrink:0}
+.brand-name{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;letter-spacing:.02em}
+.nav-btn{background:var(--accent);color:#fff;border:0;padding:10px 20px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;text-decoration:none;transition:.15s}
+.nav-btn:hover{background:var(--accent-soft)}
 
 /* ===== HERO ===== */
-.hero{padding:80px 0 60px;text-align:center;position:relative;overflow:hidden}
-.hero::before{content:'';position:absolute;top:-50%;left:-20%;width:140%;height:200%;background:radial-gradient(ellipse at center,rgba(138,154,123,.08) 0%,transparent 70%);pointer-events:none}
-.hero-badge{display:inline-block;padding:6px 14px;border-radius:999px;background:var(--accent-pale);color:var(--accent-soft);font-size:var(--font-caption);font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:20px}
-.hero h1{margin-bottom:16px;max-width:800px;margin-left:auto;margin-right:auto}
-.hero h1 span{color:var(--accent-soft);font-style:italic}
-.hero-sub{font-size:18px;color:var(--ink-soft);max-width:600px;margin:0 auto 32px;line-height:1.5}
-.hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:40px}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 28px;border-radius:12px;font-weight:600;font-size:var(--font-body-sm);cursor:pointer;border:0;transition:.2s;font-family:inherit}
-.btn svg{width:18px;height:18px;stroke-width:2}
-.btn-primary{background:var(--accent-soft);color:#fff}
-.btn-primary:hover{background:var(--accent-deep);transform:translateY(-2px);box-shadow:0 8px 20px rgba(45,74,62,.25)}
-.btn-secondary{background:var(--card);color:var(--ink);border:1px solid var(--line)}
-.btn-secondary:hover{background:var(--accent-pale);border-color:var(--accent-light)}
-.btn-energy{background:linear-gradient(135deg,var(--energy),var(--energy-soft));color:#fff}
-.btn-energy:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(212,168,67,.3)}
-.hero-visual{max-width:500px;margin:0 auto;aspect-ratio:1;position:relative}
-.hero-circle{width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg,var(--accent-pale),var(--energy-cream));border:1px solid var(--accent-light);display:grid;place-items:center;position:relative}
-.hero-circle-inner{width:70%;height:70%;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center}
-.hero-circle-core{width:50%;height:50%;border-radius:50%;background:var(--accent-soft);display:grid;place-items:center;color:#fff;font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700}
+.hero{background:linear-gradient(135deg,var(--accent-soft),var(--accent-deep));color:#fff;border-radius:24px;padding:60px 40px;margin:32px 0 60px;text-align:center}
+.hero-logo{width:88px;height:78px;margin:0 auto 24px;display:block;color:#fff}
+.hero h1{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:700;margin-bottom:16px;line-height:1.2}
+.hero p{font-size:16px;opacity:.9;margin-bottom:32px;max-width:600px;margin-left:auto;margin-right:auto}
+.hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn-primary{background:#fff;color:var(--accent-deep);border:0;padding:14px 28px;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit;text-decoration:none;display:inline-block}
+.btn-primary:hover{background:var(--energy-cream)}
+.btn-secondary{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.3);padding:14px 28px;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit;text-decoration:none;display:inline-block}
+.btn-secondary:hover{background:rgba(255,255,255,.1)}
 
 /* ===== SECTIONS ===== */
-.section{padding:60px 0}
-.section-alt{background:var(--card)}
-.section-header{text-align:center;margin-bottom:40px}
-.section-header h2{margin-bottom:10px}
-.section-header p{max-width:600px;margin:0 auto;font-size:16px}
-.section-label{display:inline-block;font-size:var(--font-caption);font-weight:600;color:var(--accent-soft);text-transform:uppercase;letter-spacing:.12em;margin-bottom:10px}
-
-/* ===== FEATURES ===== */
-.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-@media(max-width:800px){.features-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:500px){.features-grid{grid-template-columns:1fr}}
-.feature-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px 24px;transition:.2s}
-.feature-card:hover{border-color:var(--accent-light);transform:translateY(-4px);box-shadow:0 12px 30px rgba(0,0,0,.06)}
-.feature-icon{width:52px;height:52px;border-radius:14px;background:var(--accent-pale);color:var(--accent-soft);display:grid;place-items:center;margin-bottom:16px}
-.feature-icon svg{width:26px;height:26px;stroke-width:1.5}
-.feature-icon.energy{background:var(--energy-cream);color:var(--energy-soft)}
-.feature-icon.drain{background:rgba(122,107,138,.15);color:#7a6b8a}
-.feature-card h3{font-size:20px;margin-bottom:8px}
-.feature-card p{font-size:var(--font-body-sm);line-height:1.5}
-
-/* ===== HOW IT WORKS ===== */
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;counter-reset:step}
-@media(max-width:800px){.steps{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:500px){.steps{grid-template-columns:1fr}}
-.step{position:relative;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:20px;counter-increment:step}
-.step::before{content:counter(step);position:absolute;top:-16px;left:24px;width:36px;height:36px;border-radius:50%;background:var(--accent-soft);color:#fff;display:grid;place-items:center;font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700}
-.step h4{margin-bottom:8px;margin-top:8px;font-size:18px}
-.step p{font-size:var(--font-body-sm)}
+.section{margin-bottom:60px}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;text-align:center;margin-bottom:40px}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
+.feature-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;text-align:center;transition:.2s}
+.feature-card:hover{border-color:var(--accent-light);transform:translateY(-2px)}
+.feature-icon{width:56px;height:56px;border-radius:14px;background:var(--accent-pale);color:var(--accent-soft);display:grid;place-items:center;margin:0 auto 16px}
+.feature-icon svg{width:28px;height:28px;stroke-width:1.5}
+.feature-card h3{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;margin-bottom:8px}
+.feature-card p{font-size:14px;color:var(--ink-soft);line-height:1.5}
 
 /* ===== PRICING ===== */
-.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch}
-@media(max-width:800px){.pricing-grid{grid-template-columns:1fr;max-width:400px;margin:0 auto}}
-.price-card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:32px 28px;position:relative;transition:.2s;display:flex;flex-direction:column}
-.price-card:hover{border-color:var(--accent-light);transform:translateY(-4px)}
-.price-card.featured{border:2px solid var(--accent-soft);background:linear-gradient(135deg,#fdfbf7,#f4efe8)}
-.price-card.featured::before{content:'Рекомендуем';position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--accent-soft);color:#fff;font-size:var(--font-caption);font-weight:600;padding:4px 14px;border-radius:999px;letter-spacing:.06em;text-transform:uppercase}
-.price-card.premium{border-color:var(--energy-soft)}
-.price-name{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;margin-bottom:4px}
-.price-desc{font-size:var(--font-body-sm);color:var(--ink-soft);margin-bottom:20px;min-height:40px}
-.price-amount{font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:700;color:var(--accent-soft);margin-bottom:4px}
-.price-amount span{font-size:16px;font-weight:400;color:var(--ink-soft)}
-.price-period{font-size:var(--font-caption);color:var(--ink-light);margin-bottom:24px}
-.price-features{list-style:none;margin-bottom:28px;flex:1}
-.price-features li{font-size:var(--font-body-sm);color:var(--ink);padding:8px 0 8px 28px;position:relative;line-height:1.4}
-.price-features li::before{content:'✓';position:absolute;left:0;color:var(--accent-soft);font-weight:700}
-.price-features li.no{color:var(--ink-light)}
-.price-features li.no::before{content:'—';color:var(--ink-light)}
-.price-card .btn{width:100%;justify-content:center}
-
-/* ===== TESTIMONIALS ===== */
-.testimonials-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-@media(max-width:800px){.testimonials-grid{grid-template-columns:1fr}}
-.testimonial{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px;position:relative}
-.testimonial::before{content:'❝';position:absolute;top:12px;right:20px;font-size:48px;color:var(--accent-pale);font-family:'Cormorant Garamond',serif;line-height:1}
-.testimonial-text{font-size:var(--font-body-sm);color:var(--ink);line-height:1.6;margin-bottom:20px;font-style:italic}
-.testimonial-author{display:flex;align-items:center;gap:12px}
-.testimonial-avatar{width:44px;height:44px;border-radius:50%;background:var(--accent-pale);color:var(--accent-soft);display:grid;place-items:center;font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700}
-.testimonial-name{font-weight:600;color:var(--ink);font-size:var(--font-body-sm)}
-.testimonial-role{font-size:var(--font-caption);color:var(--ink-light)}
+.pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.pricing-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:32px 24px;text-align:center;position:relative;transition:.2s;display:flex;flex-direction:column}
+.pricing-card:hover{border-color:var(--accent-light)}
+.pricing-card.featured{border:2px solid var(--accent)}
+.pricing-card.featured::before{content:'Рекомендуем';position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--accent-soft);color:#fff;font-size:11px;font-weight:600;padding:4px 12px;border-radius:999px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.pricing-card.premium-plus{border:2px solid var(--energy-soft)}
+.pricing-card.premium-plus::before{content:'Максимум';position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--energy),var(--energy-soft));color:#fff;font-size:11px;font-weight:600;padding:4px 12px;border-radius:999px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.pricing-card h3{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;margin-bottom:4px}
+.pricing-card .tier-desc{font-size:13px;color:var(--ink-soft);margin-bottom:20px}
+.pricing-card ul{list-style:none;text-align:left;margin-bottom:24px;flex:1}
+.pricing-card ul li{font-size:14px;color:var(--ink);padding:6px 0;padding-left:24px;position:relative}
+.pricing-card ul li::before{content:'✓';position:absolute;left:0;color:var(--accent-soft);font-weight:700}
+.pricing-card ul li.no{color:var(--ink-light)}
+.pricing-card ul li.no::before{content:'—';color:var(--ink-light)}
+.price-option{border-top:1px solid var(--line);padding:14px 0 0;margin-top:14px;text-align:center}
+.price-option:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.price-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;gap:8px}
+.price-row .term{font-size:13px;color:var(--ink-soft)}
+.price-row .amount{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;color:var(--accent-soft)}
+.price-row .amount small{font-size:13px;font-weight:400;color:var(--ink-soft);font-family:'Inter',sans-serif}
+.save-badge{display:inline-block;font-size:10px;font-weight:600;color:var(--energy-soft);background:var(--energy-cream);padding:2px 6px;border-radius:4px;margin-left:6px;vertical-align:middle}
+.pricing-btn{width:100%;background:var(--accent);color:#fff;border:0;padding:11px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;text-decoration:none;display:block;margin-top:4px}
+.pricing-btn:hover{background:var(--accent-soft)}
+.pricing-btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.pricing-btn.ghost:hover{background:var(--accent-pale)}
+.pricing-btn.gold{background:linear-gradient(135deg,var(--energy),var(--energy-soft))}
+.pricing-btn.gold:hover{background:linear-gradient(135deg,#c49833,#a88850)}
+.free-price{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:700;color:var(--accent-soft);margin:20px 0}
+.free-period{font-size:13px;color:var(--ink-soft);margin-bottom:24px}
 
 /* ===== FAQ ===== */
-.faq-list{max-width:720px;margin:0 auto}
-.faq-item{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden;transition:.2s}
+.faq-list{max-width:700px;margin:0 auto}
+.faq-item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:12px;cursor:pointer;transition:.2s}
 .faq-item:hover{border-color:var(--accent-light)}
-.faq-question{padding:20px 24px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;font-weight:500;color:var(--ink)}
-.faq-question::after{content:'›';font-size:24px;color:var(--ink-light);transition:transform .2s;flex-shrink:0}
-.faq-item.open .faq-question::after{transform:rotate(90deg)}
-.faq-answer{max-height:0;overflow:hidden;transition:max-height .3s ease}
-.faq-item.open .faq-answer{max-height:300px}
-.faq-answer-inner{padding:0 24px 20px;color:var(--ink-soft);font-size:var(--font-body-sm);line-height:1.6}
+.faq-item h4{font-size:16px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.faq-item h4::after{content:'›';font-size:24px;color:var(--ink-light);transition:transform .2s;flex-shrink:0}
+.faq-item.open h4::after{transform:rotate(90deg)}
+.faq-item .faq-body{max-height:0;overflow:hidden;transition:max-height .3s ease}
+.faq-item.open .faq-body{max-height:300px}
+.faq-item p{font-size:14px;color:var(--ink-soft);line-height:1.6;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.faq-item a{color:var(--accent-soft);font-weight:500}
 
-/* ===== FINAL CTA ===== */
-.final-cta{background:linear-gradient(135deg,var(--accent-soft),var(--accent-deep));color:#fff;border-radius:28px;padding:60px 40px;text-align:center;margin:40px 0;position:relative;overflow:hidden}
-.final-cta::before{content:'';position:absolute;top:-50%;right:-20%;width:80%;height:200%;background:radial-gradient(ellipse,rgba(212,168,67,.15) 0%,transparent 70%);pointer-events:none}
-.final-cta h2{color:#fff;margin-bottom:12px}
-.final-cta p{color:rgba(255,255,255,.85);max-width:500px;margin:0 auto 28px}
-.final-cta .btn-primary{background:#fff;color:var(--accent-deep)}
-.final-cta .btn-primary:hover{background:var(--energy-cream)}
-.final-cta .btn-secondary{background:transparent;color:#fff;border-color:rgba(255,255,255,.3)}
-.final-cta .btn-secondary:hover{background:rgba(255,255,255,.1)}
+/* ===== CTA ===== */
+.cta{background:linear-gradient(135deg,var(--accent-soft),var(--accent-deep));color:#fff;border-radius:24px;padding:56px 40px;text-align:center;margin-bottom:60px}
+.cta h2{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;margin-bottom:14px}
+.cta p{font-size:16px;opacity:.9;margin-bottom:28px;max-width:520px;margin-left:auto;margin-right:auto}
+.cta-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 
 /* ===== FOOTER ===== */
-.footer{background:var(--accent-deep);color:rgba(255,255,255,.7);padding:40px 0 24px;margin-top:60px}
-.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:40px;margin-bottom:32px}
-@media(max-width:700px){.footer-grid{grid-template-columns:1fr;gap:24px}}
-.footer-logo{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:#fff;margin-bottom:12px;display:flex;align-items:center;gap:10px}
-.footer-about{font-size:var(--font-body-sm);line-height:1.6;max-width:320px}
-.footer h4{color:#fff;font-size:var(--font-body);margin-bottom:14px;font-family:'Inter',sans-serif;font-weight:600}
-.footer ul{list-style:none}
-.footer ul li{margin-bottom:8px}
-.footer ul a{color:rgba(255,255,255,.7);font-size:var(--font-body-sm)}
-.footer ul a:hover{color:#fff;text-decoration:none}
-.footer-bottom{border-top:1px solid rgba(255,255,255,.1);padding-top:20px;text-align:center;font-size:var(--font-caption);color:rgba(255,255,255,.5)}
+.footer{text-align:center;padding:32px 0 40px;border-top:1px solid var(--line)}
+.footer-brand{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px}
+.footer-brand svg{width:22px;height:20px;color:var(--accent-deep)}
+.footer-brand span{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700;color:var(--accent-deep)}
+.footer p{font-size:13px;color:var(--ink-light)}
 
-/* ===== ANIMATIONS ===== */
-.fade-in{opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s ease}
-.fade-in.visible{opacity:1;transform:translateY(0)}
+@media (max-width:600px){
+  .hero{padding:40px 24px}
+  .hero h1{font-size:28px}
+  .cta{padding:40px 24px}
+  .nav-btn{padding:9px 14px;font-size:13px}
+  .brand-name{font-size:19px}
+}
 </style>
 </head>
 <body>
 
-<!-- HEADER -->
-<header class="header">
-  <div class="wrap header-inner">
-    <div class="logo">
-      <div class="logo-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-      </div>
-      Карта жизни
-    </div>
-    <nav class="nav">
-      <a href="#features">Возможности</a>
-      <a href="#how">Как работает</a>
-      <a href="#pricing">Тарифы</a>
-      <a href="#faq">FAQ</a>
-      <a href="https://t.me/romanistkasecret_bot" target="_blank">Telegram</a>
-    </nav>
+<!-- ===== STICKY NAV ===== -->
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="https://life-map-sand-gamma.vercel.app/">
+      <svg viewBox="0 0 691 617" fill="none" aria-hidden="true">
+        <g transform="translate(0,617) scale(0.1,-0.1)" fill="currentColor" stroke="none">
+          <path d="M4139 5693 c-175 -183 -342 -465 -418 -709 -99 -311 -105 -643 -21 -1088 17 -88 35 -198 40 -245 10 -85 9 -89 -41 -286 -74 -295 -109 -403 -121 -381 -6 10 -14 173 -19 380 -10 430 -25 539 -104 747 -162 424 -454 699 -849 799 -81 21 -191 26 -214 11 -28 -17 17 -276 83 -481 100 -309 262 -560 544 -840 118 -116 200 -187 427 -367 40 -31 43 -37 58 -120 9 -49 21 -142 28 -208 10 -115 10 -125 -15 -235 -15 -63 -38 -187 -53 -275 -14 -88 -27 -162 -29 -164 -2 -2 -6 7 -9 20 -104 468 -222 716 -448 946 -203 208 -443 324 -719 349 -80 7 -195 -1 -218 -15 -15 -10 7 -56 94 -202 194 -324 425 -542 718 -679 89 -42 265 -103 331 -116 34 -6 41 -12 62 -59 56 -129 134 -435 134 -530 0 -111 -105 -662 -110 -575 -2 42 -31 223 -45 283 -30 132 -102 292 -171 383 -179 236 -423 395 -699 455 -113 24 -375 10 -375 -20 0 -4 17 -48 38 -97 160 -375 458 -661 798 -767 88 -28 229 -57 275 -57 24 0 30 -5 38 -37 39 -147 45 -370 13 -503 -22 -90 -82 -244 -126 -320 -41 -72 -38 -80 42 -80 37 0 72 4 78 8 27 17 128 248 179 412 20 63 59 202 86 308 54 214 79 271 155 349 59 62 79 68 68 21 -4 -18 -7 -69 -7 -114 3 -378 354 -706 628 -585 68 30 111 67 155 133 58 88 84 181 83 298 -3 450 -377 731 -699 525 -28 -18 -61 -36 -75 -40 -33 -10 -137 -71 -174 -102 -39 -34 -41 -22 -21 99 8 51 20 131 26 178 18 143 41 282 56 335 29 101 162 259 291 345 41 28 78 50 82 50 4 0 13 -23 20 -51 27 -103 79 -189 170 -279 137 -136 268 -194 441 -194 81 0 103 3 151 25 69 33 124 88 158 159 21 44 26 74 29 148 5 112 -17 194 -78 294 -22 37 -40 69 -40 72 0 4 10 6 23 6 66 0 247 67 247 92 0 15 -129 104 -207 142 -147 73 -285 106 -438 106 -110 0 -202 -21 -260 -60 -53 -35 -59 -29 -51 52 4 40 10 76 14 80 4 3 98 58 209 122 243 138 350 210 474 319 214 189 363 410 458 679 35 100 66 242 57 263 -13 34 -228 8 -382 -46 -293 -103 -532 -299 -701 -574 -123 -199 -187 -380 -215 -604 -9 -80 -18 -113 -37 -140 -48 -72 -235 -294 -238 -284 -7 19 95 386 141 508 24 66 65 165 91 220 189 402 263 634 295 920 17 160 13 420 -10 600 -26 202 -60 355 -79 355 -4 0 -37 -30 -72 -67z m6 -255 c39 -178 39 -551 -1 -768 -20 -111 -76 -311 -119 -424 -58 -153 -181 -428 -191 -427 -11 0 -27 98 -49 306 -31 287 -11 573 54 792 27 91 100 257 147 336 50 83 137 206 146 207 4 0 10 -10 13 -22z m-1492 -693 c269 -91 479 -286 623 -580 86 -178 126 -320 159 -568 17 -134 19 -187 6 -187 -14 0 -168 134 -290 254 -284 278 -452 541 -552 861 -18 59 -59 223 -59 238 0 13 37 7 113 -18z m2527 -78 c0 -1 -12 -38 -26 -82 -64 -197 -184 -393 -336 -547 -124 -125 -236 -211 -468 -357 -200 -126 -200 -126 -160 11 97 338 293 625 543 796 93 64 237 134 332 161 63 17 115 26 115 18z m-2785 -1281 c258 -62 502 -250 678 -522 53 -82 99 -172 95 -184 -8 -23 -286 94 -402 168 -137 87 -292 231 -387 357 -48 64 -119 176 -119 188 0 12 70 8 135 -7z m1640 -123 c3 -16 9 -41 13 -58 6 -23 2 -41 -17 -74 -14 -25 -32 -72 -41 -105 l-17 -60 -94 -56 c-51 -32 -122 -83 -156 -114 -73 -66 -75 -63 -38 63 21 72 33 93 83 150 32 36 100 114 151 174 51 59 97 107 102 107 5 0 11 -12 14 -27z m570 -53 c73 -17 179 -56 230 -83 19 -10 19 -10 0 -18 -11 -4 -42 -8 -70 -8 -40 -1 -59 5 -95 29 -106 71 -194 76 -340 20 -158 -61 -214 -153 -192 -311 15 -105 56 -190 128 -268 72 -78 36 -63 -46 19 -38 38 -71 85 -96 136 -37 75 -39 82 -39 178 0 85 4 108 22 142 47 88 118 145 212 170 70 19 195 16 286 -6z m-2246 -865 c307 -64 602 -315 712 -606 l19 -49 -36 0 c-47 0 -178 34 -268 70 -224 88 -428 270 -559 495 -19 33 -38 70 -41 83 -7 21 -5 22 48 22 30 0 86 -7 125 -15z m1780 -465 c24 -12 62 -41 85 -65 45 -46 116 -170 116 -201 -1 -11 -14 6 -30 36 -107 208 -316 273 -459 144 -69 -62 -95 -126 -96 -234 0 -47 3 -101 7 -120 7 -31 6 -33 -6 -17 -22 28 -39 142 -33 213 7 76 32 136 77 188 79 90 226 114 339 56z"/>
+        </g>
+      </svg>
+      <span class="brand-name">Карта жизни</span>
+    </a>
+    <a class="nav-btn" href="https://life-map-sand-gamma.vercel.app/">Открыть приложение</a>
   </div>
 </header>
 
-<!-- HERO -->
-<section class="hero">
-  <div class="wrap">
-    <div class="hero-badge">Приложение · Программа · Наставник</div>
-    <h1>Управляй ресурсами <span>тела и психики</span> осознанно</h1>
-    <p class="hero-sub">12 сфер жизни, трекер привычек, цели, дневник, тесты и программа наставника — всё в одном месте. Начни с бесплатного уровня.</p>
-    <div class="hero-cta">
-      <a href="https://romanistka.bio/app" class="btn btn-primary">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        Открыть приложение
-      </a>
-      <a href="https://t.me/romanistkasecret_bot" target="_blank" class="btn btn-secondary">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
-        Написать в Telegram
-      </a>
-    </div>
-    <div class="hero-visual">
-      <div class="hero-circle">
-        <div class="hero-circle-inner">
-          <div class="hero-circle-core">12</div>
-        </div>
-      </div>
+<div class="wrap">
+
+  <!-- ===== HERO ===== -->
+  <div class="hero">
+    <svg class="hero-logo" viewBox="0 0 691 617" fill="none" aria-hidden="true">
+      <g transform="translate(0,617) scale(0.1,-0.1)" fill="currentColor" stroke="none">
+        <path d="M4139 5693 c-175 -183 -342 -465 -418 -709 -99 -311 -105 -643 -21 -1088 17 -88 35 -198 40 -245 10 -85 9 -89 -41 -286 -74 -295 -109 -403 -121 -381 -6 10 -14 173 -19 380 -10 430 -25 539 -104 747 -162 424 -454 699 -849 799 -81 21 -191 26 -214 11 -28 -17 17 -276 83 -481 100 -309 262 -560 544 -840 118 -116 200 -187 427 -367 40 -31 43 -37 58 -120 9 -49 21 -142 28 -208 10 -115 10 -125 -15 -235 -15 -63 -38 -187 -53 -275 -14 -88 -27 -162 -29 -164 -2 -2 -6 7 -9 20 -104 468 -222 716 -448 946 -203 208 -443 324 -719 349 -80 7 -195 -1 -218 -15 -15 -10 7 -56 94 -202 194 -324 425 -542 718 -679 89 -42 265 -103 331 -116 34 -6 41 -12 62 -59 56 -129 134 -435 134 -530 0 -111 -105 -662 -110 -575 -2 42 -31 223 -45 283 -30 132 -102 292 -171 383 -179 236 -423 395 -699 455 -113 24 -375 10 -375 -20 0 -4 17 -48 38 -97 160 -375 458 -661 798 -767 88 -28 229 -57 275 -57 24 0 30 -5 38 -37 39 -147 45 -370 13 -503 -22 -90 -82 -244 -126 -320 -41 -72 -38 -80 42 -80 37 0 72 4 78 8 27 17 128 248 179 412 20 63 59 202 86 308 54 214 79 271 155 349 59 62 79 68 68 21 -4 -18 -7 -69 -7 -114 3 -378 354 -706 628 -585 68 30 111 67 155 133 58 88 84 181 83 298 -3 450 -377 731 -699 525 -28 -18 -61 -36 -75 -40 -33 -10 -137 -71 -174 -102 -39 -34 -41 -22 -21 99 8 51 20 131 26 178 18 143 41 282 56 335 29 101 162 259 291 345 41 28 78 50 82 50 4 0 13 -23 20 -51 27 -103 79 -189 170 -279 137 -136 268 -194 441 -194 81 0 103 3 151 25 69 33 124 88 158 159 21 44 26 74 29 148 5 112 -17 194 -78 294 -22 37 -40 69 -40 72 0 4 10 6 23 6 66 0 247 67 247 92 0 15 -129 104 -207 142 -147 73 -285 106 -438 106 -110 0 -202 -21 -260 -60 -53 -35 -59 -29 -51 52 4 40 10 76 14 80 4 3 98 58 209 122 243 138 350 210 474 319 214 189 363 410 458 679 35 100 66 242 57 263 -13 34 -228 8 -382 -46 -293 -103 -532 -299 -701 -574 -123 -199 -187 -380 -215 -604 -9 -80 -18 -113 -37 -140 -48 -72 -235 -294 -238 -284 -7 19 95 386 141 508 24 66 65 165 91 220 189 402 263 634 295 920 17 160 13 420 -10 600 -26 202 -60 355 -79 355 -4 0 -37 -30 -72 -67z m6 -255 c39 -178 39 -551 -1 -768 -20 -111 -76 -311 -119 -424 -58 -153 -181 -428 -191 -427 -11 0 -27 98 -49 306 -31 287 -11 573 54 792 27 91 100 257 147 336 50 83 137 206 146 207 4 0 10 -10 13 -22z m-1492 -693 c269 -91 479 -286 623 -580 86 -178 126 -320 159 -568 17 -134 19 -187 6 -187 -14 0 -168 134 -290 254 -284 278 -452 541 -552 861 -18 59 -59 223 -59 238 0 13 37 7 113 -18z m2527 -78 c0 -1 -12 -38 -26 -82 -64 -197 -184 -393 -336 -547 -124 -125 -236 -211 -468 -357 -200 -126 -200 -126 -160 11 97 338 293 625 543 796 93 64 237 134 332 161 63 17 115 26 115 18z m-2785 -1281 c258 -62 502 -250 678 -522 53 -82 99 -172 95 -184 -8 -23 -286 94 -402 168 -137 87 -292 231 -387 357 -48 64 -119 176 -119 188 0 12 70 8 135 -7z m1640 -123 c3 -16 9 -41 13 -58 6 -23 2 -41 -17 -74 -14 -25 -32 -72 -41 -105 l-17 -60 -94 -56 c-51 -32 -122 -83 -156 -114 -73 -66 -75 -63 -38 63 21 72 33 93 83 150 32 36 100 114 151 174 51 59 97 107 102 107 5 0 11 -12 14 -27z m570 -53 c73 -17 179 -56 230 -83 19 -10 19 -10 0 -18 -11 -4 -42 -8 -70 -8 -40 -1 -59 5 -95 29 -106 71 -194 76 -340 20 -158 -61 -214 -153 -192 -311 15 -105 56 -190 128 -268 72 -78 36 -63 -46 19 -38 38 -71 85 -96 136 -37 75 -39 82 -39 178 0 85 4 108 22 142 47 88 118 145 212 170 70 19 195 16 286 -6z m-2246 -865 c307 -64 602 -315 712 -606 l19 -49 -36 0 c-47 0 -178 34 -268 70 -224 88 -428 270 -559 495 -19 33 -38 70 -41 83 -7 21 -5 22 48 22 30 0 86 -7 125 -15z m1780 -465 c24 -12 62 -41 85 -65 45 -46 116 -170 116 -201 -1 -11 -14 6 -30 36 -107 208 -316 273 -459 144 -69 -62 -95 -126 -96 -234 0 -47 3 -101 7 -120 7 -31 6 -33 -6 -17 -22 28 -39 142 -33 213 7 76 32 136 77 188 79 90 226 114 339 56z"/>
+      </g>
+    </svg>
+    <h1>Управляй ресурсами тела и психики</h1>
+    <p>12 сфер жизни, трекер привычек, цели, дневник, тесты и квесты — всё в одном приложении. Начни бесплатно.</p>
+    <div class="hero-btns">
+      <a class="btn-primary" href="https://life-map-sand-gamma.vercel.app/">Начать бесплатно</a>
+      <a class="btn-secondary" href="#pricing">Посмотреть тарифы</a>
     </div>
   </div>
-</section>
 
-<!-- FEATURES -->
-<section class="section section-alt" id="features">
-  <div class="wrap">
-    <div class="section-header fade-in">
-      <div class="section-label">Возможности</div>
-      <h2>Всё для осознанной жизни</h2>
-      <p>Шесть разделов, которые работают как единая система: от диагностики состояния до глубокой работы с программой наставника.</p>
-    </div>
+  <!-- ===== FEATURES ===== -->
+  <div class="section">
+    <h2 class="section-title">Что внутри</h2>
     <div class="features-grid">
-      <div class="feature-card fade-in">
-        <div class="feature-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
-        </div>
-        <h3>Состояние</h3>
-        <p>Колесо баланса по 12 сферам и Карта желаний. Видишь, где ресурс, а где дыра — и куда направить внимание.</p>
+      <div class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></div>
+        <h3>Колесо баланса</h3>
+        <p>12 сфер жизни: работа, здоровье, любовь, дружба. Оценка от −10 до +10 и фильтрация по гормональному топливу.</p>
       </div>
-      <div class="feature-card fade-in">
-        <div class="feature-icon energy">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-        </div>
-        <h3>Фокус</h3>
-        <p>Монитор рекомендаций, Трекер привычек и Календарь событий. Твой ежедневный ритм в одном месте.</p>
+      <div class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg></div>
+        <h3>Карта желаний</h3>
+        <p>Звёздное небо желаний. Статусы: мечта, цель, исполнено. Превращай желания в цели одним кликом.</p>
       </div>
-      <div class="feature-card fade-in">
-        <div class="feature-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
-        </div>
-        <h3>План</h3>
-        <p>Дерево целей с подцелями, задачи и 5 инструментов формулировки: SMART, HARD, Эйзенхауэр, 1-3-5, Декомпозиция.</p>
+      <div class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></div>
+        <h3>Трекер привычек</h3>
+        <p>Программа-минимум, шаги и максимум. Круг прогресса дня, тренд за неделю, мягкие серии без чувства вины.</p>
       </div>
-      <div class="feature-card fade-in">
-        <div class="feature-icon drain">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/></svg>
-        </div>
-        <h3>Рефлексия</h3>
-        <p>Тесты на выгорание, гормон, ресурс и здоровье. Дневник с разбором проблем через Декарта и 5 Почему.</p>
+      <div class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg></div>
+        <h3>Дерево целей</h3>
+        <p>Цели → подцели → задачи. Инструменты SMART, HARD, декомпозиция и планирование дня по правилу 1-3-5.</p>
       </div>
-      <div class="feature-card fade-in">
-        <div class="feature-icon energy">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-        </div>
+      <div class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+        <h3>Диагностика</h3>
+        <p>Тесты на выгорание, гормон, ресурс и здоровье. Дневник с аналитикой настроения и разбором проблем.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
         <h3>Программы</h3>
-        <p>Квесты, 15 модулей программы наставника и практика «Путь вверх» по Маслоу. Пошаговое обучение.</p>
-      </div>
-      <div class="feature-card fade-in">
-        <div class="feature-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-        </div>
-        <h3>База знаний</h3>
-        <p>26 гайдов по 12 сферам, 34 рабочих совета и продукты наставника: интенсивы, чек-листы, закрытый канал.</p>
+        <p>Квесты, 15 модулей программы наставника и практика «Путь вверх» по Маслоу. Пошаговые маршруты роста.</p>
       </div>
     </div>
   </div>
-</section>
 
-<!-- HOW IT WORKS -->
-<section class="section" id="how">
-  <div class="wrap">
-    <div class="section-header fade-in">
-      <div class="section-label">Как это работает</div>
-      <h2>Четыре шага к ресурсу</h2>
-      <p>Система, которая ведёт тебя от диагностики к устойчивым изменениям.</p>
-    </div>
-    <div class="steps">
-      <div class="step fade-in">
-        <h4>Диагностика</h4>
-        <p>Пройди тесты и заполни Колесо баланса. Узнай, где утечки энергии и какое топливо питает твою жизнь.</p>
-      </div>
-      <div class="step fade-in">
-        <h4>Фокус</h4>
-        <p>Выбери 1-2 сферы для работы. Добавь привычки из Программы-минимум и отслеживай ритм каждый день.</p>
-      </div>
-      <div class="step fade-in">
-        <h4>Действие</h4>
-        <p>Сформулируй цели через SMART или HARD. Разбей на подцели и задачи. Выполняй по правилу 1-3-5.</p>
-      </div>
-      <div class="step fade-in">
-        <h4>Рост</h4>
-        <p>Проходи модули программы, читай гайды, применяй советы. Возвращайся к диагностике — видишь прогресс.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- PRICING -->
-<section class="section section-alt" id="pricing">
-  <div class="wrap">
-    <div class="section-header fade-in">
-      <div class="section-label">Тарифы</div>
-      <h2>Выбери свой уровень</h2>
-      <p>Начни бесплатно. Переходи на PRO, когда будешь готов к глубокой работе. Premium — полное сопровождение с программой наставника.</p>
-    </div>
+  <!-- ===== PRICING ===== -->
+  <div class="section" id="pricing">
+    <h2 class="section-title">Тарифы</h2>
     <div class="pricing-grid">
-      <div class="price-card fade-in">
-        <div class="price-name">Free</div>
-        <div class="price-desc">Всё для старта</div>
-        <div class="price-amount">0 <span>₽</span></div>
-        <div class="price-period">навсегда</div>
-        <ul class="price-features">
+
+      <!-- FREE -->
+      <div class="pricing-card">
+        <h3>Free</h3>
+        <div class="tier-desc">Всё для старта</div>
+        <ul>
           <li>Колесо баланса и Карта желаний</li>
           <li>Монитор, Трекер, Календарь</li>
           <li>Дерево целей, SMART, 1-3-5</li>
           <li>Тест на выгорание, Дневник</li>
           <li>Вводный квест</li>
-          <li>1 гайд и 1 совет в каждой сфере</li>
+          <li>1 гайд и 1 совет в сфере</li>
         </ul>
-        <a href="https://romanistka.bio/app" class="btn btn-secondary">Начать бесплатно</a>
+        <div class="free-price">0 ₽</div>
+        <div class="free-period">навсегда</div>
+        <a class="pricing-btn ghost" href="https://life-map-sand-gamma.vercel.app/">Начать бесплатно</a>
       </div>
-      <div class="price-card featured fade-in">
-        <div class="price-name">PRO</div>
-        <div class="price-desc">Осознанная работа</div>
-        <div class="price-amount">[цена] <span>₽/мес</span></div>
-        <div class="price-period">или [цена] ₽/год</div>
-        <ul class="price-features">
+
+      <!-- PRO -->
+      <div class="pricing-card featured">
+        <h3>PRO</h3>
+        <div class="tier-desc">Осознанная работа</div>
+        <ul>
           <li>Всё из Free</li>
           <li>HARD, Эйзенхауэр, Декомпозиция</li>
-          <li>Тесты на гормон и ресурс</li>
-          <li>5 Почему, полный Дневник</li>
-          <li>Все 26 гайдов и 34 совета</li>
+          <li>Тесты на гормон, ресурс, здоровье</li>
+          <li>5 Почему</li>
+          <li>Все гайды и советы</li>
           <li>Квесты PRO</li>
         </ul>
-        <a href="https://t.me/romanistkasecret_bot?text=Хочу+уровень+PRO" target="_blank" class="btn btn-primary">Перейти на PRO</a>
+        <div class="price-option">
+          <div class="price-row"><span class="term">3 месяца</span><span class="amount">3 333 ₽</span></div>
+          <a class="pricing-btn" href="https://t.me/tribute/app?startapp=pPmm">Выбрать</a>
+        </div>
+        <div class="price-option">
+          <div class="price-row"><span class="term">12 месяцев<span class="save-badge">выгодно</span></span><span class="amount">5 555 ₽</span></div>
+          <a class="pricing-btn" href="https://t.me/tribute/app?startapp=pPmt">Выбрать</a>
+        </div>
       </div>
-      <div class="price-card premium fade-in">
-        <div class="price-name">Premium</div>
-        <div class="price-desc">Полное сопровождение</div>
-        <div class="price-amount">[цена] <span>₽/мес</span></div>
-        <div class="price-period">или [цена] ₽/год</div>
-        <ul class="price-features">
+
+      <!-- PREMIUM -->
+      <div class="pricing-card">
+        <h3>Premium</h3>
+        <div class="tier-desc">Полное сопровождение</div>
+        <ul>
           <li>Всё из PRO</li>
-          <li>15 модулей программы</li>
-          <li>«Путь вверх» по Маслоу</li>
+          <li>15 модулей + Библиотека</li>
+          <li>Путь вверх по Маслоу</li>
           <li>Все квесты</li>
-          <li>Доступ к платформе</li>
-          <li class="no">Персональные сессии (скоро)</li>
         </ul>
-        <a href="https://t.me/romanistkasecret_bot?text=Хочу+уровень+Premium" target="_blank" class="btn btn-energy">Перейти на Premium</a>
+        <div class="price-option">
+          <div class="price-row"><span class="term">3 месяца</span><span class="amount">5 555 ₽</span></div>
+          <a class="pricing-btn" href="https://t.me/tribute/app?startapp=pPmv">Выбрать</a>
+        </div>
+        <div class="price-option">
+          <div class="price-row"><span class="term">12 месяцев<span class="save-badge">выгодно</span></span><span class="amount">7 777 ₽</span></div>
+          <a class="pricing-btn" href="https://t.me/tribute/app?startapp=pPmy">Выбрать</a>
+        </div>
       </div>
+
+      <!-- PREMIUM+ -->
+      <div class="pricing-card premium-plus">
+        <h3>Premium+</h3>
+        <div class="tier-desc">Максимум внимания</div>
+        <ul>
+          <li>Всё из Premium</li>
+          <li>Личные созвоны с наставником</li>
+          <li>Индивидуальный разбор целей</li>
+          <li>Приоритетная поддержка</li>
+        </ul>
+        <div class="price-option">
+          <div class="price-row"><span class="term">3 месяца</span><span class="amount">7 777 ₽</span></div>
+          <a class="pricing-btn gold" href="https://t.me/tribute/app?startapp=pPmz">Выбрать</a>
+        </div>
+        <div class="price-option">
+          <div class="price-row"><span class="term">12 месяцев<span class="save-badge">выгодно</span></span><span class="amount">11 111 ₽</span></div>
+          <a class="pricing-btn gold" href="https://t.me/tribute/app?startapp=pPmA">Выбрать</a>
+        </div>
+      </div>
+
     </div>
   </div>
-</section>
 
-<!-- TESTIMONIALS -->
-<section class="section">
-  <div class="wrap">
-    <div class="section-header fade-in">
-      <div class="section-label">Отзывы</div>
-      <h2>Что говорят пользователи</h2>
-      <p>Реальные истории тех, кто прошёл путь от диагностики к устойчивым изменениям.</p>
-    </div>
-    <div class="testimonials-grid">
-      <div class="testimonial fade-in">
-        <p class="testimonial-text">«Наконец-то приложение, где всё связано: колесо показывает дыры, трекер помогает их закрывать, а модули дают понимание, почему так происходит.»</p>
-        <div class="testimonial-author">
-          <div class="testimonial-avatar">А</div>
-          <div>
-            <div class="testimonial-name">Амалия</div>
-            <div class="testimonial-role">PRO, 3 месяца</div>
-          </div>
-        </div>
-      </div>
-      <div class="testimonial fade-in">
-        <p class="testimonial-text">«Прошла тест на выгорание — оказалось, я в "Лёгкой усталости". Добавила одну привычку из фундамента, через две недели баланс по Здоровью вырос с −3 до +2.»</p>
-        <div class="testimonial-author">
-          <div class="testimonial-avatar">М</div>
-          <div>
-            <div class="testimonial-name">Мария</div>
-            <div class="testimonial-role">Free, 2 месяца</div>
-          </div>
-        </div>
-      </div>
-      <div class="testimonial fade-in">
-        <p class="testimonial-text">«Модуль 4 про Здоровье — это отдельная жизнь. Программа-минимум из 4 привычек реально работает, если не лениться отмечать каждый день.»</p>
-        <div class="testimonial-author">
-          <div class="testimonial-avatar">Е</div>
-          <div>
-            <div class="testimonial-name">Елена</div>
-            <div class="testimonial-role">Premium, 5 месяцев</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- FAQ -->
-<section class="section section-alt" id="faq">
-  <div class="wrap">
-    <div class="section-header fade-in">
-      <div class="section-label">Вопросы</div>
-      <h2>Часто спрашивают</h2>
-    </div>
+  <!-- ===== FAQ ===== -->
+  <div class="section">
+    <h2 class="section-title">Частые вопросы</h2>
     <div class="faq-list">
-      <div class="faq-item fade-in">
-        <div class="faq-question">Чем Free отличается от PRO?</div>
-        <div class="faq-answer"><div class="faq-answer-inner">На Free доступны базовые функции: Колесо баланса, Карта желаний, Трекер, Дневник (до 7 записей), тест на выгорание и вводный квест. PRO открывает все инструменты целей (HARD, Эйзенхауэр, Декомпозиция), тесты на гормон и ресурс, 5 Почему, все гайды и советы, квесты PRO.</div></div>
+      <div class="faq-item" onclick="this.classList.toggle('open')">
+        <h4>Как начать пользоваться?</h4>
+        <div class="faq-body"><p>Нажми «Начать бесплатно» — откроется приложение. Зарегистрируйся по email, пройди короткий вводный тур и добавь первые действия в колесо баланса. Всё, ты в ресурсе.</p></div>
       </div>
-      <div class="faq-item fade-in">
-        <div class="faq-question">Что такое Программа-минимум в Трекере?</div>
-        <div class="faq-answer"><div class="faq-answer-inner">Это 4 базовые привычки (Сон 8 часов, Стакан воды утром, Зарядка 5 мин, Ходить пешком), которые появляются автоматически у всех пользователей. Они формируют фундамент ресурса тела. Дополнительные привычки можно добавить из раздела Советы → Модуль 4.</div></div>
+      <div class="faq-item" onclick="this.classList.toggle('open')">
+        <h4>Можно ли пользоваться без регистрации?</h4>
+        <div class="faq-body"><p>Нет. Регистрация нужна, чтобы данные сохранялись в облаке и были доступны с любого устройства — телефона, планшета, компьютера.</p></div>
       </div>
-      <div class="faq-item fade-in">
-        <div class="faq-question">Как получить доступ к платформе?</div>
-        <div class="faq-answer"><div class="faq-answer-inner">На уровне Premium в каждом модуле есть кнопка «Перейти на платформу». Войди через Yandex-аккаунт. Если доступа нет или открылась пустая страница — напиши на romanistka.secret@yandex.ru фразу «Хочу доступ к Платформе».</div></div>
+      <div class="faq-item" onclick="this.classList.toggle('open')">
+        <h4>Как оплатить тариф?</h4>
+        <div class="faq-body"><p>Выбери тариф и срок выше — откроется защищённая страница оплаты Tribute. Принимаем карты и СБП. После оплаты уровень активируется автоматически в течение дня.</p></div>
       </div>
-      <div class="faq-item fade-in">
-        <div class="faq-question">Можно ли сменить тариф?</div>
-        <div class="faq-answer"><div class="faq-answer-inner">Да. Напиши в Telegram-бот @romanistkasecret_bot или на почту romanistka.secret@yandex.ru фразу «Хочу Карту жизни. Уровень [Free/PRO/Premium]». Переход занимает до 24 часов.</div></div>
+      <div class="faq-item" onclick="this.classList.toggle('open')">
+        <h4>На какой срок даётся тариф? Продлевается ли сам?</h4>
+        <div class="faq-body"><p>Тариф действует выбранный период (3 или 12 месяцев). Автопродления нет: когда срок закончится, аккаунт вернётся на Free, а все данные сохранятся. Продлить можно в любой момент.</p></div>
       </div>
-      <div class="faq-item fade-in">
-        <div class="faq-question">Данные сохраняются при смене устройства?</div>
-        <div class="faq-answer"><div class="faq-answer-inner">Да. Все данные хранятся в облаке Firebase и привязаны к твоему email. Войди с того же аккаунта на новом устройстве — всё подгрузится автоматически.</div></div>
+      <div class="faq-item" onclick="this.classList.toggle('open')">
+        <h4>На каких устройствах работает?</h4>
+        <div class="faq-body"><p>В любом браузере на телефоне, планшете и компьютере. На iPhone и Android можно добавить приложение на главный экран — оно будет открываться как обычное приложение, даже без интернета.</p></div>
       </div>
-      <div class="faq-item fade-in">
-        <div class="faq-question">Есть ли возврат средств?</div>
-        <div class="faq-answer"><div class="faq-answer-inner">В течение 7 дней после оплаты — полный возврат без вопросов. Напиши на romanistka.secret@yandex.ru с темой «Возврат».</div></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- FINAL CTA -->
-<section class="section">
-  <div class="wrap">
-    <div class="final-cta fade-in">
-      <h2>Начни с Колеса баланса</h2>
-      <p>Это займёт 5 минут. Ты увидишь, где сейчас твой ресурс, а где — дыра. И получишь первую рекомендацию, с чего начать.</p>
-      <div class="hero-cta">
-        <a href="https://romanistka.bio/app" class="btn btn-primary">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-          Открыть приложение
-        </a>
-        <a href="https://t.me/romanistkasecret_bot" target="_blank" class="btn btn-secondary">
-          Задать вопрос в Telegram
-        </a>
+      <div class="faq-item" onclick="this.classList.toggle('open')">
+        <h4>Что делать, если не получается оплатить?</h4>
+        <div class="faq-body"><p>Напиши в Telegram-бот <a href="https://t.me/life_map_miniapp" target="_blank">@life_map_miniapp</a> — помогу вручную.</p></div>
       </div>
     </div>
   </div>
-</section>
 
-<!-- FOOTER -->
-<footer class="footer">
-  <div class="wrap">
-    <div class="footer-grid">
-      <div>
-        <div class="footer-logo">
-          <div class="logo-icon" style="background:var(--accent-light)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke:var(--accent-deep)"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-          </div>
-          Карта жизни
-        </div>
-        <p class="footer-about">Приложение и программа наставника для управления ресурсами тела и психики. 12 сфер жизни, осознанные привычки, глубокая работа с собой.</p>
-      </div>
-      <div>
-        <h4>Продукт</h4>
-        <ul>
-          <li><a href="#features">Возможности</a></li>
-          <li><a href="#pricing">Тарифы</a></li>
-          <li><a href="#faq">FAQ</a></li>
-          <li><a href="https://romanistka.bio/app">Открыть приложение</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>Контакты</h4>
-        <ul>
-          <li><a href="https://t.me/romanistkasecret_bot" target="_blank">Telegram-бот</a></li>
-          <li><a href="mailto:romanistka.secret@yandex.ru">romanistka.secret@yandex.ru</a></li>
-          <li><a href="#">Политика конфиденциальности</a></li>
-          <li><a href="#">Оферта</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      © 2026 Карта жизни. Все права защищены.
+  <!-- ===== CTA ===== -->
+  <div class="cta">
+    <h2>Готово начать?</h2>
+    <p>Заполни колесо баланса сегодня — и уже через 5 минут увидишь, где твои ресурсы, а где утечки.</p>
+    <div class="cta-btns">
+      <a class="btn-primary" href="https://life-map-sand-gamma.vercel.app/">Открыть приложение</a>
+      <a class="btn-secondary" href="#pricing">Посмотреть тарифы</a>
     </div>
   </div>
-</footer>
 
-<script>
-// FAQ accordion
-document.querySelectorAll('.faq-question').forEach(q=>{
-  q.addEventListener('click',()=>{
-    const item=q.parentElement;
-    const isOpen=item.classList.contains('open');
-    document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
-    if(!isOpen) item.classList.add('open');
-  });
-});
+  <!-- ===== FOOTER ===== -->
+  <div class="footer">
+    <div class="footer-brand">
+      <svg viewBox="0 0 691 617" fill="none" aria-hidden="true">
+        <g transform="translate(0,617) scale(0.1,-0.1)" fill="currentColor" stroke="none">
+          <path d="M4139 5693 c-175 -183 -342 -465 -418 -709 -99 -311 -105 -643 -21 -1088 17 -88 35 -198 40 -245 10 -85 9 -89 -41 -286 -74 -295 -109 -403 -121 -381 -6 10 -14 173 -19 380 -10 430 -25 539 -104 747 -162 424 -454 699 -849 799 -81 21 -191 26 -214 11 -28 -17 17 -276 83 -481 100 -309 262 -560 544 -840 118 -116 200 -187 427 -367 40 -31 43 -37 58 -120 9 -49 21 -142 28 -208 10 -115 10 -125 -15 -235 -15 -63 -38 -187 -53 -275 -14 -88 -27 -162 -29 -164 -2 -2 -6 7 -9 20 -104 468 -222 716 -448 946 -203 208 -443 324 -719 349 -80 7 -195 -1 -218 -15 -15 -10 7 -56 94 -202 194 -324 425 -542 718 -679 89 -42 265 -103 331 -116 34 -6 41 -12 62 -59 56 -129 134 -435 134 -530 0 -111 -105 -662 -110 -575 -2 42 -31 223 -45 283 -30 132 -102 292 -171 383 -179 236 -423 395 -699 455 -113 24 -375 10 -375 -20 0 -4 17 -48 38 -97 160 -375 458 -661 798 -767 88 -28 229 -57 275 -57 24 0 30 -5 38 -37 39 -147 45 -370 13 -503 -22 -90 -82 -244 -126 -320 -41 -72 -38 -80 42 -80 37 0 72 4 78 8 27 17 128 248 179 412 20 63 59 202 86 308 54 214 79 271 155 349 59 62 79 68 68 21 -4 -18 -7 -69 -7 -114 3 -378 354 -706 628 -585 68 30 111 67 155 133 58 88 84 181 83 298 -3 450 -377 731 -699 525 -28 -18 -61 -36 -75 -40 -33 -10 -137 -71 -174 -102 -39 -34 -41 -22 -21 99 8 51 20 131 26 178 18 143 41 282 56 335 29 101 162 259 291 345 41 28 78 50 82 50 4 0 13 -23 20 -51 27 -103 79 -189 170 -279 137 -136 268 -194 441 -194 81 0 103 3 151 25 69 33 124 88 158 159 21 44 26 74 29 148 5 112 -17 194 -78 294 -22 37 -40 69 -40 72 0 4 10 6 23 6 66 0 247 67 247 92 0 15 -129 104 -207 142 -147 73 -285 106 -438 106 -110 0 -202 -21 -260 -60 -53 -35 -59 -29 -51 52 4 40 10 76 14 80 4 3 98 58 209 122 243 138 350 210 474 319 214 189 363 410 458 679 35 100 66 242 57 263 -13 34 -228 8 -382 -46 -293 -103 -532 -299 -701 -574 -123 -199 -187 -380 -215 -604 -9 -80 -18 -113 -37 -140 -48 -72 -235 -294 -238 -284 -7 19 95 386 141 508 24 66 65 165 91 220 189 402 263 634 295 920 17 160 13 420 -10 600 -26 202 -60 355 -79 355 -4 0 -37 -30 -72 -67z m6 -255 c39 -178 39 -551 -1 -768 -20 -111 -76 -311 -119 -424 -58 -153 -181 -428 -191 -427 -11 0 -27 98 -49 306 -31 287 -11 573 54 792 27 91 100 257 147 336 50 83 137 206 146 207 4 0 10 -10 13 -22z m-1492 -693 c269 -91 479 -286 623 -580 86 -178 126 -320 159 -568 17 -134 19 -187 6 -187 -14 0 -168 134 -290 254 -284 278 -452 541 -552 861 -18 59 -59 223 -59 238 0 13 37 7 113 -18z m2527 -78 c0 -1 -12 -38 -26 -82 -64 -197 -184 -393 -336 -547 -124 -125 -236 -211 -468 -357 -200 -126 -200 -126 -160 11 97 338 293 625 543 796 93 64 237 134 332 161 63 17 115 26 115 18z m-2785 -1281 c258 -62 502 -250 678 -522 53 -82 99 -172 95 -184 -8 -23 -286 94 -402 168 -137 87 -292 231 -387 357 -48 64 -119 176 -119 188 0 12 70 8 135 -7z m1640 -123 c3 -16 9 -41 13 -58 6 -23 2 -41 -17 -74 -14 -25 -32 -72 -41 -105 l-17 -60 -94 -56 c-51 -32 -122 -83 -156 -114 -73 -66 -75 -63 -38 63 21 72 33 93 83 150 32 36 100 114 151 174 51 59 97 107 102 107 5 0 11 -12 14 -27z m570 -53 c73 -17 179 -56 230 -83 19 -10 19 -10 0 -18 -11 -4 -42 -8 -70 -8 -40 -1 -59 5 -95 29 -106 71 -194 76 -340 20 -158 -61 -214 -153 -192 -311 15 -105 56 -190 128 -268 72 -78 36 -63 -46 19 -38 38 -71 85 -96 136 -37 75 -39 82 -39 178 0 85 4 108 22 142 47 88 118 145 212 170 70 19 195 16 286 -6z m-2246 -865 c307 -64 602 -315 712 -606 l19 -49 -36 0 c-47 0 -178 34 -268 70 -224 88 -428 270 -559 495 -19 33 -38 70 -41 83 -7 21 -5 22 48 22 30 0 86 -7 125 -15z m1780 -465 c24 -12 62 -41 85 -65 45 -46 116 -170 116 -201 -1 -11 -14 6 -30 36 -107 208 -316 273 -459 144 -69 -62 -95 -126 -96 -234 0 -47 3 -101 7 -120 7 -31 6 -33 -6 -17 -22 28 -39 142 -33 213 7 76 32 136 77 188 79 90 226 114 339 56z"/>
+        </g>
+      </svg>
+      <span>Карта жизни</span>
+    </div>
+    <p>© 2027 Карта жизни. Все права защищены.</p>
+  </div>
 
-// Fade-in on scroll
-const observer=new IntersectionObserver((entries)=>{
-  entries.forEach(e=>{
-    if(e.isIntersecting){
-      e.target.classList.add('visible');
-      observer.unobserve(e.target);
-    }
-  });
-},{threshold:0.1});
-document.querySelectorAll('.fade-in').forEach(el=>observer.observe(el));
-</script>
-
+</div>
 </body>
 </html>

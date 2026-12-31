@@ -1,5 +1,5 @@
-// sw.js v5.7
-const CACHE_NAME = 'space-v57';
+// sw.js v5.7.1
+const CACHE_NAME = 'space-v571';
 
 // Список старых кэшей для очистки
 const OLD_CACHES = [
@@ -10,24 +10,27 @@ const OLD_CACHES = [
   'space-v554',
   'space-v555',
   'space-v56',
-  'space-v561'
+  'space-v561',
+  'space-v563',
+  'space-v564',
+  'space-v57'
 ];
 
 // ===== УСТАНОВКА =====
 self.addEventListener('install', (event) => {
-  console.log('[SW v5.7] Установка');
+  console.log('[SW v5.7.1] Установка');
   self.skipWaiting();
 });
 
 // ===== АКТИВАЦИЯ: удаляем ВСЕ старые кэши =====
 self.addEventListener('activate', (event) => {
-  console.log('[SW v5.7] Активация, очищаем старые кэши');
+  console.log('[SW v5.7.1] Активация, очищаем старые кэши');
   event.waitUntil(
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames.map((name) => {
           if (name !== CACHE_NAME) {
-            console.log('[SW v5.7] Удаляем кеш:', name);
+            console.log('[SW v5.7.1] Удаляем кеш:', name);
             return caches.delete(name);
           }
         })

@@ -1,4 +1,4 @@
-// app.js v5.7
+// app.js v5.7.1
 var KEY = 'space_v55';
 var activeFilter = 'all';
 var onbStep = 0, currentOnbKey = 'wheel';
@@ -20,6 +20,7 @@ var recFilter = 'all';
 var trackerFocusSectors = [];
 var settingsSection = 'account';
 var faqOpenId = null;
+var lastPlanChangeTime = 0;
 var ADMIN_UID = 'Ky8RVPWU6RcnvMN8awqFuWxskvr1';
 function isAdmin(){ return userId === ADMIN_UID; }
 
@@ -45,7 +46,7 @@ function getDayKey(o){ const d=new Date(); d.setDate(d.getDate()+o); return date
 function getMoodClass(m){ if(!m)return ''; if(m<=3)return 'mood-low'; if(m<=5)return 'mood-mid-low'; if(m<=7)return 'mood-mid'; if(m<=9)return 'mood-mid-high'; return 'mood-high'; }
 function getMoodColor(m){ if(!m)return '#a89f95'; if(m<=3)return '#c47a5a'; if(m<=5)return '#b89860'; if(m<=7)return '#d4a843'; if(m<=9)return '#8a9a7b'; return '#5a6b4f'; }
 
-// v5.7: обрезка по словам (не на середине слова)
+// v5.7.1: обрезка по словам (не на середине слова)
 function truncateWords(str, maxLen) {
   if (!str || str.length <= maxLen) return str;
   let truncated = str.slice(0, maxLen);
@@ -78,12 +79,12 @@ function showToast(msg, duration){
   setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); }, duration);
 }
 
-// v5.7: Баннер вкладки
+// v5.7.1: Баннер вкладки
 function renderTabBanner(title, subtitle, icon, onbKey){
   return `<div class="tips-hero"><div class="th-icon">${iconSvg(icon,26)}</div><div><h3>${title}</h3><p>${subtitle}</p></div><button class="help-btn dark" onclick="showOnb('${onbKey}')">?</button></div>`;
 }
 
-// v5.7: Хранение onbDone в localStorage отдельно от S (чтобы не терялось при перезаписи S из Firebase)
+// v5.7.1: Хранение onbDone в localStorage отдельно от S
 function getOnbDone(){
   try {
     const raw = localStorage.getItem(KEY + '_onbDone');
@@ -107,8 +108,11 @@ function showOnbIfNeeded(key){
   showOnb(key);
 }
 
+// v5.7.1: debounce для refreshPlan
 async function refreshPlan(){
   if(!userId||!window.firebaseGetDoc) return;
+  const now = Date.now();
+  if(now - lastPlanChangeTime < 5000) return;
   try{
     const snap=await window.firebaseGetDoc(window.firebaseDoc(window.firebaseDb,'users',userId));
     if(snap.exists()){
@@ -118,6 +122,7 @@ async function refreshPlan(){
       const planChanged=newPlan!==userPlan;
       const expiryChanged=newExpiry!==S.planExpiresAt;
       if(planChanged||expiryChanged){
+        lastPlanChangeTime = now;
         const oldPlan=userPlan;
         userPlan=newPlan;
         S.planExpiresAt=newExpiry;
@@ -188,7 +193,7 @@ function showUpgradeModal() {
   document.getElementById('modalOverlay').classList.add('on');
 }
 
-// v5.7: Модалка "Как открыть модуль"
+// v5.7.1: Модалка "Как открыть модуль"
 function showPlatformAccessModal(){
   const m=document.getElementById('modalContent');
   m.innerHTML=`<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">✕</button>
@@ -248,7 +253,7 @@ function showApp(){
   if(!S.testResults)S.testResults={};
   if(!S.toolsResults)S.toolsResults={};
   if(!S._treeOpen)S._treeOpen={};
-  // v5.7: синхронизация onbDone из localStorage
+  // v5.7.1: синхронизация onbDone из localStorage
   const onbDone = getOnbDone();
   if(onbDone && Object.keys(onbDone).length) S.onbDone = onbDone;
   updateTabLocks();
@@ -327,7 +332,7 @@ function renderState(){
   const {scores,fuels}=computeFilteredScores();
   SECTORS.forEach(s=>{S.sectors[s.id].score=scores[s.id];S.sectors[s.id].dominantFuel=fuels[s.id];});
 
-  // v5.7: добавляем банер для Колеса
+  // v5.7.1: добавляем банер для Колеса
   const wheelSub=document.querySelector('.sub[data-s="wheel"]');
   if(wheelSub && !wheelSub.querySelector('.tips-hero')){
     const banner=document.createElement('div');
@@ -367,8 +372,21 @@ function renderRadar(){
   document.getElementById('radar').innerHTML=out;
 }
 function renderSectList(){
-  document.getElementById('sectList').innerHTML=SECTORS.map(s=>{const st=S.sectors[s.id];const sc=st.score;const v=getVerdict(sc);const fw=(Math.abs(sc)/10)*50;const fl=sc<0?(50-fw):50;const fc=sc>0?'var(--energy-soft)':sc<0?'#7a6b8a':'#a89f95';const ac=S.actions.filter(a=>a.sect===s.id).length;return `<div class="sect-list-item" onclick="openSectorModal('${s.id}')"><div class="sect-list-head"><div class="sect-list-ic">${icon(s.ic)}</div><div class="sect-list-name">${s.n}</div><div class="sect-list-score" style="color:${fc}">${sc>0?'+':''}${sc}</div></div><div class="sect-list-bar"><div class="sect-list-bar-center"></div><div class="sect-list-bar-fill" style="left:${fl}%;width:${Math.max(fw,2)}%;background:${fc}"></div></div><div style="font-size:10px;color:var(--ink-soft);margin-top:4px">${v.label} · ${ac} действий</div></div>`;}).join('');
+  document.getElementById('sectList').innerHTML=SECTORS.map(s=>{const st=S.sectors[s.id];const sc=st.score;const v=getVerdict(sc);const fw=(Math.abs(sc)/10)*50;const fl=sc<0?(50-fw):50;const fc=sc>0?'var(--energy-soft)':sc<0?'#7a6b8a':'#a89f95';const ac=S.actions.filter(a=>a.sect===s.id).length;return `<div class="sect-list-item" onclick="openSectorModal('${s.id}')"><div class="sect-list-head"><div class="sect-list-ic">${icon(s.ic)}</div><div class="sect-list-name">${s.n}</div><div class="sect-list-score" style="color:${fc}">${sc>0?'+':''}${sc}</div></div><div class="sect-list-bar"><div class="sect-list-bar-center"></div><div class="sect-list-bar-fill" style="left:${fl}%;width:${Math.max(fw,2)}%;background:${fc}"></div></div><div style="font-size:10px;color:var(--ink-soft);margin-top:4px">${v.label} · ${ac} действий</div></div>`;}).join('') +
+  // v5.7.1: кнопка "+ Добавить действие" под списком сфер
+  `<button class="btn" onclick="openAddActionPicker()" style="margin-top:12px">+ Добавить действие</button>`;
 }
+// v5.7.1: модалка выбора сферы для добавления действия
+window.openAddActionPicker=()=>{
+  const m=document.getElementById('modalContent');
+  m.innerHTML=`<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">✕</button>
+  <h3>Выбери сферу</h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">
+    ${SECTORS.map(s=>`<button class="btn ghost" onclick="closeModal();openAddActionModal('${s.id}')" style="width:auto">${icon(s.ic)} ${s.n}</button>`).join('')}
+  </div>`;
+  document.getElementById('modalOverlay').classList.add('on');
+};
+
 function openSectorModal(id){
   const s=SECTORS.find(x=>x.id===id);const st=S.sectors[id];const acts=S.actions.filter(a=>a.sect===id);const sc=st.score;const v=getVerdict(sc);const df=st.dominantFuel;const dc=df?FUEL_COLORS[df]:'#a89f95';const dl=df?FUEL_LABELS[df]:'—';
   const fc={endorphin:0,dopamine:0,oxytocin:0,cortisol:0,adrenaline:0};
@@ -492,7 +510,7 @@ window.deleteAction=(id)=>{
 function renderWishMap(){
   migrateWishes();
 
-  // v5.7: добавляем банер для Карты желаний
+  // v5.7.1: добавляем банер для Карты желаний
   const wmapSub=document.querySelector('.sub[data-s="wmap"]');
   if(wmapSub && !wmapSub.querySelector('.tips-hero')){
     const banner=document.createElement('div');
@@ -573,13 +591,14 @@ function showWishModal(id){
    <div class="modal-actions"><button class="btn" onclick="openEditWishModal('${w.id}');closeModal()">Редактировать</button><button class="btn ghost" onclick="closeModal()">Закрыть</button></div>`;
   document.getElementById('modalOverlay').classList.add('on');
 }
-// v5.7: "В цель" обновляет Дерево + тост
+// v5.7.1: "В цель" обновляет Дерево + тост всегда
 window.changeWishStatus=(id,st)=>{
   const w=S.wishes.find(x=>x.id===id);if(!w)return;
   if(st==='goal'){
     S.goals.push({id:'g'+Date.now(),text:w.text,sect:w.sect,deadline:'',criterion:'',progress:0,priority:'medium',subgoals:[],toolData:{},createdAt:Date.now(),completedAt:null});
     S.wishes=S.wishes.filter(x=>x.id!==id);
     save();closeModal();renderWishMap();
+    // v5.7.1: обновить Дерево если открыто
     if(curTab==='plan' && curSub.plan==='tree') renderTree();
     showToast('Желание превратилось в цель ✓');
   } else {
@@ -686,6 +705,33 @@ function getHabitLevel(h){
 function getPeriodicityLabel(p){ if(!p||p==='daily') return 'ежедневно'; if(p==='weekly') return 'по расписанию'; if(p==='scheduled') return 'по расписанию'; return p; }
 function getPeriodicityClass(p){ if(!p||p==='daily') return 'daily'; if(p==='weekly') return 'weekly'; if(p==='scheduled') return 'scheduled'; return 'scheduled'; }
 
+// v5.7.1: renderHabitSection показывает банер всегда
+function renderHabitSection(title,subtitle,habits,sectionClass){
+  let html=`<div class="program-section-header ${sectionClass}"><h4>${title}</h4><p>${subtitle}</p></div>`;
+  if(!habits.length){
+    html+=`<div style="padding:14px;text-align:center;color:var(--ink-soft);font-size:var(--font-caption-sm)">Пока пусто. Добавь привычки из <a href="#" onclick="event.preventDefault();go('base');curSub.base='tips';show()" style="color:var(--accent-soft)">Советов → Модуль 4</a>.</div>`;
+    return html;
+  }
+  html+=`<div class="rhythm-habit-list">`;
+  const today=getTodayKey();
+  habits.forEach(h=>{
+    const done=h.completedDates.includes(today);
+    const s=SECTORS.find(x=>x.id===h.sect);
+    const periodLabel=getPeriodicityLabel(h.periodicity);
+    const periodClass=getPeriodicityClass(h.periodicity);
+    html+=`<div class="rhythm-habit-row clickable ${done?'done':''}" onclick="openEditHabitModal('${h.id}')">
+     <div class="rh-leaf sect-health-ic">${iconSvg('leaf',18)}</div>
+     <div class="rh-body">
+     <div class="rh-text-row"><span class="rh-text">${h.text}</span><span class="periodicity-badge ${periodClass}">${periodLabel}</span></div>
+     <div class="rh-meta"><span class="sect-dot" style="background:${SECTOR_COLORS[h.sect]||'var(--accent)'}"></span>${s?s.n:''} · серия ${h.streak} дн.</div>
+     </div>
+     <button class="rh-check-btn ${done?'done':''}" data-habit="${h.id}" onclick="event.stopPropagation();toggleHabitToday('${h.id}')">${done?'✓':''}</button>
+     </div>`;
+  });
+  html+=`</div>`;
+  return html;
+}
+
 function renderTracker(){
   const c=document.getElementById('focusTrackerContent');if(!c)return;
   c.innerHTML=renderTabBanner('Трекер','Твой ежедневный ритм','flame','tracker')+`<div id="tracker-inner"></div>`;
@@ -719,7 +765,7 @@ function renderTracker(){
    </div>
   </div>`;
 
-  // v5.7: блок Неделя (только для PRO/Premium)
+  // v5.7.1: блок Неделя (только для PRO/Premium)
   let weekHtml = '';
   if(showPro){
     const week=getWeekGrid();
@@ -759,28 +805,6 @@ function renderTracker(){
     </div>`;
   }
 
-  function renderHabitSection(title,subtitle,habits,sectionClass){
-    if(!habits.length) return '';
-    let html=`<div class="program-section-header ${sectionClass}"><h4>${title}</h4><p>${subtitle}</p></div>`;
-    html+=`<div class="rhythm-habit-list">`;
-    habits.forEach(h=>{
-      const done=h.completedDates.includes(today);
-      const s=SECTORS.find(x=>x.id===h.sect);
-      const periodLabel=getPeriodicityLabel(h.periodicity);
-      const periodClass=getPeriodicityClass(h.periodicity);
-      html+=`<div class="rhythm-habit-row clickable ${done?'done':''}" onclick="openEditHabitModal('${h.id}')">
-       <div class="rh-leaf sect-health-ic">${iconSvg('leaf',18)}</div>
-       <div class="rh-body">
-       <div class="rh-text-row"><span class="rh-text">${h.text}</span><span class="periodicity-badge ${periodClass}">${periodLabel}</span></div>
-       <div class="rh-meta"><span class="sect-dot" style="background:${SECTOR_COLORS[h.sect]||'var(--accent)'}"></span>${s?s.n:''} · серия ${h.streak} дн.</div>
-       </div>
-       <button class="rh-check-btn ${done?'done':''}" data-habit="${h.id}" onclick="event.stopPropagation();toggleHabitToday('${h.id}')">${done?'✓':''}</button>
-       </div>`;
-    });
-    html+=`</div>`;
-    return html;
-  }
-
   let html=`<div class="rhythm-today">
    <div class="rhythm-date">${new Date().toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'}).toUpperCase()}</div>
    ${circleHtml}
@@ -788,12 +812,12 @@ function renderTracker(){
    ${renderHabitSection('Программа-минимум · фундамент','Делается даже на нуле энергии. Это то, что даёт силы на всё остальное.',freeHabits.filter(h=>getHabitLevel(h)==='free'),'')}
   `;
 
-  // v5.7: пояснение под Программа-минимум
-  html+=`<div class="program-minimum-hint">💡 Эти привычки появляются автоматически. Чтобы добавить свои — зайди в <a href="#" onclick="event.preventDefault();go('base');curSub.base='tips';show()">Советы → Модуль 4</a> и нажми «→ В привычки».</div>`;
+  // v5.7.1: обновлённое пояснение
+  html+=`<div class="program-minimum-hint">💡 Привычки в этом разделе появляются автоматически. Чтобы добавить свои — зайди в <a href="#" onclick="event.preventDefault();go('base');curSub.base='tips';show()">Советы → Модуль 4</a> и нажми «→ В привычки».</div>`;
 
   if(showPro&&proHabits.length) html+=renderHabitSection('Шаги','Осознанные ритуалы. Делаются, когда есть ресурс.',proHabits,'steps');
 
-  // v5.7: paywall под Программа-максимум
+  // v5.7.1: paywall под Программа-максимум
   if(showPrem&&premHabits.length){
     html+=renderHabitSection('Программа-максимум · если есть прилив сил','Не обязательна. Сделала — бонус, не сделала — не вини себя.',premHabits,'max');
   } else {
@@ -810,10 +834,10 @@ function renderTracker(){
   }
 
   // Фокусные сектора
-  html+=`<div class="program-section-header" style="background:var(--accent-pale);color:var(--ink);margin-top:14px"><h4 style="color:var(--ink)">Фокусные сектора</h4><p style="color:var(--ink-soft);font-size:11px">Выбери сферы для фокуса сегодня</p></div>`;
+  html+=`<div class="program-section-header" style="background:var(--accent-pale);color:var(--ink);margin-top:14px"><h4 style="color:var(--ink)">Фокусные сектора</h4><p style="color:var(--ink-soft);font-size:11px">Выбери сферы для фокуса. После выбора появятся привычки из Советов, или добавь свои по кнопке «+ Добавить привычку».</p></div>`;
   html+=`<div class="focus-sectors-row">`;
-  // v5.7: чип "Все" в начале
-  html+=`<button class="focus-sector-chip ${trackerFocusSectors.length===0?'on':''}" onclick="clearTrackerFocus()">Все</button>`;
+  // v5.7.1: чип "Сброс" вместо "Все"
+  html+=`<button class="focus-sector-chip ${trackerFocusSectors.length===0?'on':''}" onclick="clearTrackerFocus()">Сброс</button>`;
   SECTORS.forEach(s=>{
     const isOn=trackerFocusSectors.includes(s.id);
     html+=`<button class="focus-sector-chip ${isOn?'on':''}" onclick="toggleTrackerFocus('${s.id}')" style="${isOn?'background:'+SECTOR_COLORS[s.id]:''}">${s.n}</button>`;
@@ -827,7 +851,6 @@ function renderTracker(){
   <button class="btn" onclick="openAddHabitModal()" style="margin-bottom:10px">+ Добавить привычку</button>`;
   inner.innerHTML=html;
 }
-// v5.7: сброс фокусных секторов
 window.clearTrackerFocus=()=>{
   trackerFocusSectors=[];
   renderTracker();
@@ -937,7 +960,7 @@ window.openEntryFromCalendar=(type,id,dk)=>{closeModal();if(type==='diary')openE
 // ===== ПЛАН =====
 function renderPlan(){ if(curSub.plan==='tree')renderTree(); else if(curSub.plan==='tasks')renderTasks(); else if(curSub.plan==='tools')renderTools(); }
 
-// v5.7: Задачи — кнопки вместо select + фильтры по сферам + оформление как привычки + бейдж HARD
+// v5.7.1: Задачи — кнопки вместо select + фильтры по сферам + оформление как привычки + бейдж HARD
 function renderTasks(){
   const c=document.getElementById('planTasksContent');if(!c)return;
   if(userPlan==='free' && S.tasks.length >= LIMITS_FREE.tasks){
@@ -980,10 +1003,10 @@ function renderTasks(){
       if(g && g.toolData && g.toolData.hard){
         const hc=['H','A','R','D'].filter(k=>g.toolData.hard[k]).length;
         const hp=Math.round((hc/4)*100);
-        // v5.7: иконка zap вместо эмодзи
+        // v5.7.1: иконка zap вместо эмодзи
         hardBadge=`<span class="task-hard-badge">${iconSvg('zap',10)} ${hp}%</span>`;
       }
-      // v5.7: название сферы рядом с кружком
+      // v5.7.1: название сферы рядом с кружком
       const sectName=s?s.n:'';
       return `<div class="goal-task ${t.done?'done':''}">
        <div class="goal-task-check ${t.done?'done':''}" onclick="toggleTask('${t.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17l-5-5"/></svg></div>
@@ -1036,7 +1059,7 @@ function renderTree(){
   const c=document.getElementById('planTreeContent');if(!c)return;
   if(!S.goals.length){c.innerHTML=`<div class="card empty"><div class="ic">${iconSvg('target',30)}</div><h3>Нет целей</h3><p>Добавь первую цель</p><button class="btn sm" onclick="openAddGoalModal()">+ Добавить цель</button></div>`;return;}
   let filtered=[...S.goals];
-  // v5.7: фильтр "Незавершённые"
+  // v5.7.1: фильтр "Незавершённые" первым
   if(treeFilter==='active_all')filtered=filtered.filter(g=>g.progress<100);
   else if(treeFilter==='hot')filtered=filtered.filter(g=>{const today=getTodayKey();return g.deadline&&g.deadline<today&&g.progress<100;});
   else if(treeFilter==='active')filtered=filtered.filter(g=>g.progress>0&&g.progress<100);
@@ -1071,7 +1094,7 @@ function renderTree(){
     const sectIcon=s?ICONS[s.ic]:ICONS.target;
     const completedClass=pr>=100?' completed':'';
     const completedMark=pr>=100?' ✓':'';
-    // v5.7: счётчик подцелей снаружи (вариант B)
+    // v5.7.1: счётчик подцелей снаружи (вариант B)
     const subgoalCounter=subs.length>0?`<span class="goal-subgoal-counter" onclick="event.stopPropagation();toggleGoalNode('${g.id}')">${iconSvg('layers',10)} ${subs.length}</span>`:'';
     html+=`<div class="goal-node root ${sectClass}"><div class="goal-node-head"><div class="goal-node-toggle ${open?'open':''}" onclick="toggleGoalNode('${g.id}')">${open?'−':'+'}</div><div class="goal-node-icon root"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor">${sectIcon}</svg></div><div class="goal-node-title${completedClass}" onclick="openEditGoalModal('${g.id}')">${g.text}${completedMark}</div>${subgoalCounter}<div class="goal-node-priority ${g.priority||'medium'}">${prLabel}</div><button class="goal-node-add" onclick="openAddGoalTask('${g.id}')" title="Добавить задачу">+</button><button class="goal-node-add" onclick="openAddSubgoalModal('${g.id}')" title="Добавить подцель">⊞</button></div><div class="goal-node-meta"><span>${s?s.n:''}</span><span>${pr}%</span>${g.deadline?`<span>до ${g.deadline}</span>`:''}${tasks.length?`<span>${tasks.filter(t=>t.done).length}/${tasks.length} задач</span>`:''}</div><div class="goal-node-progress"><div class="goal-node-progress-fill" style="width:${pr}%"></div></div>`;
     if(open){
@@ -1344,6 +1367,7 @@ window.removeDecomposeSubgoal=i=>{decomposeState.subgoals.splice(i,1);renderDeco
 window.addDecomposeTask=i=>{if(!decomposeState.subgoals[i].tasks)decomposeState.subgoals[i].tasks=[];decomposeState.subgoals[i].tasks.push('');renderDecompose();};
 window.updateDecomposeTask=(i,j,v)=>{decomposeState.subgoals[i].tasks[j]=v;};
 window.removeDecomposeTask=(i,j)=>{decomposeState.subgoals[i].tasks.splice(j,1);renderDecompose();};
+// v5.7.1: saveDecompose дублирует задачи в S.tasks
 window.saveDecompose=()=>{
   const s=decomposeState;
   let gid;
@@ -1353,7 +1377,6 @@ window.saveDecompose=()=>{
     gid='g'+Date.now();
     const subs=s.subgoals.filter(sg=>sg.text.trim()).map(sg=>({id:'sg'+Date.now()+Math.random().toString(36).slice(2,6),text:sg.text.trim(),progress:0,tasks:(sg.tasks||[]).filter(t=>t.trim()).map(t=>({id:'sgt'+Date.now()+Math.random().toString(36).slice(2,6),text:t.trim(),done:false}))}));
     S.goals.push({id:gid,text:s.goal.trim(),sect:'grow',deadline:'',criterion:'',progress:0,priority:'medium',subgoals:subs,toolData:{},createdAt:Date.now(),completedAt:null});
-    // v5.7: дублируем задачи из sg.tasks в S.tasks, чтобы они были видны в Дереве и Задачах
     subs.forEach(sg=>{(sg.tasks||[]).forEach(t=>{S.tasks.push({id:t.id,text:t.text,goalId:gid,subgoalId:sg.id,date:null,quadrant:'',size:'',done:false,priority:'medium',createdAt:Date.now()});});});
     s.freeTaskIds.forEach(tid=>{const t=S.tasks.find(x=>x.id===tid);if(t){t.goalId=gid;}});
   } else {
@@ -1363,14 +1386,12 @@ window.saveDecompose=()=>{
     if(!g)return;
     const subs=s.subgoals.filter(sg=>sg.text.trim()).map(sg=>({id:'sg'+Date.now()+Math.random().toString(36).slice(2,6),text:sg.text.trim(),progress:0,tasks:(sg.tasks||[]).filter(t=>t.trim()).map(t=>({id:'sgt'+Date.now()+Math.random().toString(36).slice(2,6),text:t.trim(),done:false}))}));
     g.subgoals=subs;
-    // v5.7: дублируем задачи из sg.tasks в S.tasks
     subs.forEach(sg=>{(sg.tasks||[]).forEach(t=>{S.tasks.push({id:t.id,text:t.text,goalId:gid,subgoalId:sg.id,date:null,quadrant:'',size:'',done:false,priority:'medium',createdAt:Date.now()});});});
     s.freeTaskIds.forEach(tid=>{const t=S.tasks.find(x=>x.id===tid);if(t){t.goalId=gid;}});
   }
   if(!S.toolsResults)S.toolsResults={};
   S.toolsResults.decompose={date:Date.now(),goal:s.goal,subgoals:s.subgoals};
   save();closeModal();alert('Сохранено');go('plan');
-  // v5.7: обновить дерево и задачи после декомпозиции
   if(curSub.plan==='tree') renderTree();
   else if(curSub.plan==='tasks') renderTasks();
 };
@@ -1452,7 +1473,7 @@ function renderTests(){
     <div class="test-card" onclick="startTest('burnout')"><div class="test-ic">${iconSvg('alertCircle',24)}</div><div class="test-meta"><div class="test-title">Тест на выгорание</div><div class="test-desc">10 вопросов · 3 минуты</div>${br?`<div style="font-size:var(--font-caption);color:var(--ink-soft);margin-top:6px">${br}</div>`:''}</div></div>
     <div class="test-card ${!hasAccess('tests_hormone')?'locked':''}" onclick="${!hasAccess('tests_hormone')?`showPaywallModal('tests_pro')`:`startTest('hormone')`}"><div class="test-ic">${iconSvg('target',24)}</div><div class="test-meta"><div class="test-title">Тест на гормон</div><div class="test-desc">5 вопросов · какое топливо питает жизнь</div>${hr?`<div style="font-size:var(--font-caption);color:var(--ink-soft);margin-top:6px">${hr}</div>`:''}</div>${!hasAccess('tests_hormone')?'<span class="test-badge pro">PRO</span>':''}</div>
     <div class="test-card ${!hasAccess('tests_resource')?'locked':''}" onclick="${!hasAccess('tests_resource')?`showPaywallModal('tests_pro')`:`startTest('resource')`}"><div class="test-ic">${iconSvg('heart',24)}</div><div class="test-meta"><div class="test-title">Тест на ресурс</div><div class="test-desc">8 вопросов · тело, эмоции, мышление, дух</div>${rr?`<div style="font-size:var(--font-caption);color:var(--ink-soft);margin-top:6px">${rr}</div>`:''}</div>${!hasAccess('tests_resource')?'<span class="test-badge pro">PRO</span>':''}</div>
-    <div class="test-card ${!hasAccess('tests_health')?'locked':''}" onclick="${!hasAccess('tests_health')?`showPaywallModal('tests_pro')`:`startTest('health')`}"><div class="test-ic">${iconSvg('leaf',24)}</div><div class="test-meta"><div class="test-title">Тест на здоровье</div><div class="test-desc">5 вопросов · физическое и душевное состояние</div>${hr2?`<div style="font-size:var(--font-caption);color:var(--ink-soft);margin-top:6px">${hr2}</div>`:''}</div>${!hasAccess('tests_health')?'<span class="test-badge pro">PRO</span>':''}</div>`;
+    <div class="test-card ${!hasAccess('tests_health')?'locked':''}" onclick="${!hasAccess('tests_health')?`showPaywallModal('tests_health')`:`startTest('health')`}"><div class="test-ic">${iconSvg('leaf',24)}</div><div class="test-meta"><div class="test-title">Тест на здоровье</div><div class="test-desc">5 вопросов · физическое и душевное состояние</div>${hr2?`<div style="font-size:var(--font-caption);color:var(--ink-soft);margin-top:6px">${hr2}</div>`:''}</div>${!hasAccess('tests_health')?'<span class="test-badge pro">PRO</span>':''}</div>`;
 }
 function renderAnalysis(){const c=document.getElementById('reflectionAnalysisContent');if(!c)return;c.innerHTML=renderTabBanner('Анализ','Разбор проблем и решений','edit','analysis')+`<div id="analysis-inner"></div>`;document.getElementById('analysis-inner').innerHTML=`<div class="test-card" onclick="openDescartesModal()"><div class="test-ic">${iconSvg('grid',24)}</div><div class="test-meta"><div class="test-title">Квадрат Декарта</div><div class="test-desc">Принятие решений через 4 вопроса</div></div></div><div class="test-card ${!hasAccess('analysis_why5')?'locked':''}" onclick="${!hasAccess('analysis_why5')?`showPaywallModal('analysis_why5')`:`openWhy5Modal()`}"><div class="test-ic">${iconSvg('search',24)}</div><div class="test-meta"><div class="test-title">5 Почему</div><div class="test-desc">Найди корневую причину</div></div>${!hasAccess('analysis_why5')?'<span class="test-badge pro">PRO</span>':''}</div>`;}
 window.openDescartesModal=()=>{const tool=PRACTICES.find(t=>t.id==='descartes');const ex=(S.toolsResults&&S.toolsResults.descartes)||{};const m=document.getElementById('modalContent');const cm={green:{bg:'#eef5ee',b:'#8a9a7b',t:'#5a6b4f'},red:{bg:'#fbeee9',b:'#c47a5a',t:'#8a4a3a'},beige:{bg:'#f5f0e3',b:'#b89860',t:'#7a5a10'}};let bh=tool.blocks.map(b=>{const c=cm[b.color];return `<div class="descartes-block" style="background:${c.bg};border-color:${c.b}"><div class="descartes-block-label" style="color:${c.t}">${b.label}</div><div class="descartes-block-sublabel">${b.sublabel}</div><textarea id="tool-${b.key}" class="descartes-block-textarea">${ex[b.key]||''}</textarea></div>`;}).join('');m.innerHTML=`<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">✕</button><h3>${tool.title}</h3><p class="hint" style="margin-bottom:14px">${tool.desc}</p>${buildSourceSelect('descartes','problem',ex.linkedId||'',"selectToolSource('descartes','problem',this.value)")}<div class="descartes-topic"><div class="descartes-topic-label">ТЕМА</div><input id="tool-topic" value="${(ex.topic||'').replace(/"/g,'&quot;')}" placeholder="${tool.topic}"></div><div class="descartes-grid">${bh}</div><div class="modal-actions"><button class="btn" id="descartes-save-btn" onclick="saveDescartesModal()">Сохранить</button><button class="btn ghost" onclick="transferDescartesToGoal()">Создать цель</button></div>`;document.getElementById('modalOverlay').classList.add('on');};
@@ -1462,7 +1483,7 @@ window.openWhy5Modal=()=>{const tool=PRACTICES.find(t=>t.id==='why5');const ex=(
 window.saveWhy5Modal=()=>{const tool=PRACTICES.find(t=>t.id==='why5');const result={date:Date.now()};const ss=document.getElementById('tool-source-why5');if(ss&&ss.value){result.linkedId=ss.value;result.linkedType='problem';}let af=true;tool.fields.forEach(f=>{const el=document.getElementById('tool-'+f.key);const v=el?el.value.trim():'';if(!v)af=false;result[f.key]=v;});if(!af){if(!confirm('Не все поля заполнены. Сохранить?'))return;}if(!S.toolsResults)S.toolsResults={};S.toolsResults.why5=result;if(result.linkedId)applyToolToLinked('why5',result);save();closeModal();renderReflection();};
 window.transferWhy5ToGoal=()=>{const r=S.toolsResults&&S.toolsResults.why5;if(!r||!r.why5){alert('Заполни 5 Почему');return;}S.goals.push({id:'g'+Date.now(),text:'Решить: '+r.why5,sect:'grow',deadline:'',criterion:'',progress:0,priority:'high',subgoals:[],toolData:{why5:r},createdAt:Date.now(),completedAt:null});save();alert('Цель создана');closeModal();go('plan');document.querySelector('[data-s=tree]').click();};
 
-// v5.7: Дневник с модалкой и топ-3 частых слов
+// v5.7.1: Дневник с модалкой и топ-3 частых слов
 function renderDiary(){
   const c=document.getElementById('reflectionDiaryContent');if(!c)return;
   if(userPlan==='free' && S.diary.length >= LIMITS_FREE.diary){
@@ -1474,7 +1495,7 @@ function renderDiary(){
   const moods=d7.map(e=>e.mood).filter(Boolean);
   const avg=moods.length?(moods.reduce((a,b)=>a+b,0)/moods.length).toFixed(1):'—';
   const analyzed=S.diary.filter(e=>e.problemAnalysis).length;
-  // v5.7: топ-3 частых слов
+  // v5.7.1: топ-3 частых слов
   const topWords=getFrequentWords(3);
   const spark=last7.map(dk=>{const e=S.diary.find(x=>dateKey(new Date(x.date))===dk);return e&&e.mood?e.mood:0;});
   const sparkHtml=spark.map(m=>`<div class="bar" style="height:${(m/10)*100}%;background:${getMoodColor(m)}"></div>`).join('');
@@ -1539,7 +1560,7 @@ window.saveWhy5ToDiary=id=>{const tool=PRACTICES.find(t=>t.id==='why5');const re
 window.openSummaryScreen=()=>{const period=diarySummaryPeriod;const now=Date.now();const cut=period==='week'?7*864e5:period==='month'?30*864e5:90*864e5;const entries=S.diary.filter(e=>(now-e.date)<cut);const moods=entries.map(e=>e.mood).filter(Boolean);const avg=moods.length?(moods.reduce((a,b)=>a+b,0)/moods.length).toFixed(1):'—';const topWords=getFrequentWords(3);const m=document.getElementById('modalContent');m.innerHTML=`<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">✕</button><h3>Итог за ${period==='week'?'неделю':period==='month'?'месяц':'квартал'}</h3><div class="summary-period-switch" style="margin-top:14px"><button class="${period==='week'?'on':''}" onclick="diarySummaryPeriod='week';openSummaryScreen()">Неделя</button><button class="${period==='month'?'on':''}" onclick="diarySummaryPeriod='month';openSummaryScreen()">Месяц</button><button class="${period==='quarter'?'on':''}" onclick="diarySummaryPeriod='quarter';openSummaryScreen()">Квартал</button></div>${entries.length?`<div class="summary-chart"><h4>Настроение</h4><div class="chart-area">${entries.slice(-14).map(e=>`<div class="bar" style="height:${(e.mood||0)*10}%;background:${getMoodColor(e.mood)}"></div>`).join('')}</div><div style="text-align:center;margin-top:8px;font-size:24px;font-weight:700;color:var(--accent-soft)">${avg}</div></div><div class="summary-word"><h4>Частые слова</h4><div class="word">${topWords.length?topWords.map(w=>w.word).join(' · '):'—'}</div><div class="freq">${topWords.length?topWords[0].count+' раз':'нет данных'}</div></div><div class="summary-section"><h4>Инсайты</h4><ul>${entries.filter(e=>e.insights).map(e=>`<li>${e.insights}</li>`).join('')||'<li>Нет</li>'}</ul></div><div class="summary-section"><h4>Благодарности</h4><ul>${entries.filter(e=>e.gratitude).map(e=>`<li>${e.gratitude}</li>`).join('')||'<li>Нет</li>'}</ul></div>`:'<div class="card empty"><p>Нет записей за период</p></div>'}<button class="btn" onclick="closeModal()" style="margin-top:8px">Закрыть</button>`;document.getElementById('modalOverlay').classList.add('on');};
 
 // ===== ТЕСТЫ =====
-function startTest(id){if(!hasAccess('tests_'+id)){showPaywallModal('tests_pro');return;}currentTest=id;currentQuestion=0;testAnswers=[];renderTestQuestion();}
+function startTest(id){if(!hasAccess('tests_'+id)){showPaywallModal('tests_'+id);return;}currentTest=id;currentQuestion=0;testAnswers=[];renderTestQuestion();}
 function renderTestQuestion(){let q,total;if(currentTest==='burnout'){q=BURNOUT_QUESTIONS[currentQuestion];total=BURNOUT_QUESTIONS.length;}else if(currentTest==='hormone'){q=HORMONE_QUESTIONS[currentQuestion];total=HORMONE_QUESTIONS.length;}else if(currentTest==='health'){q=HEALTH_QUESTIONS[currentQuestion];total=HEALTH_QUESTIONS.length;}else{q=RESOURCE_QUESTIONS[currentQuestion];total=RESOURCE_QUESTIONS.length;}const pct=(currentQuestion/total)*100;const sel=testAnswers[currentQuestion];const tt={burnout:'Выгорание',hormone:'Гормон',resource:'Ресурс',health:'Здоровье'};document.getElementById('guideTopTitle').textContent=tt[currentTest]||'Тест';document.getElementById('guideBody').innerHTML=`<div class="test-screen"><div class="test-progress"><div class="test-progress-fill" style="width:${pct}%"></div></div><div class="test-qnum">Вопрос ${currentQuestion+1} из ${total}</div><div class="test-qtext">${q.q}</div><div class="test-options">${q.opts.map((o,i)=>`<div class="test-option ${sel===i?'selected':''}" onclick="answerQuestion(${i})">${o.t}</div>`).join('')}</div><div class="test-nav">${currentQuestion>0?'<button class="btn outline" onclick="prevQuestion()">← Назад</button>':'<div style="flex:1"></div>'}<button class="btn" onclick="nextQuestion()" ${sel===undefined?'disabled style="opacity:.5"':''}>${currentQuestion===total-1?'Завершить':'Далее →'}</button></div></div>`;document.getElementById('guideOverlay').classList.add('on');document.getElementById('guideOverlay').scrollTop=0;}
 function answerQuestion(i){testAnswers[currentQuestion]=i;renderTestQuestion();}
 function nextQuestion(){if(testAnswers[currentQuestion]===undefined)return;let total;if(currentTest==='burnout')total=BURNOUT_QUESTIONS.length;else if(currentTest==='hormone')total=HORMONE_QUESTIONS.length;else if(currentTest==='health')total=HEALTH_QUESTIONS.length;else total=RESOURCE_QUESTIONS.length;if(currentQuestion<total-1){currentQuestion++;renderTestQuestion();}else finishTest();}
@@ -1593,14 +1614,16 @@ function renderQuests(){
     const lk=!canView(q);
     const dn=questDone(q);
     const pct=Math.round(dn/q.steps.length*100);
-    // v5.7: обрезка по словам
+    // v5.7.1: обрезка по словам на карточке
     const shortDesc=truncateWords(q.description,60);
     return `<div class="quest-card ${lk?'locked':''}" onclick="${lk?`showPaywallModal('program')`:`openQuest('${q.id}')`}"><div class="quest-ic">${ROUTE_ICON}</div><div class="quest-meta"><div class="quest-title">${q.title}</div><div class="quest-desc">${shortDesc}</div><div class="quest-steps-count">${dn} из ${q.steps.length}</div><div class="quest-progress"><div class="quest-progress-fill" style="width:${pct}%"></div></div></div>${lk?'<span class="quest-badge pro">PRO</span>':''}</div>`;
   }).join('');
   c.innerHTML=renderTabBanner('Квесты','Пошаговые маршруты задач','route','quests')+`<div id="quests-inner"></div>`;
   document.getElementById('quests-inner').innerHTML=cards;
 }
-function openQuest(id){const q=QUESTS.find(x=>x.id===id);if(!q)return;if(!canView(q)){showPaywallModal('program');return;}currentQuest=id;document.getElementById('guideTopTitle').textContent='Квест';const p=S.questProgress[id]||{};const sh=q.steps.map(st=>{const dn=!!p[st.num];return `<div class="guide-step ${dn?'qstep-done':''}"><div class="qstep-check ${dn?'done':''}" data-qstep="${st.num}">${dn?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke:#fff"><path d="M20 6L9 17l-5-5"/></svg>':st.num}</div><div class="guide-step-body"><div class="guide-step-title">${st.title}</div><div class="guide-step-text">${st.task}</div></div></div>`;}).join('');const dn=questDone(q);document.getElementById('guideBody').innerHTML=`<div class="guide-hero"><div class="guide-hero-top"><span class="guide-hero-cat">Квест</span><span class="guide-hero-time">${dn} из ${q.steps.length}</span></div><div class="guide-hero-ic">${ROUTE_ICON}</div><h2>${q.title}</h2><p>${q.description}</p></div><div class="guide-section-title">Шаги</div>${sh}`;document.getElementById('guideOverlay').classList.add('on');document.getElementById('guideOverlay').scrollTop=0;document.querySelectorAll('#guideBody .qstep-check').forEach(el=>el.onclick=()=>toggleQuestStep(id,parseInt(el.dataset.qstep)));}
+function openQuest(id){const q=QUESTS.find(x=>x.id===id);if(!q)return;if(!canView(q)){showPaywallModal('program');return;}currentQuest=id;document.getElementById('guideTopTitle').textContent='Квест';const p=S.questProgress[id]||{};const sh=q.steps.map(st=>{const dn=!!p[st.num];return `<div class="guide-step ${dn?'qstep-done':''}"><div class="qstep-check ${dn?'done':''}" data-qstep="${st.num}">${dn?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke:#fff"><path d="M20 6L9 17l-5-5"/></svg>':st.num}</div><div class="guide-step-body"><div class="guide-step-title">${st.title}</div><div class="guide-step-text">${st.task}</div></div></div>`;}).join('');const dn=questDone(q);
+// v5.7.1: полное описание внутри квеста
+document.getElementById('guideBody').innerHTML=`<div class="guide-hero"><div class="guide-hero-top"><span class="guide-hero-cat">Квест</span><span class="guide-hero-time">${dn} из ${q.steps.length}</span></div><div class="guide-hero-ic">${ROUTE_ICON}</div><h2>${q.title}</h2><p>${q.description}</p></div><div class="guide-section-title">Шаги</div>${sh}`;document.getElementById('guideOverlay').classList.add('on');document.getElementById('guideOverlay').scrollTop=0;document.querySelectorAll('#guideBody .qstep-check').forEach(el=>el.onclick=()=>toggleQuestStep(id,parseInt(el.dataset.qstep)));}
 function toggleQuestStep(qid,num){if(!S.questProgress)S.questProgress={};const p=S.questProgress[qid]=S.questProgress[qid]||{};p[num]=!p[num];save();if(currentQuest===qid)openQuest(qid);renderQuests();}
 
 function renderModules(){
@@ -1613,6 +1636,7 @@ function renderModules(){
   document.getElementById('modules-inner').innerHTML=cards;
 }
 
+// v5.7.1: openModule с модалкой сразу
 function openModule(n){
   const nn=parseInt(n,10);
   const m=MODULES.find(x=>x.n===nn);
@@ -1626,8 +1650,8 @@ function openModule(n){
     } else if(isPremium()){
       ob=`<button class="guide-cta" onclick="window.open('${m.link}','_blank')">${iconSvg('arrowRight',18)} Перейти на платформу</button>`;
     } else {
-      // v5.7: кнопка вызывает модалку сразу (не после закрытия)
-      ob=`<button class="guide-cta" onclick="showPlatformAccessModal()" style="background:var(--line);color:var(--ink-soft)">${iconSvg('lock',18)} Перейти на платформу (Premium)</button>`;
+      // v5.7.1: кнопка вызывает модалку сразу, stopPropagation чтобы не закрывался гайд
+      ob=`<button class="guide-cta" onclick="event.stopPropagation();showPlatformAccessModal()" style="background:var(--line);color:var(--ink-soft)">${iconSvg('lock',18)} Перейти на платформу (Premium)</button>`;
     }
   } else {
     ob=`<div class="card empty" style="margin-top:8px"><h3>Модуль готовится</h3></div>`;
@@ -1644,7 +1668,8 @@ function openModule(n){
     const sectorTips=TIPS.filter(t=>t.sector===m.sector && (t.isFree || isAdmin() || canView(t)));
     const sectorGuides=GUIDES.filter(g=>g.sector===m.sector && (g.isFree || isAdmin() || canView(g)));
     if(sectorTips.length || sectorGuides.length){
-      contentHtml+=`<div class="guide-section-title">📚 Материалы по сфере</div>`;
+      // v5.7.1: иконка bookOpen вместо 📚
+      contentHtml+=`<div class="guide-section-title">${iconSvg('bookOpen',18)} Материалы по сфере</div>`;
       if(sectorTips.length){
         contentHtml+=`<div class="module-linked-card"><div class="module-linked-icon">${iconSvg('bulb',20)}</div><div class="module-linked-info"><div class="module-linked-title">Советы по сфере</div><div class="module-linked-desc">${sectorTips.length} практик</div></div><button class="module-linked-btn" onclick="closeGuide();go('base');curSub.base='tips';tipFilter='${m.sector}';show()">Читать советы</button></div>`;
       }
@@ -1654,7 +1679,8 @@ function openModule(n){
     }
   }
   if(m.n!==1 && !isPremium()){
-    contentHtml+=`<div class="module-teaser"><div style="font-size:var(--font-caption-sm);color:var(--ink-soft);margin-bottom:10px">🔒 Полный контент модуля доступен в Premium</div><button class="module-premium-btn" onclick="showUpgradeModal()">Открыть Premium</button></div>`;
+    // v5.7.1: кнопка "Открыть Premium" с отдельным классом
+    contentHtml+=`<div class="module-teaser"><div style="font-size:var(--font-caption-sm);color:var(--ink-soft);margin-bottom:10px">🔒 Полный контент модуля доступен в Premium</div><button class="module-premium-btn" onclick="event.stopPropagation();showUpgradeModal()">Открыть Premium</button></div>`;
   }
   document.getElementById('guideBody').innerHTML=`<div class="guide-hero"><div class="guide-hero-top"><span class="guide-hero-cat">${m.isLibrary?'Материалы':'Модуль '+m.n}</span><span class="guide-hero-time">Тема</span></div><h2>${m.t}</h2><p>${m.d}</p></div>${contentHtml}${rb}${ob}`;
   document.getElementById('guideOverlay').classList.add('on');
@@ -1712,11 +1738,11 @@ function getModuleLinkedButtons(m){
       html+=`<div class="module-linked-card"><div class="module-linked-icon">${iconSvg('bulb',20)}</div><div class="module-linked-info"><div class="module-linked-title">Советы по теме</div><div class="module-linked-desc">${visibleTips.length} практик</div></div><button class="module-linked-btn" onclick="closeGuide();go('base');curSub.base='tips';show()">Читать советы</button></div>`;
     }
   }
-  // v5.7: иконка target вместо эмодзи 🎯
+  // v5.7.1: иконка target вместо эмодзи 🎯
   return html ? `<div class="guide-section-title">${iconSvg('target',18)} Начни с этого</div>${html}` : '';
 }
 
-// v5.7: Универсальное размытие для модулей 2-15
+// v5.7.1: Универсальное размытие для модулей 2-15
 function renderModuleTopicsGeneric(m){
   if(!m.topics || !m.topics.length) return '';
   const isFreeUser=userPlan==='free';
@@ -1800,7 +1826,6 @@ window.addHabitFromTip=(tipId)=>{
   const habitText=tip.habitText||tip.title;
   const exists=S.habits.some(h=>h.text===habitText);
   if(exists){showToast('Эта привычка уже в трекере');return;}
-  // v5.7: проверка лимита для free при добавлении из советов
   if(userPlan==='free' && S.habits.filter(h=>getHabitLevel(h)==='free'||getHabitLevel(h)==='custom').length >= LIMITS_FREE.habits){
     showToast(`Лимит Free: максимум ${LIMITS_FREE.habits} базовых привычек`);
     return;
@@ -1918,7 +1943,7 @@ function getRecommendations(){
   if(!S.dayPlan||S.dayPlan.date!==today){
     recs.push({id:'no_dayplan',priority:16,icon:'list',text:'Составь план на сегодня по правилу 1-3-5',action:`go('focus');curSub.focus='monitor';show();open135Modal();`});
   }
-  // v5.7: отсылки к модулям через просевшие сферы
+  // v5.7.1: отсылки к модулям через просевшие сферы
   if(!isPremium() && lowSectors.length){
     const lowSector=lowSectors[0];
     const relatedModule=MODULES.find(m=>m.sector===lowSector.id && m.n>=4 && m.n<=15);
@@ -1930,11 +1955,11 @@ function getRecommendations(){
   } else if(!isPremium()){
     recs.push({id:'upsell_mod4',priority:50,icon:'bookOpen',text:'Модуль 4 «Ресурс Здоровья» — основа программы',action:`showPaywallModal('modules');`,badge:{text:'Premium',cls:'premium'}});
   }
-  // v5.7: продукты — исчезают после клика
+  // v5.7.1: продукты — исчезают после клика
   if(PRODUCTS.length && !S._seenProducts){
     recs.push({id:'upsell_prod',priority:51,icon:'gift',text:'Посмотри материалы наставника в разделе Продукты',action:`go('base');curSub.base='products';S._seenProducts=true;save();show();`});
   }
-  // v5.7: гайды с непройденными галочками
+  // v5.7.1: гайды с непройденными галочками
   const incompleteGuides=GUIDES.filter(g=>{
     if(!g.checklist) return false;
     const checks=g.checklist.map((_,i)=>S.guideProgress[`${g.id}_${i}`]);
@@ -1969,22 +1994,20 @@ function renderGuides(){const c=document.getElementById('baseGuides');let fh=`<b
 function openGuide(id){const g=GUIDES.find(x=>x.id===id);if(!g)return;if(!canView(g)){showPaywallModal('base');return;}const s=SECTORS.find(x=>x.id===g.sector);document.getElementById('guideTopTitle').textContent='Гайд';const sh=g.steps.map(st=>`<div class="guide-step"><div class="guide-step-num">${st.num}</div><div class="guide-step-body"><div class="guide-step-title">${st.title}</div><div class="guide-step-text">${st.text}</div><div class="guide-example"><div class="guide-example-label">Пример</div><div class="guide-example-text">${st.example}</div></div></div></div>`).join('');const ch=g.checklist?`<div class="guide-check"><div class="guide-check-title">${iconSvg('checkSquare',18)}Проверьте себя</div>${g.checklist.map((c,i)=>{const k=`${g.id}_${i}`;const dn=S.guideProgress[k]||false;return`<div class="guide-check-item" onclick="toggleGuideCheck('${k}','${g.id}')"><span class="ck ${dn?'done':''}" style="background:${dn?'var(--accent)':'var(--line)'};border-color:${dn?'var(--accent)':'var(--line)'}">${dn?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17l-5-5"/></svg>':''}</span><span style="${dn?'text-decoration:line-through;color:var(--ink-soft)':''}">${c}</span></div>`;}).join('')}</div>`:'';const ct=g.cta?`<button class="guide-cta" onclick="${g.cta.action}">${iconSvg('arrowRight',18)}${g.cta.text}</button>`:'';document.getElementById('guideBody').innerHTML=`<div class="guide-hero"><div class="guide-hero-top"><span class="guide-hero-cat">${g.cat}</span><span class="guide-hero-time">${g.duration}</span></div><div class="guide-hero-ic">${icon(s.ic)}</div><h2>${g.title}</h2><p>${g.intro}</p></div><div class="guide-section-title">Пошаговый план</div>${sh}${ch}${ct}`;document.getElementById('guideOverlay').classList.add('on');document.getElementById('guideOverlay').scrollTop=0;}
 function toggleGuideCheck(k,gid){if(!S.guideProgress)S.guideProgress={};S.guideProgress[k]=!S.guideProgress[k];save();openGuide(gid);}
 
+// v5.7.1: Советы — два ряда фильтров всегда видны
 function renderTips(){
   const c=document.getElementById('baseTips');
-  // v5.7: два ряда фильтров — Сферы и Модули (убран "Программа")
   const vis=tipFilter==='all'?TIPS:tipFilter==='module'?TIPS.filter(t=>t.module===parseInt(tipModuleFilter)):TIPS.filter(t=>t.sector===tipFilter);
   const fc=vis.filter(t=>isAdmin()||canView(t)).length;
   let fh=`<button class="tip-filter ${tipFilter==='all'?'on':''}" style="${tipFilter==='all'?'background:var(--accent)':''}" data-tf="all">Все</button>`+SECTORS.map(s=>`<button class="tip-filter ${tipFilter===s.id?'on':''}" style="${tipFilter===s.id?'background:'+SECTOR_COLORS[s.id]:''}" data-tf="${s.id}">${s.n}</button>`).join('');
 
-  let moduleFilterHtml='';
-  if(tipFilter==='module'){
-    moduleFilterHtml=`<div class="tips-filters" style="margin-top:8px"><button class="tip-filter ${tipModuleFilter==='all'?'on':''}" data-tmf="all">Все модули</button>`;
-    for(let i=1;i<=15;i++){
-      const m=MODULES.find(x=>x.n===i);
-      if(m) moduleFilterHtml+=`<button class="tip-filter ${tipModuleFilter==String(i)?'on':''}" data-tmf="${i}">М${i}</button>`;
-    }
-    moduleFilterHtml+=`</div>`;
+  // v5.7.1: второй ряд фильтров по модулям — всегда виден
+  let moduleFilterHtml=`<div class="tips-filters" style="margin-top:8px"><button class="tip-filter ${tipModuleFilter==='all'?'on':''}" data-tmf="all">Все модули</button>`;
+  for(let i=1;i<=15;i++){
+    const m=MODULES.find(x=>x.n===i);
+    if(m) moduleFilterHtml+=`<button class="tip-filter ${tipModuleFilter==String(i)?'on':''}" data-tmf="${i}">М${i}</button>`;
   }
+  moduleFilterHtml+=`</div>`;
 
   let ch=vis.map(t=>{
     const s=SECTORS.find(x=>x.id===t.sector);
@@ -2041,7 +2064,7 @@ function renderProducts(){
   const tl={checklist:'Чек-лист',guide:'Гайд',intensive:'Интенсив',channel:'ТГ-канал',course:'Курс',session:'Сессия'};
   const types=['all','checklist','guide','intensive','channel'];
   let fh=`<button class="product-filter ${productFilter==='all'?'on':''}" data-pf="all">Все</button>`+types.slice(1).map(t=>`<button class="product-filter ${productFilter===t?'on':''}" data-pf="${t}">${tl[t]}</button>`).join('');
-  // v5.7: чипы сфер для продуктов
+  // v5.7.1: чипы сфер для продуктов
   let sectorFh=`<button class="product-sector-chip ${productSectorFilter==='all'?'on':''}" onclick="productSectorFilter='all';renderProducts()">Все сферы</button>`;
   SECTORS.forEach(s=>{
     const count=PRODUCTS.filter(p=>p.sector===s.id).length;
@@ -2082,7 +2105,7 @@ window.showQuoteOnClick=()=>{
 };
 window.nextQuote=()=>{S.lastQuoteIndex=(S.lastQuoteIndex+1)%QUOTES.length;save();showQuoteModal();};
 
-// ===== v5.7: НАСТРОЙКИ (вместо Профиля) =====
+// ===== v5.7.1: НАСТРОЙКИ (вместо Профиля) =====
 function renderSettings(){
   refreshPlan();
   const c=document.querySelector('.panel[data-p="settings"]');
@@ -2127,7 +2150,7 @@ function renderSettings(){
             </div>
           </div>
         </div>
-        <div class="app-footer">v5.7 · Карта жизни</div>
+        <div class="app-footer">v5.7.1 · Карта жизни</div>
       </div>
     </div>`;
   document.getElementById('saveMe').onclick=()=>{S.name=document.getElementById('inName').value.trim()||'Моя карта';save();renderSettings();alert('Сохранено');};
@@ -2152,10 +2175,9 @@ function renderSettingsAccount(){
       </div>
     </div>`;
 }
+// v5.7.1: исправлен порядок — сначала HTML, потом функции
 function renderSettingsLevels(){
   const c=document.querySelector('.panel[data-p="settings"]');
-  updatePlanInfo();
-  renderProfileTariffInfo();
   c.innerHTML=`
     <div class="sec"><div class="sec-head"><h2>Уровни</h2><span class="link" onclick="renderSettings()">← Назад</span></div>
       <div class="card">
@@ -2163,9 +2185,12 @@ function renderSettingsLevels(){
         <div id="profileTariffInfo"></div>
       </div>
     </div>`;
+  updatePlanInfo();
+  renderProfileTariffInfo();
 }
 function renderSettingsFaq(){
   const c=document.querySelector('.panel[data-p="settings"]');
+  // v5.7.1: расширенный FAQ
   const faqItems=[
     {id:'intro',title:'Вводный онбординг',text:'Знакомство с приложением. 8 шагов по всем вкладкам.',onbKey:'intro'},
     {id:'wheel',title:'Колесо баланса',text:'12 сфер жизни, оценка от −10 до +10, фильтрация по гормональному топливу.',onbKey:'wheel'},
@@ -2184,7 +2209,27 @@ function renderSettingsFaq(){
     {id:'practices',title:'Практики',text:'Путь вверх по Маслоу — Premium.',onbKey:'practices'},
     {id:'guides',title:'Гайды',text:'Пошаговые инструкции по 12 сферам.',onbKey:'guides'},
     {id:'tips',title:'Советы',text:'Два фильтра: Сферы и Модули.',onbKey:'tips'},
-    {id:'products',title:'Продукты',text:'Интенсивы, гайды, чек-листы, ТГ-канал.',onbKey:'products'}
+    {id:'products',title:'Продукты',text:'Интенсивы, гайды, чек-листы, ТГ-канал.',onbKey:'products'},
+    {id:'how_diary_add',title:'Как добавить запись в дневник?',text:'Открой Рефлексия → Дневник. Нажми «+ Новая запись». Заполни поля: инсайты, проблемы, благодарности, награды. Выбери настроение от 1 до 10. Нажми «Сохранить».',onbKey:'diary'},
+    {id:'how_diary_edit',title:'Как редактировать запись?',text:'В списке записей найди нужную. Нажми «Редактировать». Измени текст и настроение. Нажми «Сохранить».',onbKey:'diary'},
+    {id:'how_habit_add',title:'Как добавить привычку?',text:'Открой Фокус → Трекер. Нажми «+ Добавить привычку». Введи название, выбери сферу и периодичность. Нажми «Добавить».',onbKey:'tracker'},
+    {id:'how_goal_add',title:'Как добавить цель?',text:'Открой План → Дерево целей. Нажми «+ Добавить цель». Заполни текст, сферу, дедлайн, критерий. Нажми «Создать».',onbKey:'tree'},
+    {id:'how_subgoal_add',title:'Как добавить подцель?',text:'В Дереве целей нажми «⊞» у нужной цели. Введи текст подцели и дедлайн. Нажми «Создать».',onbKey:'tree'},
+    {id:'how_task_add',title:'Как добавить задачу?',text:'В Дереве целей нажми «+» у цели или подцели. Или открой План → Задачи → «+ Добавить задачу».',onbKey:'tasks'},
+    {id:'how_wish_add',title:'Как добавить желание?',text:'Открой Состояние → Карта желаний. Нажми «+ Добавить желание». Заполни текст, сферу, уровень Маслоу, заметку.',onbKey:'wmap'},
+    {id:'how_action_add',title:'Как добавить действие в сферу?',text:'Открой Состояние → Колесо баланса. Нажми на сферу. В модалке нажми «+ Добавить действие».',onbKey:'wheel'},
+    {id:'how_test',title:'Как пройти тест?',text:'Открой Рефлексия → Диагностика. Выбери тест. Отвечай честно. Результат покажется сразу.',onbKey:'tests'},
+    {id:'how_guide',title:'Как открыть гайд?',text:'Открой База → Гайды. Выбери сферу. Нажми на гайд. Читай шаги и отмечай галочки.',onbKey:'guides'},
+    {id:'how_tip',title:'Как открыть совет?',text:'Открой База → Советы. Выбери сферу или модуль. Нажми на совет — он раскроется.',onbKey:'tips'},
+    {id:'how_home_screen',title:'Как добавить ярлык на экран Домой?',text:'В Safari нажми кнопку «Поделиться» (квадрат со стрелкой вверх). Выбери «На экран Домой». Нажми «Добавить».',onbKey:'intro'},
+    {id:'how_plan_change',title:'Как изменить уровень доступа?',text:'Открой Настройки → Уровни. Нажми «Изменить уровень» или «Перейти на Premium». Напиши в Telegram-бот или на почту.',onbKey:'intro'},
+    {id:'how_password',title:'Как сменить пароль?',text:'Открой Настройки → Аккаунт. Нажми «Сменить пароль». Введи текущий и новый пароль.',onbKey:'intro'},
+    {id:'how_delete',title:'Как удалить аккаунт?',text:'Открой Настройки → Аккаунт. Нажми «Удалить аккаунт». Введи пароль для подтверждения.',onbKey:'intro'},
+    {id:'what_program_min',title:'Что такое Программа-минимум?',text:'4 базовые привычки: Сон 8 часов, Стакан тёплой воды утром, Зарядка 5 мин, Ходить пешком. Они появляются автоматически у всех пользователей.',onbKey:'tracker'},
+    {id:'what_program_max',title:'Что такое Программа-максимум?',text:'4 премиум-привычки: День фокуса на ресурсе, Новая активность/нед, Дробное питание 6 раз в день, Ритуал тренировки. Доступны только в Premium.',onbKey:'tracker'},
+    {id:'what_focus_sectors',title:'Что такое фокусные сектора?',text:'Выбор сфер для фокуса сегодня. После выбора в трекере появятся привычки из этих сфер. Можно сбросить кнопкой «Сброс».',onbKey:'tracker'},
+    {id:'what_sector_filter',title:'Как работает фильтр по сферам?',text:'В Дереве целей и Задачах есть чипы сфер. Выбери сферу — увидишь только цели/задачи этой сферы. Нажми «Все сферы» — сбросить.',onbKey:'tree'},
+    {id:'what_module_filter',title:'Как работает фильтр по модулям?',text:'В Советах есть второй ряд чипов М1-М15. Выбери модуль — увидишь советы из этого модуля. Нажми «Все модули» — сбросить.',onbKey:'tips'}
   ];
   const contactItems=[
     {icon:'messageCircle',title:'Предложить идею',desc:'Напиши в Telegram-бот',link:'https://t.me/romanistkasecret_bot?text=Идея:+',linkText:'Открыть бот'},

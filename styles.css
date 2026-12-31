@@ -1,5 +1,5 @@
 /* ============================================================
-   styles.css v5.7
+   styles.css v5.7.1
    ============================================================ */
 
 :root{
@@ -157,7 +157,7 @@ textarea{min-height:70px;resize:vertical}
 .radar-wrap{display:grid;place-items:center;padding:10px 0}
 .radar-svg{max-width:100%;width:100%}
 
-/* ===== ЕДИНЫЕ ФИЛЬТРЫ v5.7 ===== */
+/* ===== ЕДИНЫЕ ФИЛЬТРЫ v5.7.1 ===== */
 .filter-chip, .chip, .chip-dark, .cal-filter, .goal-tree-filter,
 .wish-filter-chip, .wish-maslow-chip, .tip-filter, .product-filter, .rec-filter,
 .focus-sector-chip, .product-sector-chip {
@@ -195,7 +195,7 @@ textarea{min-height:70px;resize:vertical}
 .chip .ic, .chip-dark .ic { width: 14px; height: 14px; display: grid; place-items: center; }
 .chip .ic svg, .chip-dark .ic svg { width: 12px; height: 12px; stroke-width: 1.5; }
 
-/* Контейнеры фильтров — только горизонтальный скролл */
+/* Контейнеры фильтров — только горизонтальный скролл, без переноса */
 .filter-row, .rec-filters, .calendar-filters, .goal-tree-filters,
 .wish-filter-row, .wish-maslow-filter, .tips-filters, .product-filters,
 .focus-sectors-row, .product-sector-filters {
@@ -424,7 +424,7 @@ textarea{min-height:70px;resize:vertical}
 .rhythm-add-row input{flex:1;margin:0;min-width:0}
 .rhythm-add-row select{width:auto;min-width:110px;margin:0}
 
-/* v5.7: Блок Неделя (возврат для PRO/Premium) */
+/* v5.7.1: Блок Неделя (возврат для PRO/Premium) */
 .rhythm-week-block{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:10px}
 .rhythm-week-block h4{font-family:'Cormorant Garamond',serif;font-size:var(--font-subhead);font-weight:600;color:var(--accent-soft);margin-bottom:14px}
 
@@ -452,7 +452,7 @@ textarea{min-height:70px;resize:vertical}
 .streak-bar{height:6px;background:#e4ddd3;border-radius:99px;overflow:hidden}
 .streak-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent-light),var(--accent));border-radius:99px;transition:width .4s}
 
-/* v5.7: Пояснение под банером Программа-минимум */
+/* v5.7.1: Пояснение под банером Программа-минимум */
 .program-minimum-hint{
   background:var(--accent-pale);
   border:1px solid var(--accent-light);
@@ -467,7 +467,7 @@ textarea{min-height:70px;resize:vertical}
 .program-minimum-hint a{color:var(--accent-soft);font-weight:600;text-decoration:none}
 .program-minimum-hint a:hover{text-decoration:underline}
 
-/* v5.7: Paywall-блок под Программа-максимум */
+/* v5.7.1: Paywall-блок под Программа-максимум */
 .program-maximum-paywall{
   background:linear-gradient(135deg,var(--energy-cream),var(--energy-pale));
   border:1.5px solid var(--energy-soft);
@@ -504,7 +504,7 @@ textarea{min-height:70px;resize:vertical}
 .goals-cal-legend span{display:inline-flex;align-items:center;gap:4px}
 .goals-cal-legend .cdot{width:8px;height:8px;border-radius:50%;display:inline-block}
 
-/* ===== ДЕРЕВО ЦЕЛЕЙ v5.7 ===== */
+/* ===== ДЕРЕВО ЦЕЛЕЙ v5.7.1 ===== */
 .goal-tree{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:10px}
 .goal-tree h4{font-family:'Cormorant Garamond',serif;font-size:var(--font-subhead);font-weight:600;color:var(--accent-soft);margin-bottom:12px;display:flex;align-items:center;gap:8px}
 .goal-tree h4 svg{width:20px;height:20px;stroke:var(--accent-soft);stroke-width:1.5}
@@ -536,7 +536,7 @@ textarea{min-height:70px;resize:vertical}
 .goal-node-meta{font-size:var(--font-caption-sm);color:var(--ink-soft);display:flex;gap:10px;flex-wrap:wrap}
 .goal-node-children{margin-top:8px;padding-left:12px;border-left:2px solid var(--accent-light)}
 
-/* v5.7: Счётчик подцелей снаружи (вариант B) */
+/* v5.7.1: Счётчик подцелей снаружи (вариант B) */
 .goal-subgoal-counter{
   display:inline-flex;
   align-items:center;
@@ -588,7 +588,7 @@ textarea{min-height:70px;resize:vertical}
 .task-badge.delegate{background:#b89860}
 .task-badge.delete{background:#a89f95}
 
-/* v5.7: Бейдж заряда HARD с иконкой (без эмодзи) */
+/* v5.7.1: Бейдж заряда HARD с иконкой (без эмодзи) */
 .task-hard-badge{
   display:inline-flex;
   align-items:center;
@@ -625,7 +625,7 @@ textarea{min-height:70px;resize:vertical}
 .goal-node.root.sect-friends{background:#7a6b8a20;border-left-color:#7a6b8a}
 .goal-node.root.sect-sex{background:#b87a8a20;border-left-color:#b87a8a}
 
-/* v5.7: Подцели в модалке цели */
+/* v5.7.1: Подцели в модалке цели */
 .goal-subgoals-list{display:flex;flex-direction:column;gap:8px;max-height:200px;overflow-y:auto}
 .goal-subgoal-item{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;transition:.15s}
 .goal-subgoal-item:hover{border-color:var(--accent-light);background:var(--accent-pale)}
@@ -731,7 +731,7 @@ textarea{min-height:70px;resize:vertical}
 .diary-stats h4 svg{width:20px;height:20px;stroke:var(--accent-soft);stroke-width:1.5}
 .diary-stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 
-/* v5.7: Единый размер окон статистики */
+/* v5.7.1: Единый размер окон статистики */
 .diary-stat{
   background:var(--card);
   border:1px solid var(--line);
@@ -790,7 +790,7 @@ textarea{min-height:70px;resize:vertical}
 .onb-dots span{width:5px;height:5px;border-radius:50%;background:var(--line)}
 .onb-dots span.on{background:var(--accent-soft);width:18px;border-radius:3px}
 
-/* ===== НАСТРОЙКИ v5.7 ===== */
+/* ===== НАСТРОЙКИ v5.7.1 ===== */
 .settings-sections{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .settings-section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;transition:.15s}
 .settings-section:hover{border-color:var(--accent-light);background:var(--accent-pale)}
@@ -800,7 +800,7 @@ textarea{min-height:70px;resize:vertical}
 .settings-section-title{font-family:'Cormorant Garamond',serif;font-size:var(--font-subhead);font-weight:600;color:var(--ink)}
 .settings-section-desc{font-size:var(--font-caption);color:var(--ink-soft);margin-top:2px}
 
-/* v5.7: FAQ */
+/* v5.7.1: FAQ */
 .faq-list{margin-top:14px}
 .faq-item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer;transition:.15s}
 .faq-item:hover{border-color:var(--accent-light)}
@@ -812,7 +812,7 @@ textarea{min-height:70px;resize:vertical}
 .faq-item.open .faq-item-body{max-height:500px}
 .faq-item-text{font-size:var(--font-body-sm);color:var(--ink-soft);line-height:1.5;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 
-/* v5.7: Связь с автором */
+/* v5.7.1: Связь с автором */
 .contact-author{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
 .contact-author h4{font-family:'Cormorant Garamond',serif;font-size:var(--font-subhead);font-weight:600;color:var(--accent-soft);margin-bottom:12px}
 .contact-author-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -936,7 +936,7 @@ textarea{min-height:70px;resize:vertical}
 .tariff-contact{text-align:center;font-size:var(--font-caption);color:var(--ink-soft);margin-top:14px;line-height:1.6}
 .tariff-contact a{color:var(--accent-soft);text-decoration:none;font-weight:500}
 
-/* ===== МОДУЛИ v5.7 ===== */
+/* ===== МОДУЛИ v5.7.1 ===== */
 .module-item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;position:relative;transition:.15s;cursor:pointer}
 .module-item:hover{border-color:var(--accent-light)}
 .module-item.locked{opacity:.92}
@@ -948,7 +948,7 @@ textarea{min-height:70px;resize:vertical}
 .module-badge{font-size:var(--font-tiny);font-weight:600;letter-spacing:.06em;padding:3px 8px;border-radius:6px;flex-shrink:0}
 .module-badge.pro{background:var(--energy-pale);color:#8a6a1a}
 
-/* v5.7: связанные элементы модуля (иконки вместо эмодзи) */
+/* v5.7.1: связанные элементы модуля (иконки вместо эмодзи) */
 .module-linked-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px}
 .module-linked-icon{width:24px;height:24px;display:grid;place-items:center;flex-shrink:0;color:var(--accent-soft)}
 .module-linked-icon svg{width:100%;height:100%;stroke-width:1.5}
@@ -998,7 +998,7 @@ textarea{min-height:70px;resize:vertical}
 .module-paywall-cta p{font-size:var(--font-caption);color:var(--ink-soft);line-height:1.5;margin-bottom:12px}
 .module-paywall-cta .btn{width:auto;display:inline-block;padding:10px 20px}
 
-/* v5.7: Кнопка "Открыть Premium" в модалке модуля */
+/* v5.7.1: Кнопка "Открыть Premium" в модалке модуля */
 .module-premium-btn{
   background:linear-gradient(135deg,var(--energy),var(--energy-soft));
   color:#fff;
@@ -1216,7 +1216,7 @@ textarea{min-height:70px;resize:vertical}
 .product-btn:hover{background:var(--accent-soft)}
 .product-btn svg{width:12px;height:12px;stroke:#fff;stroke-width:2}
 
-/* v5.7: Чипы сфер для Продуктов */
+/* v5.7.1: Чипы сфер для Продуктов */
 .product-sector-filters{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px;scrollbar-width:none}
 .product-sector-filters::-webkit-scrollbar{display:none}
 .product-sector-chip{padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:var(--font-caption-sm);font-weight:500;color:var(--ink-soft);cursor:pointer;white-space:nowrap;flex-shrink:0}

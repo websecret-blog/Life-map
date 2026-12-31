@@ -1,5 +1,5 @@
 /* ============================================================
-   styles.css v5.6.3
+   styles.css v5.6.4
    ============================================================ */
 
 :root{
@@ -166,7 +166,7 @@ textarea{min-height:70px;resize:vertical}
 .radar-wrap{display:grid;place-items:center;padding:10px 0}
 .radar-svg{max-width:100%;width:100%}
 
-/* ===== ЕДИНЫЕ ФИЛЬТРЫ v5.6.3 (компактные, в одну строку) ===== */
+/* ===== ЕДИНЫЕ ФИЛЬТРЫ v5.6.4 ===== */
 .filter-chip, .chip, .chip-dark, .cal-filter, .goal-tree-filter,
 .wish-filter-chip, .wish-maslow-chip, .tip-filter, .product-filter, .rec-filter {
   padding: 6px 12px;
@@ -201,7 +201,7 @@ textarea{min-height:70px;resize:vertical}
 .chip .ic, .chip-dark .ic { width: 14px; height: 14px; display: grid; place-items: center; }
 .chip .ic svg, .chip-dark .ic svg { width: 12px; height: 12px; stroke-width: 1.5; }
 
-/* Контейнеры фильтров — только горизонтальный скролл, без переноса */
+/* Контейнеры фильтров — горизонтальный скролл */
 .filter-row, .rec-filters, .calendar-filters, .goal-tree-filters,
 .wish-filter-row, .wish-maslow-filter, .tips-filters, .product-filters {
   display: flex;
@@ -220,7 +220,7 @@ textarea{min-height:70px;resize:vertical}
 }
 .filter-row { justify-content: flex-start; }
 
-/* Тёмные чипы карты желаний — цветные кружки */
+/* Тёмные чипы карты желаний */
 .chip-dark {
   border: 1.5px solid rgba(255,255,255,.25);
   background: rgba(255,255,255,.04);
@@ -240,19 +240,7 @@ textarea{min-height:70px;resize:vertical}
 }
 .chip-dark .ic { display: none; }
 
-/* Фильтр "Программа" */
-.tip-filter.program {
-  background: var(--energy-cream);
-  border-color: var(--energy-soft);
-  color: var(--accent-soft);
-  font-weight: 600;
-}
-.tip-filter.program.on {
-  background: var(--energy-soft);
-  color: #fff;
-}
-
-/* v5.6.3: Фокусные сектора в трекере */
+/* v5.6.4: Фокусные сектора в трекере */
 .focus-sectors-row {
   display: flex;
   gap: 6px;
@@ -505,7 +493,7 @@ textarea{min-height:70px;resize:vertical}
 .goals-cal-legend span{display:inline-flex;align-items:center;gap:4px}
 .goals-cal-legend .cdot{width:8px;height:8px;border-radius:50%;display:inline-block}
 
-/* ===== ДЕРЕВО ЦЕЛЕЙ v5.6.3 ===== */
+/* ===== ДЕРЕВО ЦЕЛЕЙ v5.6.4 ===== */
 .goal-tree{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:10px}
 .goal-tree h4{font-family:'Cormorant Garamond',serif;font-size:var(--font-subhead);font-weight:600;color:var(--accent-soft);margin-bottom:12px;display:flex;align-items:center;gap:8px}
 .goal-tree h4 svg{width:20px;height:20px;stroke:var(--accent-soft);stroke-width:1.5}
@@ -593,7 +581,7 @@ textarea{min-height:70px;resize:vertical}
 .goal-node.root.sect-friends{background:#7a6b8a20;border-left-color:#7a6b8a}
 .goal-node.root.sect-sex{background:#b87a8a20;border-left-color:#b87a8a}
 
-/* v5.6.3: Подцели в модалке цели */
+/* v5.6.4: Подцели в модалке цели */
 .goal-subgoals-list{display:flex;flex-direction:column;gap:8px;max-height:200px;overflow-y:auto}
 .goal-subgoal-item{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;transition:.15s}
 .goal-subgoal-item:hover{border-color:var(--accent-light);background:var(--accent-pale)}
@@ -757,7 +745,7 @@ textarea{min-height:70px;resize:vertical}
 .onb-dots span{width:5px;height:5px;border-radius:50%;background:var(--line)}
 .onb-dots span.on{background:var(--accent-soft);width:18px;border-radius:3px}
 
-/* ===== НАСТРОЙКИ v5.6.3 ===== */
+/* ===== НАСТРОЙКИ v5.6.4 ===== */
 .settings-tabs {
   display: flex;
   gap: 0;
@@ -972,7 +960,7 @@ textarea{min-height:70px;resize:vertical}
 .tariff-contact{text-align:center;font-size:var(--font-caption);color:var(--ink-soft);margin-top:14px;line-height:1.6}
 .tariff-contact a{color:var(--accent-soft);text-decoration:none;font-weight:500}
 
-/* ===== МОДУЛИ v5.6.3 ===== */
+/* ===== МОДУЛИ v5.6.4 ===== */
 .module-item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;position:relative;transition:.15s;cursor:pointer}
 .module-item:hover{border-color:var(--accent-light)}
 .module-item.locked{opacity:.92}
